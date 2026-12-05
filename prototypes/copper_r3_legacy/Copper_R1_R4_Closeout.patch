@@ -1,0 +1,665 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -175,9 +175,22 @@
+ add_test(NAME copper_design_state_integration_tests COMMAND copper_design_state_integration_tests)
+ 
+ # Native C replacement for the former Python KiCad design compiler.
++# Build a test-only core variant for the R4 read-back fault-injection hook.
++# The production copper_core linked by the CLI is compiled without COPPER_TESTING.
++add_library(copper_core_testing STATIC ${COPPER_CORE_SOURCES})
++target_include_directories(copper_core_testing PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
++target_compile_definitions(copper_core_testing PRIVATE COPPER_TESTING=1)
++copper_apply_compile_policy(copper_core_testing)
++if(COPPER_TRACE)
++  target_compile_definitions(copper_core_testing PUBLIC COPPER_TRACE=1)
++endif()
++if(NOT MSVC)
++  target_link_libraries(copper_core_testing PUBLIC m)
++endif()
++
+ add_executable(copper_kicad_design_compiler_tests tests/test_kicad_design_compiler.c)
+-target_link_libraries(copper_kicad_design_compiler_tests PRIVATE copper_core)
+-target_compile_definitions(copper_kicad_design_compiler_tests PRIVATE COPPER_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
++target_link_libraries(copper_kicad_design_compiler_tests PRIVATE copper_core_testing)
++target_compile_definitions(copper_kicad_design_compiler_tests PRIVATE COPPER_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}" COPPER_TESTING=1)
+ copper_apply_compile_policy(copper_kicad_design_compiler_tests)
+ add_test(NAME copper_kicad_design_compiler_tests COMMAND copper_kicad_design_compiler_tests)
+ 
+@@ -236,3 +249,6 @@
+   COMMAND ${CMAKE_COMMAND}
+     -DCOPPER_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}
+     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_msvc_source_hygiene.cmake)
++
++add_test(NAME copper_kicad_oracle_json_tests
++  COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_kicad_oracle_json.cmake)
+--- a/design_pipeline.c
++++ b/design_pipeline.c
+@@ -1214,9 +1214,15 @@
+    * This must run after topology construction and before
+    * circuit binding and MNA.
+    */
+-  if (options->verify_netlist) {
++  if (options->verify_netlist || options->require_netlist_verification) {
++    CopperNetlistVerifyOptions default_netlist_options =
++        copper_netlist_verify_default_options();
++    const CopperNetlistVerifyOptions *netlist_options =
++        options->netlist_verify_options != NULL
++            ? options->netlist_verify_options
++            : &default_netlist_options;
+     CopperNetlistVerifyStatus verify_status = copper_netlist_verify(
+-        arena, &out->topology, options->netlist_verify_options,
++        arena, &out->topology, netlist_options,
+         &out->netlist_verification);
+ 
+     if (verify_status == COPPER_NETLIST_VERIFY_ERR_ARGUMENT ||
+@@ -1358,7 +1364,10 @@
+   out->electrical_ready =
+       out->engineering.electrical_ready &&
+       (!out->netlist_verification_available ||
+-       out->netlist_verification_passed);
++       out->netlist_verification_passed) &&
++      (!options->require_netlist_verification ||
++       (out->netlist_verification_available &&
++        out->netlist_verification_passed));
+   evaluate_requirements(arena, intent, out);
+   if (out->requirement_count && out->requirements == NULL) {
+     out->status = COPPER_DESIGN_PIPELINE_ERR_MEMORY;
+--- a/design_pipeline.h
++++ b/design_pipeline.h
+@@ -77,8 +77,11 @@
+   bool require_symbol;
+   bool require_footprint;
+   bool require_verified_identity;
+-  /* Optional R2 electrical netlist verification. */
++  /* R2 electrical netlist verification. `verify_netlist` requests the check.
++   * `require_netlist_verification` also runs it when verify_netlist is false
++   * and makes PASS a prerequisite for electrical_ready. */
+   bool verify_netlist;
++  bool require_netlist_verification;
+   const CopperNetlistVerifyOptions *netlist_verify_options;
+ 
+   const CopperDesignPipelineModelTemplate *model_templates;
+--- a/kicad_design_compiler.c
++++ b/kicad_design_compiler.c
+@@ -17,6 +17,29 @@
+ #define COMPILER_MAX_PINS 256u
+ #define COMPILER_PATH_CAP FS_PATH_MAX
+ #define COMPILER_TEXT_LIMIT (32u * 1024u * 1024u)
++
++#ifdef COPPER_TESTING
++static CopperKicadTestReadbackFault g_readback_fault =
++    COPPER_KICAD_TEST_READBACK_FAULT_NONE;
++
++void copper_kicad_test_inject_readback_fault(CopperKicadTestReadbackFault fault) {
++  g_readback_fault = fault;
++}
++
++static bool test_corrupt_generated_file(const char *path) {
++  void *data = NULL;
++  size_t length = 0u;
++  if (path == NULL || fs_read_file(path, &data, &length) != FS_OK ||
++      data == NULL || length == 0u) {
++    free(data);
++    return false;
++  }
++  ((unsigned char *)data)[0] = '?';
++  FsStatus status = fs_write_file_atomic_replace(path, data, length);
++  free(data);
++  return status == FS_OK;
++}
++#endif
+ 
+ typedef struct CompilePin {
+   const char *symbol_pin;
+@@ -2340,6 +2363,21 @@
+       write_atomic(board_path, board_text, board_length) &&
+       write_atomic(project_file, project_json, (size_t)project_json_length) &&
+       write_atomic(intent_copy, (const char *)raw, raw_length);
++#ifdef COPPER_TESTING
++  if (writes_ok && g_readback_fault != COPPER_KICAD_TEST_READBACK_FAULT_NONE) {
++    CopperKicadTestReadbackFault fault = g_readback_fault;
++    g_readback_fault = COPPER_KICAD_TEST_READBACK_FAULT_NONE;
++    const char *fault_path =
++        fault == COPPER_KICAD_TEST_READBACK_FAULT_SCHEMATIC
++            ? schematic_path
++            : board_path;
++    if (!test_corrupt_generated_file(fault_path)) {
++      out->status = COPPER_KICAD_COMPILE_ERR_WRITE;
++      out->message = "Test read-back fault injection could not modify the generated file.";
++      return out->status;
++    }
++  }
++#endif
+   bool roundtrip_ok =
+       writes_ok && verify_generated_roundtrip(
+                        &model, schematic_path, board_path, schematic_text,
+--- a/kicad_design_compiler.h
++++ b/kicad_design_compiler.h
+@@ -69,6 +69,18 @@
+     Arena *arena, const CopperKicadCompileOptions *options,
+     CopperKicadCompileResult *out);
+ 
++#ifdef COPPER_TESTING
++typedef enum CopperKicadTestReadbackFault {
++    COPPER_KICAD_TEST_READBACK_FAULT_NONE = 0,
++    COPPER_KICAD_TEST_READBACK_FAULT_SCHEMATIC,
++    COPPER_KICAD_TEST_READBACK_FAULT_PCB
++} CopperKicadTestReadbackFault;
++/* One-shot test-only fault injection. The selected emitted file is corrupted
++ * after write and before parser read-back; the compiler must reject it and
++ * must not publish a generation manifest. */
++void copper_kicad_test_inject_readback_fault(CopperKicadTestReadbackFault fault);
++#endif
++
+ /* Native C replacement for tools/kicad_asset_context.py. Extracts explicit
+  * `symbol Lib:Entry` and `footprint Lib:Entry` IDs from a prompt, loads the
+  * corresponding local KiCad assets, and writes deterministic schema-v2 JSON.
+--- a/tests/test_design_pipeline.c
++++ b/tests/test_design_pipeline.c
+@@ -144,7 +144,9 @@
+     options.catalogue_count = 1u;
+     options.model_templates = &source_model;
+     options.model_template_count = 1u;
+-    options.verify_netlist = true;
++    options.require_netlist_verification = true;
++    /* The required gate itself must trigger the verifier; callers cannot
++       accidentally skip R2 by forgetting the optional execution flag. */
+ 
+     CopperDesignPipelineStatus status = copper_design_pipeline_run_json(
+         &run_arena, json, json_length, &options, &result);
+--- a/tests/test_kicad_design_compiler.c
++++ b/tests/test_kicad_design_compiler.c
+@@ -296,6 +296,51 @@
+     arena_destroy(&arena);
+ }
+ 
++
++
++static void test_readback_rejects_corrupted_generated_schematic(void) {
++  Arena arena;
++  char current[FS_PATH_MAX], intent[FS_PATH_MAX], output[FS_PATH_MAX];
++  char symbols[FS_PATH_MAX], footprints[FS_PATH_MAX];
++  arena_init(&arena, 65536u);
++  assert(fs_get_current_directory(current, sizeof(current)) == FS_OK);
++  assert(fs_path_join(intent, sizeof(intent), COPPER_TEST_SOURCE_DIR,
++                      "tests/fixture_design_intent.json") == FS_OK);
++  assert(fs_path_join(symbols, sizeof(symbols), COPPER_TEST_SOURCE_DIR,
++                      "tests/fixtures/catalogue_resolution/kicad/symbols") == FS_OK);
++  assert(fs_path_join(footprints, sizeof(footprints), COPPER_TEST_SOURCE_DIR,
++                      "tests/fixtures/catalogue_resolution/kicad/footprints") == FS_OK);
++  assert(fs_path_join(output, sizeof(output), current,
++                      "copper_native_readback_fault_test") == FS_OK);
++  (void)fs_remove_tree(output);
++  assert(fs_create_directories(output) == FS_OK);
++
++  CopperKicadCompileOptions options;
++  memset(&options, 0, sizeof(options));
++  options.intent_path = intent;
++  options.output_parent = output;
++  options.symbol_root = symbols;
++  options.footprint_root = footprints;
++  CopperKicadCompileResult result;
++  copper_kicad_test_inject_readback_fault(
++      COPPER_KICAD_TEST_READBACK_FAULT_SCHEMATIC);
++  CopperKicadCompileStatus status =
++      copper_kicad_design_compile(&arena, &options, &result);
++  assert(status == COPPER_KICAD_COMPILE_ERR_WRITE);
++  assert(result.message != NULL &&
++         strstr(result.message, "round-trip failed") != NULL);
++
++  char generated_project[FS_PATH_MAX], manifest[FS_PATH_MAX];
++  assert(fs_path_join(generated_project, sizeof(generated_project), output,
++                      "CopperCompilerFixture") == FS_OK);
++  assert(fs_path_join(manifest, sizeof(manifest), generated_project,
++                      "generation_manifest.json") == FS_OK);
++  assert(fs_directory_exists(generated_project));
++  assert(!fs_file_exists(manifest));
++
++  (void)fs_remove_tree(output);
++  arena_destroy(&arena);
++}
+ 
+ static void test_native_c_asset_context_replaces_python_helper(void) {
+     Arena arena; arena_init(&arena, 65536u);
+@@ -358,6 +403,7 @@
+ 
+ int main(void) {
+     test_native_c_compiler_round_trip();
++    test_readback_rejects_corrupted_generated_schematic();
+     test_native_c_asset_context_replaces_python_helper();
+     test_native_c_compiler_rejects_incomplete_pin_pad_mapping();
+     puts("Copper native KiCad design compiler tests passed.");
+--- a/tests/test_r3_pipeline.c
++++ b/tests/test_r3_pipeline.c
+@@ -168,6 +168,147 @@
+   arena_destroy(&file_arena);
+ }
+ 
++
++static void test_r3_ac_requirement_evaluates_mna(void) {
++  Arena file_arena, run_arena;
++  PartCatalogue catalogue;
++  DesignCatalogueView catalogue_view;
++  PartCatalogueError catalogue_error;
++  CopperDesignPipelineOptions options;
++  CopperDesignPipelineModelTemplate model = source_model();
++  CopperR3Intent intent;
++  CopperR3PipelineResult result;
++  CopperR3Error error;
++  char catalogue_path[4096], design_path[4096];
++  char design_json[32768], envelope[65536];
++  size_t design_length = 0u;
++
++  (void)snprintf(catalogue_path, sizeof(catalogue_path),
++                 "%s/tests/fixtures/design_pipeline/parts.sx",
++                 COPPER_TEST_SOURCE_DIR);
++  (void)snprintf(design_path, sizeof(design_path),
++                 "%s/examples/voltage_divider_mna.intent.json",
++                 COPPER_TEST_SOURCE_DIR);
++  arena_init(&file_arena, 32768u);
++  arena_init(&run_arena, 262144u);
++  assert(part_catalogue_parse_file(&file_arena, catalogue_path, &catalogue,
++                                   &catalogue_error) == PART_CATALOGUE_OK);
++  memset(&catalogue_view, 0, sizeof(catalogue_view));
++  catalogue_view.catalogue = &catalogue;
++  catalogue_view.source = DESIGN_CATALOGUE_USER;
++  catalogue_view.name = "r3-ac-e2e";
++  catalogue_view.priority = 200;
++  assert(read_file(design_path, design_json, sizeof(design_json),
++                   &design_length));
++
++  /* The source's small-signal AC phasor is explicit and independent of its
++     DC value. A 1 V source through this divider must produce 0.6 V at VOUT. */
++  model.element.ac_value.re = 1.0;
++  model.element.ac_value.im = 0.0;
++  int length = snprintf(
++      envelope, sizeof(envelope),
++      "{\"schema\":\"copper.r3-engineering-intent\",\"schema_version\":1,"
++      "\"source_language\":\"en\",\"original_request\":\"Verify AC divider gain\","
++      "\"extraction_complete\":true,\"requirements\":["
++      "{\"id\":\"vout_ac\",\"quantity\":\"voltage\",\"subject_kind\":\"net\","
++      "\"subject\":\"VOUT\",\"check\":\"mna_ac\",\"unit\":\"V\","
++      "\"frequency_hz\":1000,\"minimum\":0.59,\"maximum\":0.61}],"
++      "\"design\":%s}", design_json);
++  assert(length > 0 && (size_t)length < sizeof(envelope));
++  assert(copper_r3_parse(&run_arena, envelope, (size_t)length, &intent,
++                         &error) == COPPER_R3_OK);
++  memset(&options, 0, sizeof(options));
++  options.catalogues = &catalogue_view;
++  options.catalogue_count = 1u;
++  options.model_templates = &model;
++  options.model_template_count = 1u;
++  assert(copper_r3_pipeline_run(&run_arena, &intent, &options, &result) ==
++         COPPER_R3_OK);
++  assert(result.pipeline_executed && result.pipeline.engineering.simulation_converged);
++  assert(result.requirement_count == 1u);
++  assert(result.requirements[0].verdict == COPPER_R3_VERDICT_PASS);
++  assert(result.requirements[0].has_actual);
++  assert(result.requirements[0].actual_minimum > 590000.0 &&
++         result.requirements[0].actual_minimum < 610000.0);
++
++  arena_destroy(&run_arena);
++  arena_destroy(&file_arena);
++}
++
++static void test_r3_transient_requirement_evaluates_waveform_range(void) {
++  Arena file_arena, run_arena;
++  PartCatalogue catalogue;
++  DesignCatalogueView catalogue_view;
++  PartCatalogueError catalogue_error;
++  CopperDesignPipelineOptions options;
++  CopperDesignPipelineModelTemplate model = source_model();
++  CopperR3Intent intent;
++  CopperR3PipelineResult result;
++  CopperR3Error error;
++  char catalogue_path[4096], design_path[4096];
++  char design_json[32768], envelope[65536];
++  size_t design_length = 0u;
++
++  (void)snprintf(catalogue_path, sizeof(catalogue_path),
++                 "%s/tests/fixtures/design_pipeline/parts.sx",
++                 COPPER_TEST_SOURCE_DIR);
++  (void)snprintf(design_path, sizeof(design_path),
++                 "%s/examples/voltage_divider_mna.intent.json",
++                 COPPER_TEST_SOURCE_DIR);
++  arena_init(&file_arena, 32768u);
++  arena_init(&run_arena, 262144u);
++  assert(part_catalogue_parse_file(&file_arena, catalogue_path, &catalogue,
++                                   &catalogue_error) == PART_CATALOGUE_OK);
++  memset(&catalogue_view, 0, sizeof(catalogue_view));
++  catalogue_view.catalogue = &catalogue;
++  catalogue_view.source = DESIGN_CATALOGUE_USER;
++  catalogue_view.name = "r3-transient-e2e";
++  catalogue_view.priority = 200;
++  assert(read_file(design_path, design_json, sizeof(design_json),
++                   &design_length));
++
++  /* A 0-to-5 V pulse drives the ideal divider. The simulated VOUT range must
++     remain between 0 V (initial condition) and approximately 3 V. */
++  model.element.waveform.kind = CIRCUIT_WAVEFORM_PULSE;
++  model.element.waveform.p[0] = 0.0;  /* v1 */
++  model.element.waveform.p[1] = 5.0;  /* v2 */
++  model.element.waveform.p[2] = 0.0;  /* delay */
++  model.element.waveform.p[3] = 0.0;  /* rise */
++  model.element.waveform.p[4] = 0.0;  /* fall */
++  model.element.waveform.p[5] = 1.0;  /* pulse width */
++  model.element.waveform.p[6] = 0.0;  /* no repetition */
++  int length = snprintf(
++      envelope, sizeof(envelope),
++      "{\"schema\":\"copper.r3-engineering-intent\",\"schema_version\":1,"
++      "\"source_language\":\"en\",\"original_request\":\"Verify transient divider response\","
++      "\"extraction_complete\":true,\"requirements\":["
++      "{\"id\":\"vout_tran\",\"quantity\":\"voltage\",\"subject_kind\":\"net\","
++      "\"subject\":\"VOUT\",\"check\":\"mna_tran\",\"unit\":\"V\","
++      "\"time_step_s\":0.000001,\"stop_time_s\":0.00001,"
++      "\"minimum\":0.0,\"maximum\":3.01}],\"design\":%s}",
++      design_json);
++  assert(length > 0 && (size_t)length < sizeof(envelope));
++  assert(copper_r3_parse(&run_arena, envelope, (size_t)length, &intent,
++                         &error) == COPPER_R3_OK);
++  memset(&options, 0, sizeof(options));
++  options.catalogues = &catalogue_view;
++  options.catalogue_count = 1u;
++  options.model_templates = &model;
++  options.model_template_count = 1u;
++  assert(copper_r3_pipeline_run(&run_arena, &intent, &options, &result) ==
++         COPPER_R3_OK);
++  assert(result.pipeline_executed && result.pipeline.engineering.simulation_converged);
++  assert(result.requirement_count == 1u);
++  assert(result.requirements[0].verdict == COPPER_R3_VERDICT_PASS);
++  assert(result.requirements[0].has_actual);
++  assert(result.requirements[0].actual_minimum >= 0.0);
++  assert(result.requirements[0].actual_maximum > 2990000.0 &&
++         result.requirements[0].actual_maximum < 3010000.0);
++
++  arena_destroy(&run_arena);
++  arena_destroy(&file_arena);
++}
++
+ static void test_readiness_blocks_pipeline_execution(void) {
+   static const char json[] =
+       "{\"schema\":\"copper.r3-engineering-intent\",\"schema_version\":1,"
+@@ -386,6 +527,8 @@
+ 
+ int main(void) {
+   test_r3_executes_existing_pipeline_and_evaluates_dc();
++  test_r3_ac_requirement_evaluates_mna();
++  test_r3_transient_requirement_evaluates_waveform_range();
+   test_readiness_blocks_pipeline_execution();
+   test_assumption_and_clarification_events_survive_reopen();
+   test_r3_evaluations_are_persisted_as_candidate_evidence();
+--- a/tests/run_R4_kicad_acceptance.cmake
++++ b/tests/run_R4_kicad_acceptance.cmake
+@@ -1,11 +1,14 @@
+-# Manual oracle evidence collection. Not a manufacturing-readiness gate.
+-# Run after test_R4_01_02_03_04_reproducibility has generated the first fixture.
++# Manual oracle evidence collection. This classifies report findings but is not
++# a manufacturing-readiness gate: the compiler fixture is intentionally
++# unrouted and complete semantic netlist parity is still a separate check.
+ if(NOT DEFINED KICAD_CLI OR NOT DEFINED PROJECT_DIR OR NOT DEFINED EVIDENCE_DIR)
+   message(FATAL_ERROR "Set KICAD_CLI, PROJECT_DIR and EVIDENCE_DIR")
+ endif()
+ if(EXISTS "${EVIDENCE_DIR}")
+   message(FATAL_ERROR "Choose a new evidence directory to avoid stale reports")
+ endif()
++include("${CMAKE_CURRENT_LIST_DIR}/kicad_oracle_report.cmake")
++
+ get_filename_component(name "${PROJECT_DIR}" NAME)
+ set(sch "${PROJECT_DIR}/${name}.kicad_sch")
+ set(pcb "${PROJECT_DIR}/${name}.kicad_pcb")
+@@ -19,6 +22,7 @@
+ if(NOT rc EQUAL 0 OR NOT version MATCHES "^9\\.0\\.6([^0-9]|$)")
+   message(FATAL_ERROR "Expected KiCad 9.0.6; actual: ${version} (${rc})")
+ endif()
++
+ function(run_rule tag domain command input)
+   execute_process(COMMAND "${KICAD_CLI}" "${domain}" "${command}"
+     --format json --exit-code-violations --output "${EVIDENCE_DIR}/${tag}.json" ${ARGN} "${input}"
+@@ -32,14 +36,80 @@
+   if(NOT json_error STREQUAL "NOTFOUND" OR NOT kind STREQUAL "OBJECT")
+     message(FATAL_ERROR "${tag} did not produce a valid JSON object")
+   endif()
+-  message(STATUS "${tag}: exit=${rc} (0=no violations, 5=violations; inspect report)")
+   set(${tag}_rc "${rc}" PARENT_SCOPE)
++  set(${tag}_json "${report}" PARENT_SCOPE)
+ endfunction()
+-run_rule(erc sch erc "${sch}")
+-run_rule(drc pcb drc "${pcb}" --schematic-parity)
++
++run_rule(erc sch erc "${sch}" --severity-all)
++run_rule(drc pcb drc "${pcb}" --severity-all --schematic-parity)
++
++# ERC reports violations inside sheets[].violations[]. DRC has three separate
++# arrays; do not mistake an exit code or empty violations[] for a clean board.
++copper_classify_erc_json("${erc_json}")
++set(erc_status "${COPPER_ERC_STATUS}")
++set(erc_sheets "${COPPER_ERC_SHEETS}")
++set(erc_errors "${COPPER_ERC_ERRORS}")
++set(erc_warnings "${COPPER_ERC_WARNINGS}")
++set(erc_exclusions "${COPPER_ERC_EXCLUSIONS}")
++set(erc_unknown "${COPPER_ERC_UNKNOWN}")
++set(erc_ignored "${COPPER_ERC_IGNORED}")
++
++copper_classify_drc_json("${drc_json}")
++set(drc_status "${COPPER_DRC_STATUS}")
++set(drc_errors "${COPPER_DRC_ERRORS}")
++set(drc_warnings "${COPPER_DRC_WARNINGS}")
++set(drc_exclusions "${COPPER_DRC_EXCLUSIONS}")
++set(drc_unknown "${COPPER_DRC_UNKNOWN}")
++set(drc_unconnected "${COPPER_DRC_UNCONNECTED}")
++set(drc_parity "${COPPER_DRC_PARITY}")
++set(drc_parity_warnings "${COPPER_DRC_PARITY_WARNINGS}")
++set(drc_parity_exclusions "${COPPER_DRC_PARITY_EXCLUSIONS}")
++set(drc_parity_unknown "${COPPER_DRC_PARITY_UNKNOWN}")
++set(drc_ignored "${COPPER_DRC_IGNORED}")
++
++# Export the independent KiCad logical netlist. Export success is not semantic
++# parity: it is retained as evidence for the subsequent Copper-vs-KiCad compare.
++set(netlist "${EVIDENCE_DIR}/kicad_netlist.xml")
++execute_process(COMMAND "${KICAD_CLI}" sch export netlist --format kicadxml
++  --output "${netlist}" "${sch}" RESULT_VARIABLE netlist_rc
++  OUTPUT_VARIABLE netlist_stdout ERROR_VARIABLE netlist_stderr)
++file(WRITE "${EVIDENCE_DIR}/netlist_export.log"
++  "exit=${netlist_rc}\n${netlist_stdout}\n${netlist_stderr}\n")
++if(NOT netlist_rc EQUAL 0 OR NOT EXISTS "${netlist}")
++  message(FATAL_ERROR "KiCad netlist export failed; see netlist_export.log")
++endif()
++
+ file(SHA256 "${sch}" sch_hash)
+ file(SHA256 "${pcb}" pcb_hash)
+ file(SHA256 "${EVIDENCE_DIR}/erc.json" erc_hash)
+ file(SHA256 "${EVIDENCE_DIR}/drc.json" drc_hash)
+-file(WRITE "${EVIDENCE_DIR}/evidence.txt" "KiCad: ${version}\nERC exit: ${erc_rc}\nDRC/parity exit: ${drc_rc}\nSchematic SHA-256: ${sch_hash}\nPCB SHA-256: ${pcb_hash}\nERC report SHA-256: ${erc_hash}\nDRC report SHA-256: ${drc_hash}\nManufacturing readiness: NOT EVALUATED\n")
+-message(STATUS "Oracle evidence collected; fixture is intentionally unrouted. No readiness claim.")
++file(SHA256 "${netlist}" netlist_hash)
++
++if(erc_status STREQUAL "FAIL" OR drc_status STREQUAL "FAIL")
++  set(oracle_summary "FAIL")
++elseif(erc_status STREQUAL "UNVERIFIED" OR drc_status STREQUAL "UNVERIFIED")
++  set(oracle_summary "UNVERIFIED")
++else()
++  set(oracle_summary "PASS")
++endif()
++
++file(WRITE "${EVIDENCE_DIR}/oracle_summary.json"
++"{\n"
++"  \"schema\": \"copper.kicad-oracle-summary\",\n"
++"  \"schema_version\": 1,\n"
++"  \"kicad_version\": \"${version}\",\n"
++"  \"summary\": \"${oracle_summary}\",\n"
++"  \"erc\": {\"status\": \"${erc_status}\", \"exit_code\": ${erc_rc}, \"sheets\": ${erc_sheets}, \"errors\": ${erc_errors}, \"warnings\": ${erc_warnings}, \"exclusions\": ${erc_exclusions}, \"unknown_severities\": ${erc_unknown}, \"ignored_checks\": ${erc_ignored}, \"report_sha256\": \"${erc_hash}\"},\n"
++"  \"drc\": {\"status\": \"${drc_status}\", \"exit_code\": ${drc_rc}, \"errors\": ${drc_errors}, \"warnings\": ${drc_warnings}, \"exclusions\": ${drc_exclusions}, \"unknown_severities\": ${drc_unknown}, \"unconnected_items\": ${drc_unconnected}, \"schematic_parity_errors\": ${drc_parity}, \"schematic_parity_warnings\": ${drc_parity_warnings}, \"schematic_parity_exclusions\": ${drc_parity_exclusions}, \"schematic_parity_unknown\": ${drc_parity_unknown}, \"ignored_checks\": ${drc_ignored}, \"report_sha256\": \"${drc_hash}\"},\n"
++"  \"netlist_export\": {\"status\": \"PASS\", \"semantic_parity\": \"UNVERIFIED\", \"sha256\": \"${netlist_hash}\"},\n"
++"  \"inputs\": {\"schematic_sha256\": \"${sch_hash}\", \"pcb_sha256\": \"${pcb_hash}\"},\n"
++"  \"manufacturing_ready\": false\n"
++"}\n")
++
++file(WRITE "${EVIDENCE_DIR}/evidence.txt"
++  "KiCad: ${version}\nERC status: ${erc_status} (errors=${erc_errors}, warnings=${erc_warnings}, exclusions=${erc_exclusions}, ignored=${erc_ignored})\nDRC/parity status: ${drc_status} (errors=${drc_errors}, warnings=${drc_warnings}, unconnected=${drc_unconnected}, parity=${drc_parity}, ignored=${drc_ignored})\nNetlist export: PASS (semantic parity UNVERIFIED)\nSchematic SHA-256: ${sch_hash}\nPCB SHA-256: ${pcb_hash}\nERC report SHA-256: ${erc_hash}\nDRC report SHA-256: ${drc_hash}\nKiCad netlist SHA-256: ${netlist_hash}\nManufacturing readiness: NO\n")
++
++message(STATUS "ERC: ${erc_status} | errors=${erc_errors}, warnings=${erc_warnings}, ignored=${erc_ignored} (exit=${erc_rc})")
++message(STATUS "DRC: ${drc_status} | errors=${drc_errors}, warnings=${drc_warnings}, unconnected=${drc_unconnected}, parity=${drc_parity} (exit=${drc_rc})")
++message(STATUS "KiCad netlist export: PASS; semantic parity remains UNVERIFIED")
++message(STATUS "Oracle evidence collected. This generated fixture is intentionally unrouted; manufacturing readiness remains NO.")
+--- /dev/null
++++ b/tests/kicad_oracle_report.cmake
+@@ -0,0 +1,110 @@
++# Shared KiCad 9.0 JSON report classifier.
++# A missing or unknown report field is not interpreted as zero findings.
++
++function(copper_json_array_length json out_length)
++  string(JSON _type ERROR_VARIABLE _error TYPE "${json}" ${ARGN})
++  if(NOT _error STREQUAL "NOTFOUND" OR NOT _type STREQUAL "ARRAY")
++    message(FATAL_ERROR "KiCad report field '${ARGN}' is missing or is not an array: ${_error}")
++  endif()
++  string(JSON _length ERROR_VARIABLE _error LENGTH "${json}" ${ARGN})
++  if(NOT _error STREQUAL "NOTFOUND")
++    message(FATAL_ERROR "Cannot read KiCad report array '${ARGN}': ${_error}")
++  endif()
++  set(${out_length} "${_length}" PARENT_SCOPE)
++endfunction()
++
++function(copper_count_violation_severities json out_errors out_warnings out_exclusions out_unknown)
++  set(_errors 0)
++  set(_warnings 0)
++  set(_exclusions 0)
++  set(_unknown 0)
++  set(_path ${ARGN})
++  copper_json_array_length("${json}" _length ${_path})
++  if(_length GREATER 0)
++    math(EXPR _last "${_length} - 1")
++    foreach(_index RANGE 0 ${_last})
++      string(JSON _severity ERROR_VARIABLE _severity_error GET "${json}" ${_path} ${_index} severity)
++      if(NOT _severity_error STREQUAL "NOTFOUND")
++        math(EXPR _unknown "${_unknown} + 1")
++        continue()
++      endif()
++      string(TOLOWER "${_severity}" _severity)
++      string(JSON _excluded ERROR_VARIABLE _excluded_error GET "${json}" ${_path} ${_index} excluded)
++      if(_excluded_error STREQUAL "NOTFOUND" AND _excluded STREQUAL "ON")
++        math(EXPR _exclusions "${_exclusions} + 1")
++      elseif(_severity STREQUAL "error")
++        math(EXPR _errors "${_errors} + 1")
++      elseif(_severity STREQUAL "warning")
++        math(EXPR _warnings "${_warnings} + 1")
++      elseif(_severity STREQUAL "exclusion")
++        math(EXPR _exclusions "${_exclusions} + 1")
++      else()
++        math(EXPR _unknown "${_unknown} + 1")
++      endif()
++    endforeach()
++  endif()
++  set(${out_errors} "${_errors}" PARENT_SCOPE)
++  set(${out_warnings} "${_warnings}" PARENT_SCOPE)
++  set(${out_exclusions} "${_exclusions}" PARENT_SCOPE)
++  set(${out_unknown} "${_unknown}" PARENT_SCOPE)
++endfunction()
++
++function(copper_classify_erc_json json)
++  copper_json_array_length("${json}" _sheet_count sheets)
++  set(_errors 0)
++  set(_warnings 0)
++  set(_exclusions 0)
++  set(_unknown 0)
++  if(_sheet_count GREATER 0)
++    math(EXPR _last "${_sheet_count} - 1")
++    foreach(_sheet RANGE 0 ${_last})
++      copper_count_violation_severities("${json}" _e _w _x _u sheets ${_sheet} violations)
++      math(EXPR _errors "${_errors} + ${_e}")
++      math(EXPR _warnings "${_warnings} + ${_w}")
++      math(EXPR _exclusions "${_exclusions} + ${_x}")
++      math(EXPR _unknown "${_unknown} + ${_u}")
++    endforeach()
++  endif()
++  copper_json_array_length("${json}" _ignored_count ignored_checks)
++  if(_errors GREATER 0 OR _warnings GREATER 0)
++    set(_status "FAIL")
++  elseif(_exclusions GREATER 0 OR _unknown GREATER 0 OR _ignored_count GREATER 0)
++    set(_status "UNVERIFIED")
++  else()
++    set(_status "PASS")
++  endif()
++  set(COPPER_ERC_STATUS "${_status}" PARENT_SCOPE)
++  set(COPPER_ERC_SHEETS "${_sheet_count}" PARENT_SCOPE)
++  set(COPPER_ERC_ERRORS "${_errors}" PARENT_SCOPE)
++  set(COPPER_ERC_WARNINGS "${_warnings}" PARENT_SCOPE)
++  set(COPPER_ERC_EXCLUSIONS "${_exclusions}" PARENT_SCOPE)
++  set(COPPER_ERC_UNKNOWN "${_unknown}" PARENT_SCOPE)
++  set(COPPER_ERC_IGNORED "${_ignored_count}" PARENT_SCOPE)
++endfunction()
++
++function(copper_classify_drc_json json)
++  copper_count_violation_severities("${json}" _errors _warnings _exclusions _unknown violations)
++  copper_json_array_length("${json}" _unconnected unconnected_items)
++  copper_count_violation_severities("${json}" _parity_errors _parity_warnings _parity_exclusions _parity_unknown schematic_parity)
++  copper_json_array_length("${json}" _ignored_count ignored_checks)
++  if(_errors GREATER 0 OR _warnings GREATER 0 OR _unconnected GREATER 0 OR
++     _parity_errors GREATER 0 OR _parity_warnings GREATER 0)
++    set(_status "FAIL")
++  elseif(_exclusions GREATER 0 OR _unknown GREATER 0 OR _parity_exclusions GREATER 0 OR
++         _parity_unknown GREATER 0 OR _ignored_count GREATER 0)
++    set(_status "UNVERIFIED")
++  else()
++    set(_status "PASS")
++  endif()
++  set(COPPER_DRC_STATUS "${_status}" PARENT_SCOPE)
++  set(COPPER_DRC_ERRORS "${_errors}" PARENT_SCOPE)
++  set(COPPER_DRC_WARNINGS "${_warnings}" PARENT_SCOPE)
++  set(COPPER_DRC_EXCLUSIONS "${_exclusions}" PARENT_SCOPE)
++  set(COPPER_DRC_UNKNOWN "${_unknown}" PARENT_SCOPE)
++  set(COPPER_DRC_UNCONNECTED "${_unconnected}" PARENT_SCOPE)
++  set(COPPER_DRC_PARITY "${_parity_errors}" PARENT_SCOPE)
++  set(COPPER_DRC_PARITY_WARNINGS "${_parity_warnings}" PARENT_SCOPE)
++  set(COPPER_DRC_PARITY_EXCLUSIONS "${_parity_exclusions}" PARENT_SCOPE)
++  set(COPPER_DRC_PARITY_UNKNOWN "${_parity_unknown}" PARENT_SCOPE)
++  set(COPPER_DRC_IGNORED "${_ignored_count}" PARENT_SCOPE)
++endfunction()
+--- /dev/null
++++ b/tests/test_kicad_oracle_json.cmake
+@@ -0,0 +1,46 @@
++include("${CMAKE_CURRENT_LIST_DIR}/kicad_oracle_report.cmake")
++
++set(erc_clean "{\"sheets\":[{\"violations\":[]}],\"ignored_checks\":[]}")
++copper_classify_erc_json("${erc_clean}")
++if(NOT COPPER_ERC_STATUS STREQUAL "PASS" OR NOT COPPER_ERC_ERRORS EQUAL 0 OR NOT COPPER_ERC_WARNINGS EQUAL 0)
++  message(FATAL_ERROR "Clean ERC JSON was not classified PASS")
++endif()
++
++set(erc_findings "{\"sheets\":[{\"violations\":[{\"severity\":\"error\"},{\"severity\":\"warning\"},{\"severity\":\"exclusion\"}]}],\"ignored_checks\":[]}")
++copper_classify_erc_json("${erc_findings}")
++if(NOT COPPER_ERC_STATUS STREQUAL "FAIL" OR NOT COPPER_ERC_ERRORS EQUAL 1 OR NOT COPPER_ERC_WARNINGS EQUAL 1 OR NOT COPPER_ERC_EXCLUSIONS EQUAL 1)
++  message(FATAL_ERROR "ERC nested severity classification failed")
++endif()
++
++set(erc_ignored "{\"sheets\":[{\"violations\":[]}],\"ignored_checks\":[{\"key\":\"some_rule\",\"description\":\"not evaluated\"}]}")
++copper_classify_erc_json("${erc_ignored}")
++if(NOT COPPER_ERC_STATUS STREQUAL "UNVERIFIED" OR NOT COPPER_ERC_IGNORED EQUAL 1)
++  message(FATAL_ERROR "ERC ignored-check state must remain UNVERIFIED")
++endif()
++
++set(drc_findings "{\"violations\":[{\"severity\":\"error\"},{\"severity\":\"warning\",\"excluded\":true}],\"unconnected_items\":[{},{}],\"schematic_parity\":[{\"severity\":\"error\"}],\"ignored_checks\":[]}")
++copper_classify_drc_json("${drc_findings}")
++if(NOT COPPER_DRC_STATUS STREQUAL "FAIL" OR NOT COPPER_DRC_ERRORS EQUAL 1 OR NOT COPPER_DRC_EXCLUSIONS EQUAL 1 OR NOT COPPER_DRC_UNCONNECTED EQUAL 2 OR NOT COPPER_DRC_PARITY EQUAL 1)
++  message(FATAL_ERROR "DRC array classification failed")
++endif()
++
++set(drc_ignored "{\"violations\":[],\"unconnected_items\":[],\"schematic_parity\":[],\"ignored_checks\":[{}]}")
++copper_classify_drc_json("${drc_ignored}")
++if(NOT COPPER_DRC_STATUS STREQUAL "UNVERIFIED")
++  message(FATAL_ERROR "DRC ignored checks must remain UNVERIFIED")
++endif()
++
++
++set(drc_parity_excluded "{\"violations\":[],\"unconnected_items\":[],\"schematic_parity\":[{\"severity\":\"error\",\"excluded\":true}],\"ignored_checks\":[]}")
++copper_classify_drc_json("${drc_parity_excluded}")
++if(NOT COPPER_DRC_STATUS STREQUAL "UNVERIFIED" OR NOT COPPER_DRC_PARITY_EXCLUSIONS EQUAL 1)
++  message(FATAL_ERROR "Excluded schematic parity must remain UNVERIFIED, not FAIL or PASS")
++endif()
++
++set(erc_unknown "{\"sheets\":[{\"violations\":[{\"severity\":\"future-severity\"}]}],\"ignored_checks\":[]}")
++copper_classify_erc_json("${erc_unknown}")
++if(NOT COPPER_ERC_STATUS STREQUAL "UNVERIFIED" OR NOT COPPER_ERC_UNKNOWN EQUAL 1)
++  message(FATAL_ERROR "Unknown ERC severities must remain UNVERIFIED")
++endif()
++
++message(STATUS "KiCad ERC/DRC JSON classification tests passed")

@@ -1,0 +1,5 @@
+Copper R5 deck 01 - resistive voltage divider
+* COPPER_R5_EXPECT node=VOUT value=3.0 abs_tol=1e-8
+V1 VIN 0 DC 5
+R1 VIN VOUT 1k
+R2 VOUT 0 1.5k

@@ -1,0 +1,17 @@
+Copper V2 source tree — R1–R4 implementation/test closeout overlay
+Audit date: 2026-12-03
+Source basis: user-uploaded v2_src (4).zip, extracted and audited; see AUDIT_REPORT.md.
+Target platforms: Windows and Linux; macOS is out of scope for this development cycle.
+
+This directory is the complete source tree from the user's archive plus targeted closeout changes. The separately delivered ZIP is a changed-files overlay containing full source files (not patch/diff files) relative to the root of this v2_src directory.
+
+The exact audited CMake configuration registers 33 always-on CTests. Linux validation on this source snapshot: GCC 14.2 Debug 33/33, Clang 17 Debug 33/33, and GCC ASan/UBSan with leak detection 33/33. Updated engineering-design JSON schemas pass Draft 2020-12 schema checks.
+
+Not performed in this environment: exact Windows/MSVC /W4 /WX build, native KiCad 9.0.6 acceptance against real reports, and ngspice differential. The optional ngspice test is registered only when ngspice is available. The KiCad acceptance flow is a manual script, not a CTest.
+
+R1–R4 implementation and remaining engineering boundaries are documented in AUDIT_REPORT.md. Unsupported geometry and incomplete coverage remain UNVERIFIED; this package is not a fabrication-ready release claim.
+
+Inventory rules:
+- manifest.json lists all package files except itself and SHA256SUMS.txt.
+- SHA256SUMS.txt hashes all package files except itself, including manifest.json.
+- Build directories, generated compiler artifacts, VCS metadata, caches and temporary files are excluded.

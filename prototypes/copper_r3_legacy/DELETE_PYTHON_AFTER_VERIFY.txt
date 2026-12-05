@@ -1,0 +1,24 @@
+Transitional Python generator files to delete only after native C output is independently checked with KiCad 9.0.6.
+
+C replacements:
+- tools/copper_design_compile.py -> kicad_design_compiler.c/.h (`copper design compile`)
+- tools/kicad_asset_context.py -> kicad_design_compiler.c/.h (`copper assets context`)
+- tests/test_design_compile.py -> tests/test_kicad_design_compiler.c and tests/run_kicad_design_compile_cli.cmake
+
+Required local acceptance before deletion:
+1. Reconfigure and build Copper from a clean CMake build directory.
+2. Run all CTest tests.
+3. Run `copper design compile` with the local KiCad 9.0.6 symbol and footprint roots.
+4. Load the generated .kicad_sch, .kicad_pcb and .kicad_pro with KiCad 9.0.6.
+5. Run schematic ERC and PCB DRC.
+6. Export a netlist from the generated schematic and compare its canonical endpoint membership against Copper topology.
+
+After the above checks pass, delete:
+- tools/copper_design_compile.py
+- tools/kicad_asset_context.py
+- tests/test_design_compile.py
+- all __pycache__/ directories
+
+Do not delete the C generator, C asset-context implementation, C tests, CMake test driver, or fixtures.
+
+Known limitation: the C writer currently requires exact symbol/footprint IDs and explicit pin-to-pad mappings, supports single-unit symbols and two-layer boards, and emits an unrouted board. It does not yet replace the prior Python helper's optional subprocess call to the Copper part resolver or provide full arbitrary design/placement/routing functionality. These are follow-on integrations, not native KiCad CLI checks.

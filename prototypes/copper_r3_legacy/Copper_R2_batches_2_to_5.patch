@@ -1,0 +1,2144 @@
+--- a/BUG_REGISTRY.md
++++ b/BUG_REGISTRY.md
+@@ -44,6 +44,12 @@
+ | R1-TESTPOINT-ORPHAN-01 | A permitted test-point singleton cannot hide a disconnected orphan copper island on the same net; orphan copper still FAILS connectivity. | `tests/test_connectivity.c`; CTest `copper_connectivity_tests`. |
+ | R1-DFM-COVERAGE-NA-01 | Empty-object rules report NOT_APPLICABLE only when the board has no imported geometry outside the checkers' supported coverage; otherwise they remain UNVERIFIED. | `tests/test_dfm.c`; CTest `copper_dfm_tests`. |
+ | R1-GEOMETRY-OVERFLOW-01 | Connectivity pad geometry now guards coordinate addition/subtraction and computes round-rectangle radius without signed 64-bit multiplication overflow. | `tests/test_connectivity.c`; CTest `copper_connectivity_tests`. |
++| R2-CATALOGUE-V1-COMPAT-01 | The schema-2 parser continues to accept schema-1 catalogues and leaves new selector/spec/companion fields explicitly absent. | `test_R2_01_catalogue_v1_backward_compatibility`; CTest `copper_catalogue_asset_tests`. |
++| R2-CATALOGUE-PIN-SPECS-01 | Schema-2 per-pin roles, signed voltage/current limits, source provenance and companion-metadata status are parsed and range-checked. | `test_R2_02_catalogue_v2_pin_specs_and_provenance`; CTest `copper_catalogue_asset_tests`. |
++| R2-KICAD-INHERITED-PINS-01 | Derived symbol pins are resolved parent-first, with child override by exact number/unit/body-style identity; missing parents and cycles fail closed. | `test_R2_03_symbol_inheritance_effective_pins`; CTest `copper_catalogue_asset_tests`. |
++| R2-KICAD-UNIT-MAP-01 | Symbol-to-pad validation requires unit/body-style selectors whenever a pin number has multiple effective matches. | `test_R2_04_multi_unit_mapping_requires_selectors`; CTest `copper_catalogue_asset_tests`. |
++| R2-TOPOLOGY-PIN-SPEC-01 | Topology terminals retain functional pin roles, selectors, numeric limits and provenance as a separate record from KiCad electrical pin type. | `test_R2_05_topology_preserves_pin_electrical_metadata`; CTest `copper_topology_tests`. |
++| R2-PIPELINE-PIN-SPEC-01 | The design pipeline carries catalogue pin specifications into generated topology without inventing missing KiCad electrical types. | `test_R2_06_pipeline_carries_catalogue_pin_specs`; CTest `copper_design_pipeline_tests`. |
+ 
+ ## Open items
+ 
+@@ -52,6 +58,7 @@
+ - Reintroduce or write dedicated current regressions for B04–B08, B10, B12, B13 and SPICE-ROOT-01 instead of relying on the historical changelog.
+ - Run the `/fp:strict` MSVC build and tests on Windows.
+ - Run genuine KiCad 9.0.6 file-load/ERC/DRC/netlist-export checks and ngspice differential checks on a machine where those tools are installed.
++- R2 currently parses per-pin electrical metadata and carries it into topology, but the actual required-companion requirement records/list are not yet modelled; `companion_metadata_status` alone is only a completeness declaration. Auto-insertion policy and the `netlist_verify.c` conflict matrix remain later work.
+ - Native C generation still requires exact symbol/footprint IDs and explicit pin-to-pad mapping; it is not yet the prompt-to-catalogue resolver or full arbitrary KiCad writer.
+ - Connectivity is O(N^2) and does not yet extract filled zones or support every arc/custom-pad geometry; affected nets remain UNVERIFIED.
+ - The Python generation scripts remain transitional files in the source tree until the owner verifies native output in KiCad 9.0.6 and then deletes them.
+--- a/design_pipeline.c
++++ b/design_pipeline.c
+@@ -242,6 +242,57 @@
+     return match;
+ }
+ 
++static const KicadSymbolPin *find_effective_pin_for_map(
++    const CopperIntentResolvedComponent *resolved, const PartPinMap *map)
++{
++    if (!resolved || !map || !map->symbol_pin ||
++        !resolved->assets_checked ||
++        !resolved->assets.effective_symbol_pin_inventory_complete)
++        return NULL;
++    const KicadSymbolPin *match = NULL;
++    size_t matches = 0u;
++    for (size_t i = 0; i < resolved->assets.effective_symbol_pin_count; ++i) {
++        const KicadSymbolPin *pin = &resolved->assets.effective_symbol_pins[i];
++        if (!pin->number || strcmp(pin->number, map->symbol_pin) != 0)
++            continue;
++        if (map->has_symbol_unit && pin->unit != map->symbol_unit)
++            continue;
++        if (map->has_body_style && pin->body_style != map->body_style)
++            continue;
++        match = pin;
++        ++matches;
++    }
++    return matches == 1u ? match : NULL;
++}
++
++static const PartPinElectricalSpec *find_pipeline_pin_spec(
++    const PartRecord *part, const PartPinMap *map,
++    const KicadSymbolPin *effective_pin)
++{
++    if (!part || !map || !map->symbol_pin ||
++        (part->pin_spec_count != 0u && !part->pin_specs)) return NULL;
++    const PartPinElectricalSpec *match = NULL;
++    size_t matches = 0u;
++    for (size_t i = 0; i < part->pin_spec_count; ++i) {
++        const PartPinElectricalSpec *spec = &part->pin_specs[i];
++        if (!spec->symbol_pin || strcmp(spec->symbol_pin, map->symbol_pin) != 0)
++            continue;
++        if (effective_pin) {
++            if (spec->symbol_unit != effective_pin->unit ||
++                spec->body_style != effective_pin->body_style)
++                continue;
++        } else {
++            if (map->has_symbol_unit && spec->symbol_unit != map->symbol_unit)
++                continue;
++            if (map->has_body_style && spec->body_style != map->body_style)
++                continue;
++        }
++        match = spec;
++        ++matches;
++    }
++    return matches == 1u ? match : NULL;
++}
++
+ static bool build_topology(Arena *arena, const CopperDesignIntent *intent,
+                            const CopperIntentResolution *resolution,
+                            CopperDesignPipelineResult *out) {
+@@ -279,15 +330,41 @@
+      * electrical-only topology pass. */
+     for (size_t i = 0; i < intent->component_count; ++i) {
+         const CopperIntentComponent *ic = &intent->components[i];
+-        const PartRecord *part = resolution->components[i].selected->part;
++        const CopperIntentResolvedComponent *resolved = &resolution->components[i];
++        const PartRecord *part = resolved->selected->part;
+         CopperTopologyPinSpec *pins = (CopperTopologyPinSpec *)arena_alloc_array(
+             arena, sizeof(*pins), part->pin_count);
+         if (pins == NULL) return false;
++        memset(pins, 0, part->pin_count * sizeof(*pins));
+         for (size_t pi = 0; pi < part->pin_count; ++pi) {
+-            pins[pi].number = part->pins[pi].symbol_pin;
+-            pins[pi].name = part->pins[pi].terminal;
+-            pins[pi].electrical_type = NULL;
+-            pins[pi].footprint_pad = part->pins[pi].footprint_pad;
++            const PartPinMap *map = &part->pins[pi];
++            const KicadSymbolPin *symbol_pin =
++                find_effective_pin_for_map(resolved, map);
++            const PartPinElectricalSpec *pin_spec =
++                find_pipeline_pin_spec(part, map, symbol_pin);
++            pins[pi].number = map->symbol_pin;
++            pins[pi].name = map->terminal;
++            pins[pi].electrical_type = symbol_pin
++                ? symbol_pin->electrical_type : NULL;
++            pins[pi].footprint_pad = map->footprint_pad;
++            pins[pi].has_symbol_unit = map->has_symbol_unit;
++            pins[pi].symbol_unit = map->symbol_unit;
++            pins[pi].has_body_style = map->has_body_style;
++            pins[pi].body_style = map->body_style;
++            if (symbol_pin) {
++                pins[pi].has_symbol_unit = true;
++                pins[pi].symbol_unit = symbol_pin->unit;
++                pins[pi].has_body_style = true;
++                pins[pi].body_style = symbol_pin->body_style;
++            } else if (pin_spec) {
++                /* A unique datasheet record identifies the intended symbol
++                   selector even when optional KiCad asset checking is off. */
++                pins[pi].has_symbol_unit = true;
++                pins[pi].symbol_unit = pin_spec->symbol_unit;
++                pins[pi].has_body_style = true;
++                pins[pi].body_style = pin_spec->body_style;
++            }
++            pins[pi].part_electrical_spec = pin_spec;
+         }
+         CopperTopologyComponentSpec spec;
+         memset(&spec, 0, sizeof(spec));
+--- a/design_resolution_json.c
++++ b/design_resolution_json.c
+@@ -81,7 +81,42 @@
+ static void write_pin_map(OutBuffer *b, const PartPinMap *p) {
+     raw(b, "{\"terminal\":"); string(b, p->terminal);
+     raw(b, ",\"symbol_pin\":"); string(b, p->symbol_pin);
+-    raw(b, ",\"footprint_pad\":"); string(b, p->footprint_pad); raw(b, "}");
++    raw(b, ",\"footprint_pad\":"); string(b, p->footprint_pad);
++    raw(b, ",\"symbol_unit\":");
++    if (p->has_symbol_unit) fmt(b, "%u", p->symbol_unit); else raw(b, "null");
++    raw(b, ",\"body_style\":");
++    if (p->has_body_style) fmt(b, "%u", p->body_style); else raw(b, "null");
++    raw(b, "}");
++}
++static void write_optional_i64(OutBuffer *b, bool present, int64_t value) {
++    if (present) fmt(b, "%lld", (long long)value); else raw(b, "null");
++}
++static void write_pin_spec(OutBuffer *b, const PartPinElectricalSpec *p) {
++    raw(b, "{\"symbol_pin\":"); string(b, p->symbol_pin);
++    fmt(b, ",\"symbol_unit\":%u,\"body_style\":%u,\"role\":",
++        p->symbol_unit, p->body_style);
++    string(b, part_pin_role_name(p->role));
++    raw(b, ",\"operating_min_uv\":");
++    write_optional_i64(b, p->has_operating_min_uv, p->operating_min_uv);
++    raw(b, ",\"operating_max_uv\":");
++    write_optional_i64(b, p->has_operating_max_uv, p->operating_max_uv);
++    raw(b, ",\"absolute_min_uv\":");
++    write_optional_i64(b, p->has_absolute_min_uv, p->absolute_min_uv);
++    raw(b, ",\"absolute_max_uv\":");
++    write_optional_i64(b, p->has_absolute_max_uv, p->absolute_max_uv);
++    raw(b, ",\"max_current_ua\":");
++    write_optional_i64(b, p->has_max_current_ua, p->max_current_ua);
++    raw(b, ",\"source\":"); write_source(b, &p->source);
++    raw(b, "}");
++}
++static const char *companion_metadata_name(PartCompanionMetadataStatus status) {
++    switch (status) {
++    case PART_COMPANION_METADATA_PARTIAL: return "partial";
++    case PART_COMPANION_METADATA_COMPLETE_UNVERIFIED: return "complete_unverified";
++    case PART_COMPANION_METADATA_COMPLETE_VERIFIED: return "complete_verified";
++    case PART_COMPANION_METADATA_UNKNOWN:
++    default: return "unknown";
++    }
+ }
+ static void write_missing_fields(OutBuffer *b, uint32_t mask) {
+     struct MissingName { uint32_t bit; const char *name; };
+@@ -126,7 +161,17 @@
+     for (size_t i = 0; i < p->rating_count; ++i) { if (i) raw(b, ","); write_rating(b, &p->ratings[i]); }
+     raw(b, "],\"pin_map\":[");
+     for (size_t i = 0; i < p->pin_count; ++i) { if (i) raw(b, ","); write_pin_map(b, &p->pins[i]); }
+-    raw(b, "],\"source_record_preserved\":");
++    raw(b, "],\"pin_specs\":[");
++    for (size_t i = 0; p->pin_specs && i < p->pin_spec_count; ++i) {
++        if (i) raw(b, ",");
++        write_pin_spec(b, &p->pin_specs[i]);
++    }
++    raw(b, "],\"pin_specs_verified\":");
++    if (p->pin_spec_count == 0u) raw(b, "null");
++    else raw(b, part_record_pin_specs_verified(p) ? "true" : "false");
++    raw(b, ",\"companion_metadata_status\":");
++    string(b, companion_metadata_name(p->companion_metadata_status));
++    raw(b, ",\"source_record_preserved\":");
+     raw(b, p->source_record ? "true" : "false");
+     raw(b, ",\"resolution\":{\"score\":"); fmt(b, "%d", candidate ? candidate->score : 0);
+     raw(b, ",\"priority\":"); fmt(b, "%d", candidate ? candidate->priority : 0);
+@@ -141,10 +186,22 @@
+     raw(b, ",\"suggested_id\":"); string(b, assets ? assets->suggested_symbol_id : NULL);
+     raw(b, ",\"footprint_default\":"); string(b, assets && assets->symbol ? assets->symbol->footprint_default : NULL);
+     raw(b, ",\"footprint_filter\":"); string(b, assets ? assets->suggested_footprint_filter : NULL);
++    raw(b, ",\"pin_inventory_complete\":");
++    raw(b, assets && assets->effective_symbol_pin_inventory_complete ? "true" : "false");
+     raw(b, ",\"pins\":[");
+-    if (assets && assets->symbol) {
++    if (assets && assets->effective_symbol_pin_inventory_complete) {
++        for (size_t i = 0; i < assets->effective_symbol_pin_count; ++i) {
++            const KicadSymbolPin *pin = &assets->effective_symbol_pins[i];
++            if (i) raw(b, ",");
++            raw(b, "{\"number\":"); string(b, pin->number);
++            raw(b, ",\"name\":"); string(b, pin->name);
++            raw(b, ",\"electrical_type\":"); string(b, pin->electrical_type);
++            fmt(b, ",\"unit\":%u,\"body_style\":%u}", pin->unit, pin->body_style);
++        }
++    } else if (assets && assets->symbol) {
+         for (size_t i = 0; i < assets->symbol->pin_count; ++i) {
+-            const KicadSymbolPin *pin = &assets->symbol->pins[i]; if (i) raw(b, ",");
++            const KicadSymbolPin *pin = &assets->symbol->pins[i];
++            if (i) raw(b, ",");
+             raw(b, "{\"number\":"); string(b, pin->number);
+             raw(b, ",\"name\":"); string(b, pin->name);
+             raw(b, ",\"electrical_type\":"); string(b, pin->electrical_type);
+--- a/kicad_asset_resolver.c
++++ b/kicad_asset_resolver.c
+@@ -202,6 +202,7 @@
+     case KICAD_PIN_MAP_INFERRED_UNVERIFIED: return "INFERRED_UNVERIFIED";
+     case KICAD_PIN_MAP_INCOMPLETE: return "INCOMPLETE";
+     case KICAD_PIN_MAP_NOT_APPLICABLE: return "NOT_APPLICABLE";
++    case KICAD_PIN_MAP_AMBIGUOUS: return "AMBIGUOUS";
+     default: return "NOT_CHECKED";
+     }
+ }
+@@ -383,27 +384,46 @@
+     return status;
+ }
+ 
+-static bool has_seen_number(const KicadSymbolAsset *symbol, size_t before,
++static bool has_seen_number(const KicadSymbolPin *pins, size_t before,
+                             const char *number) {
+-    if (!symbol || !number) return false;
+-    size_t seen = 0;
+-    for (size_t i = 0; i < before && i < symbol->pin_count; ++i) {
+-        if (symbol->pins[i].number && strcmp(symbol->pins[i].number, number) == 0) ++seen;
+-    }
+-    return seen != 0;
+-}
+-
+-static void count_symbol_pad_coverage(KicadPartAssetResolution *out) {
+-    if (!out || !out->symbol || !out->footprint) return;
+-    out->unique_symbol_pin_count = 0;
+-    out->matching_pad_count = 0;
+-    out->missing_pad_count = 0;
+-    for (size_t i = 0; i < out->symbol->pin_count; ++i) {
+-        const char *number = out->symbol->pins[i].number;
+-        if (!number || !number[0] || has_seen_number(out->symbol, i, number)) continue;
++    if (!pins || !number) return false;
++    for (size_t i = 0; i < before; ++i) {
++        if (pins[i].number && strcmp(pins[i].number, number) == 0)
++            return true;
++    }
++    return false;
++}
++
++static const PartPinMap *find_part_pin_map(const PartRecord *part,
++                                           const char *symbol_pin) {
++    if (!part || !symbol_pin) return NULL;
++    for (size_t i = 0; i < part->pin_count; ++i) {
++        if (part->pins[i].symbol_pin &&
++            strcmp(part->pins[i].symbol_pin, symbol_pin) == 0)
++            return &part->pins[i];
++    }
++    return NULL;
++}
++
++static void count_symbol_pad_coverage(KicadPartAssetResolution *out,
++                                      const PartRecord *part) {
++    if (!out || !out->effective_symbol_pin_inventory_complete ||
++        !out->footprint) return;
++    out->unique_symbol_pin_count = 0u;
++    out->matching_pad_count = 0u;
++    out->missing_pad_count = 0u;
++    for (size_t i = 0; i < out->effective_symbol_pin_count; ++i) {
++        const char *number = out->effective_symbol_pins[i].number;
++        if (!number || !number[0] ||
++            has_seen_number(out->effective_symbol_pins, i, number))
++            continue;
+         ++out->unique_symbol_pin_count;
+-        if (kicad_footprint_has_pad(out->footprint, number)) ++out->matching_pad_count;
+-        else ++out->missing_pad_count;
++        const PartPinMap *map = find_part_pin_map(part, number);
++        const char *pad_number = map ? map->footprint_pad : number;
++        if (pad_number && kicad_footprint_has_pad(out->footprint, pad_number))
++            ++out->matching_pad_count;
++        else
++            ++out->missing_pad_count;
+     }
+ }
+ 
+@@ -472,6 +492,17 @@
+                     out->symbol_found = true;
+                     out->symbol_library = lib;
+                     out->suggested_footprint_filter = out->symbol->footprint_filter;
++                    KicadAssetError inventory_error = {0};
++                    KicadAssetStatus inventory_status = kicad_symbol_effective_pins(
++                        arena, lib, out->symbol, &out->effective_symbol_pins,
++                        &out->effective_symbol_pin_count, &inventory_error);
++                    if (inventory_status == KICAD_ASSET_OK) {
++                        out->effective_symbol_pin_inventory_complete = true;
++                    } else if (!out->message) {
++                        out->message = inventory_error.message
++                            ? inventory_error.message
++                            : "effective symbol pin inventory could not be resolved";
++                    }
+                     if (out->symbol->footprint_default && out->symbol->footprint_default[0] &&
+                         !part->footprint_id) {
+                         out->suggested_footprint_id = out->symbol->footprint_default;
+@@ -523,27 +554,39 @@
+     }
+ 
+     if (out->symbol_found && out->footprint_found) {
+-        count_symbol_pad_coverage(out);
+-        if (part->pin_count > 0) {
++        count_symbol_pad_coverage(out, part);
++        if (!out->effective_symbol_pin_inventory_complete) {
++            out->mapping_status = KICAD_ASSET_ERR_SCHEMA;
++            out->pin_map_resolution = KICAD_PIN_MAP_INCOMPLETE;
++            if (!out->message)
++                out->message = "Effective symbol pin inventory is incomplete; inherited pins cannot be verified.";
++        } else if (part->pin_count > 0u) {
+             KicadAssetError local = {0};
+-            out->mapping_status = kicad_part_assets_validate(part, out->symbol_library,
+-                                                               out->footprint, &local);
++            out->mapping_status = kicad_part_assets_validate(
++                part, out->symbol_library, out->footprint, &local);
+             if (out->mapping_status == KICAD_ASSET_OK) {
+                 out->pin_map_resolution = KICAD_PIN_MAP_EXPLICIT_VALID;
+                 out->explicit_mapping_valid = true;
++            } else if (out->mapping_status == KICAD_ASSET_ERR_AMBIGUOUS) {
++                out->pin_map_resolution = KICAD_PIN_MAP_AMBIGUOUS;
++                if (!out->message) out->message = local.message;
++            } else if (out->mapping_status == KICAD_ASSET_ERR_SCHEMA) {
++                out->pin_map_resolution = KICAD_PIN_MAP_INCOMPLETE;
++                if (!out->message) out->message = local.message;
+             } else {
+                 out->pin_map_resolution = KICAD_PIN_MAP_EXPLICIT_INVALID;
+                 if (!out->message) out->message = local.message;
+             }
+         } else {
+-            out->inferred_mapping_possible = out->unique_symbol_pin_count > 0 &&
+-                out->missing_pad_count == 0;
+-            out->mapping_status = out->inferred_mapping_possible ? KICAD_ASSET_OK : KICAD_ASSET_ERR_SCHEMA;
+-            out->pin_map_resolution = out->inferred_mapping_possible ?
+-                KICAD_PIN_MAP_INFERRED_UNVERIFIED : KICAD_PIN_MAP_INCOMPLETE;
+-            if (!out->message) out->message = out->inferred_mapping_possible ?
+-                "Pin numbers match footprint pad numbers, but no explicit terminal mapping exists; this is an unverified inference." :
+-                "No explicit pin mapping exists and one or more symbol pin numbers do not match footprint pads.";
++            out->inferred_mapping_possible = out->unique_symbol_pin_count > 0u &&
++                out->missing_pad_count == 0u;
++            out->mapping_status = out->inferred_mapping_possible
++                ? KICAD_ASSET_OK : KICAD_ASSET_ERR_SCHEMA;
++            out->pin_map_resolution = out->inferred_mapping_possible
++                ? KICAD_PIN_MAP_INFERRED_UNVERIFIED : KICAD_PIN_MAP_INCOMPLETE;
++            if (!out->message) out->message = out->inferred_mapping_possible
++                ? "Pin numbers match footprint pad numbers, but no explicit terminal mapping exists; this is an unverified inference."
++                : "No explicit pin mapping exists and one or more symbol pin numbers do not match footprint pads.";
+         }
+     } else if (!out->symbol_found && !out->footprint_found) {
+         out->pin_map_resolution = KICAD_PIN_MAP_NOT_APPLICABLE;
+--- a/kicad_asset_resolver.h
++++ b/kicad_asset_resolver.h
+@@ -47,7 +47,8 @@
+     KICAD_PIN_MAP_EXPLICIT_INVALID,
+     KICAD_PIN_MAP_INFERRED_UNVERIFIED,
+     KICAD_PIN_MAP_INCOMPLETE,
+-    KICAD_PIN_MAP_NOT_APPLICABLE
++    KICAD_PIN_MAP_NOT_APPLICABLE,
++    KICAD_PIN_MAP_AMBIGUOUS
+ } KicadPinMapResolution;
+ 
+ typedef struct KicadPartAssetResolution {
+@@ -66,6 +67,9 @@
+     const KicadSymbolAsset *symbol;
+     const KicadFootprintAsset *footprint;
+     const KicadSymbolLibrary *symbol_library;
++    KicadSymbolPin *effective_symbol_pins;
++    size_t effective_symbol_pin_count;
++    bool effective_symbol_pin_inventory_complete;
+     size_t unique_symbol_pin_count;
+     size_t matching_pad_count;
+     size_t missing_pad_count;
+--- a/kicad_assets.c
++++ b/kicad_assets.c
+@@ -256,6 +256,152 @@
+     return NULL;
+ }
+ 
++#define KICAD_SYMBOL_INHERITANCE_MAX_DEPTH 32u
++
++static bool symbol_pin_identity_equal(const KicadSymbolPin *a,
++                                      const KicadSymbolPin *b)
++{
++    return a && b && a->number && b->number &&
++           a->unit == b->unit && a->body_style == b->body_style &&
++           strcmp(a->number, b->number) == 0;
++}
++
++static KicadAssetStatus symbol_chain_count(
++    const KicadSymbolLibrary *library, const KicadSymbolAsset *symbol,
++    const KicadSymbolAsset **stack, size_t depth, size_t *out_capacity,
++    KicadAssetError *error)
++{
++    if (!library || !symbol || !stack || !out_capacity ||
++        depth >= KICAD_SYMBOL_INHERITANCE_MAX_DEPTH) {
++        set_error(error, KICAD_ASSET_ERR_RANGE,
++                  "symbol inheritance exceeds the maximum depth", SIZE_MAX);
++        return KICAD_ASSET_ERR_RANGE;
++    }
++    for (size_t i = 0; i < depth; ++i) {
++        if (stack[i] == symbol) {
++            set_error(error, KICAD_ASSET_ERR_SCHEMA,
++                      "symbol inheritance cycle detected", SIZE_MAX);
++            return KICAD_ASSET_ERR_SCHEMA;
++        }
++    }
++    stack[depth] = symbol;
++    if (symbol->extends) {
++        const KicadSymbolAsset *parent =
++            kicad_symbol_find(library, symbol->extends);
++        if (!parent) {
++            set_error(error, KICAD_ASSET_ERR_NOT_FOUND,
++                      "derived symbol parent is missing from the symbol library",
++                      SIZE_MAX);
++            return KICAD_ASSET_ERR_NOT_FOUND;
++        }
++        KicadAssetStatus status = symbol_chain_count(
++            library, parent, stack, depth + 1u, out_capacity, error);
++        if (status != KICAD_ASSET_OK) return status;
++    }
++    if (symbol->pin_count > SIZE_MAX - *out_capacity) {
++        set_error(error, KICAD_ASSET_ERR_RANGE,
++                  "effective symbol pin count overflow", SIZE_MAX);
++        return KICAD_ASSET_ERR_RANGE;
++    }
++    *out_capacity += symbol->pin_count;
++    return KICAD_ASSET_OK;
++}
++
++static KicadAssetStatus symbol_chain_fill(
++    const KicadSymbolLibrary *library, const KicadSymbolAsset *symbol,
++    KicadSymbolPin *pins, size_t capacity, size_t *count,
++    const KicadSymbolAsset **stack, size_t depth, KicadAssetError *error)
++{
++    if (!library || !symbol || !count || depth >= KICAD_SYMBOL_INHERITANCE_MAX_DEPTH)
++        return KICAD_ASSET_ERR_ARGUMENT;
++    for (size_t i = 0; i < depth; ++i) {
++        if (stack[i] == symbol) {
++            set_error(error, KICAD_ASSET_ERR_SCHEMA,
++                      "symbol inheritance cycle detected", SIZE_MAX);
++            return KICAD_ASSET_ERR_SCHEMA;
++        }
++    }
++    stack[depth] = symbol;
++    if (symbol->extends) {
++        const KicadSymbolAsset *parent =
++            kicad_symbol_find(library, symbol->extends);
++        if (!parent) {
++            set_error(error, KICAD_ASSET_ERR_NOT_FOUND,
++                      "derived symbol parent is missing from the symbol library",
++                      SIZE_MAX);
++            return KICAD_ASSET_ERR_NOT_FOUND;
++        }
++        KicadAssetStatus status = symbol_chain_fill(
++            library, parent, pins, capacity, count, stack, depth + 1u, error);
++        if (status != KICAD_ASSET_OK) return status;
++    }
++    for (size_t i = 0; i < symbol->pin_count; ++i) {
++        const KicadSymbolPin *local = &symbol->pins[i];
++        size_t existing = SIZE_MAX;
++        for (size_t j = 0; j < *count; ++j) {
++            if (symbol_pin_identity_equal(&pins[j], local)) {
++                existing = j;
++                break;
++            }
++        }
++        if (existing != SIZE_MAX) {
++            /* A derived symbol's local definition takes precedence. */
++            pins[existing] = *local;
++        } else {
++            if (*count >= capacity) {
++                set_error(error, KICAD_ASSET_ERR_RANGE,
++                          "effective symbol pin inventory exceeded its allocation",
++                          SIZE_MAX);
++                return KICAD_ASSET_ERR_RANGE;
++            }
++            pins[(*count)++] = *local;
++        }
++    }
++    return KICAD_ASSET_OK;
++}
++
++KicadAssetStatus kicad_symbol_effective_pins(
++    Arena *arena, const KicadSymbolLibrary *library,
++    const KicadSymbolAsset *symbol, KicadSymbolPin **out_pins,
++    size_t *out_pin_count, KicadAssetError *error)
++{
++    if (out_pins) *out_pins = NULL;
++    if (out_pin_count) *out_pin_count = 0u;
++    if (!arena || !library || !symbol || !out_pins || !out_pin_count) {
++        set_error(error, KICAD_ASSET_ERR_ARGUMENT,
++                  "arena, library, symbol and output pointers are required",
++                  SIZE_MAX);
++        return KICAD_ASSET_ERR_ARGUMENT;
++    }
++
++    const KicadSymbolAsset *stack[KICAD_SYMBOL_INHERITANCE_MAX_DEPTH];
++    size_t capacity = 0u;
++    memset(stack, 0, sizeof(stack));
++    KicadAssetStatus status = symbol_chain_count(
++        library, symbol, stack, 0u, &capacity, error);
++    if (status != KICAD_ASSET_OK) return status;
++
++    KicadSymbolPin *pins = capacity
++        ? (KicadSymbolPin *)arena_alloc_array(arena, sizeof(*pins), capacity)
++        : NULL;
++    if (capacity && !pins) {
++        set_error(error, KICAD_ASSET_ERR_MEMORY,
++                  "could not allocate effective symbol pin inventory", SIZE_MAX);
++        return KICAD_ASSET_ERR_MEMORY;
++    }
++    if (pins) memset(pins, 0, capacity * sizeof(*pins));
++    size_t count = 0u;
++    memset(stack, 0, sizeof(stack));
++    status = symbol_chain_fill(library, symbol, pins, capacity, &count,
++                               stack, 0u, error);
++    if (status != KICAD_ASSET_OK) return status;
++
++    *out_pins = pins;
++    *out_pin_count = count;
++    set_error(error, KICAD_ASSET_OK, NULL, SIZE_MAX);
++    return KICAD_ASSET_OK;
++}
++
+ static bool atom_to_nm(const IRNode *node, int64_t *out) {
+     return node && ir_atom_to_nm(node, out) == IR_STATUS_OK;
+ }
+@@ -440,18 +586,54 @@
+     return colon && colon[1] ? colon + 1 : NULL;
+ }
+ 
+-static bool symbol_has_pin_recursive(const KicadSymbolLibrary *library,
+-                                     const KicadSymbolAsset *symbol,
+-                                     const char *number, size_t depth) {
+-    if (!library || !symbol || !number || depth > 32) return false;
+-    for (size_t i = 0; i < symbol->pin_count; ++i)
+-        if (strcmp(symbol->pins[i].number, number) == 0) return true;
+-    if (symbol->extends) {
+-        const KicadSymbolAsset *parent = kicad_symbol_find(library, symbol->extends);
+-        if (parent && parent != symbol)
+-            return symbol_has_pin_recursive(library, parent, number, depth + 1);
++static size_t count_matching_symbol_pin(
++    const KicadSymbolPin *pins, size_t pin_count, const PartPinMap *map,
++    const KicadSymbolPin **out_match)
++{
++    size_t matches = 0u;
++    const KicadSymbolPin *match = NULL;
++    if (!pins || !map || !map->symbol_pin) return 0u;
++    for (size_t i = 0; i < pin_count; ++i) {
++        const KicadSymbolPin *pin = &pins[i];
++        if (!pin->number || strcmp(pin->number, map->symbol_pin) != 0)
++            continue;
++        if (map->has_symbol_unit && pin->unit != map->symbol_unit)
++            continue;
++        if (map->has_body_style && pin->body_style != map->body_style)
++            continue;
++        match = pin;
++        ++matches;
++    }
++    if (out_match) *out_match = matches == 1u ? match : NULL;
++    return matches;
++}
++
++static bool part_map_contains_symbol_number(const PartRecord *part,
++                                            const char *number)
++{
++    if (!part || !number) return false;
++    for (size_t i = 0; i < part->pin_count; ++i) {
++        if (part->pins[i].symbol_pin &&
++            strcmp(part->pins[i].symbol_pin, number) == 0)
++            return true;
+     }
+     return false;
++}
++
++static size_t count_exact_symbol_pin_identity(
++    const KicadSymbolPin *pins, size_t pin_count,
++    const PartPinElectricalSpec *spec)
++{
++    size_t matches = 0u;
++    if (!pins || !spec || !spec->symbol_pin) return 0u;
++    for (size_t i = 0; i < pin_count; ++i) {
++        if (pins[i].number &&
++            strcmp(pins[i].number, spec->symbol_pin) == 0 &&
++            pins[i].unit == spec->symbol_unit &&
++            pins[i].body_style == spec->body_style)
++            ++matches;
++    }
++    return matches;
+ }
+ 
+ KicadAssetStatus kicad_part_assets_validate(
+@@ -459,50 +641,142 @@
+     const KicadSymbolLibrary *symbol_library,
+     const KicadFootprintAsset *footprint,
+     KicadAssetError *error) {
+-    if (!part || !part->symbol_id || !part->footprint_id || !symbol_library || !footprint) {
+-        set_error(error, KICAD_ASSET_ERR_ARGUMENT, "part, symbol library and footprint are required", SIZE_MAX);
++    if (!part || !part->symbol_id || !part->footprint_id ||
++        !symbol_library || !footprint) {
++        set_error(error, KICAD_ASSET_ERR_ARGUMENT,
++                  "part, symbol library and footprint are required", SIZE_MAX);
+         return KICAD_ASSET_ERR_ARGUMENT;
+     }
+     const char *symbol_name = entry_after_colon(part->symbol_id);
+     const char *footprint_name = entry_after_colon(part->footprint_id);
+     if (!symbol_name || !footprint_name) {
+-        set_error(error, KICAD_ASSET_ERR_SCHEMA, "KiCad asset IDs must be Nickname:EntryName", SIZE_MAX);
++        set_error(error, KICAD_ASSET_ERR_SCHEMA,
++                  "KiCad asset IDs must be Nickname:EntryName", SIZE_MAX);
+         return KICAD_ASSET_ERR_SCHEMA;
+     }
+-    const KicadSymbolAsset *symbol = kicad_symbol_find(symbol_library, symbol_name);
++    const KicadSymbolAsset *symbol =
++        kicad_symbol_find(symbol_library, symbol_name);
+     if (!symbol) {
+-        set_error(error, KICAD_ASSET_ERR_NOT_FOUND, "symbol entry does not exist in imported library", SIZE_MAX);
++        set_error(error, KICAD_ASSET_ERR_NOT_FOUND,
++                  "symbol entry does not exist in imported library", SIZE_MAX);
+         return KICAD_ASSET_ERR_NOT_FOUND;
+     }
+     if (strcmp(footprint_name, footprint->name) != 0) {
+-        set_error(error, KICAD_ASSET_ERR_NOT_FOUND, "footprint entry name does not match imported footprint", SIZE_MAX);
++        set_error(error, KICAD_ASSET_ERR_NOT_FOUND,
++                  "footprint entry name does not match imported footprint", SIZE_MAX);
+         return KICAD_ASSET_ERR_NOT_FOUND;
+     }
+-    if (part->pin_count == 0) {
+-        set_error(error, KICAD_ASSET_ERR_SCHEMA, "part has no logical terminal-to-pin mappings", SIZE_MAX);
++    if (part->pin_count == 0u || !part->pins) {
++        set_error(error, KICAD_ASSET_ERR_SCHEMA,
++                  "part has no logical terminal-to-pin mappings", SIZE_MAX);
+         return KICAD_ASSET_ERR_SCHEMA;
+     }
++    if (part->pin_spec_count != 0u && !part->pin_specs) {
++        set_error(error, KICAD_ASSET_ERR_SCHEMA,
++                  "part pin-spec count is nonzero but its pin-spec array is missing",
++                  SIZE_MAX);
++        return KICAD_ASSET_ERR_SCHEMA;
++    }
++
++    /* This validator uses a bounded temporary Arena because it is a read-only
++       parity check. The caller-owned source tree and parsed catalogue remain
++       untouched. */
++    Arena temp_arena;
++    arena_init(&temp_arena, 4096u);
++    KicadSymbolPin *effective_pins = NULL;
++    size_t effective_pin_count = 0u;
++    KicadAssetError local_error;
++    KicadAssetStatus status = kicad_symbol_effective_pins(
++        &temp_arena, symbol_library, symbol, &effective_pins,
++        &effective_pin_count, &local_error);
++    if (status != KICAD_ASSET_OK) {
++        if (error) *error = local_error;
++        arena_destroy(&temp_arena);
++        return status;
++    }
++
+     for (size_t i = 0; i < part->pin_count; ++i) {
+         const PartPinMap *map = &part->pins[i];
+-        if (!symbol_has_pin_recursive(symbol_library, symbol, map->symbol_pin, 0)) {
+-            set_error(error, KICAD_ASSET_ERR_NOT_FOUND, "mapped symbol pin does not exist", i);
++        size_t matches = count_matching_symbol_pin(
++            effective_pins, effective_pin_count, map, NULL);
++        if (matches == 0u) {
++            set_error(error, KICAD_ASSET_ERR_NOT_FOUND,
++                      "mapped symbol pin identity does not exist", i);
++            arena_destroy(&temp_arena);
+             return KICAD_ASSET_ERR_NOT_FOUND;
+         }
++        if (matches > 1u) {
++            set_error(error, KICAD_ASSET_ERR_AMBIGUOUS,
++                      "pin mapping lacks sufficient unit/body_style selectors for an unambiguous symbol pin identity",
++                      i);
++            arena_destroy(&temp_arena);
++            return KICAD_ASSET_ERR_AMBIGUOUS;
++        }
+         if (!kicad_footprint_has_pad(footprint, map->footprint_pad)) {
+-            set_error(error, KICAD_ASSET_ERR_NOT_FOUND, "mapped footprint pad does not exist", i);
++            set_error(error, KICAD_ASSET_ERR_NOT_FOUND,
++                      "mapped footprint pad does not exist", i);
++            arena_destroy(&temp_arena);
+             return KICAD_ASSET_ERR_NOT_FOUND;
+         }
+-        if (strcmp(map->symbol_pin, map->footprint_pad) != 0) {
++    }
++
++    /* Datasheet records are only meaningful when their complete symbol-pin
++       identity exists in the selected effective symbol and their package pin
++       number is represented by a physical pin-to-pad map. */
++    for (size_t i = 0; i < part->pin_spec_count; ++i) {
++        const PartPinElectricalSpec *spec = &part->pin_specs[i];
++        size_t matches = count_exact_symbol_pin_identity(
++            effective_pins, effective_pin_count, spec);
++        if (matches == 0u) {
++            set_error(error, KICAD_ASSET_ERR_NOT_FOUND,
++                      "pin electrical specification references a symbol pin identity that does not exist",
++                      i);
++            arena_destroy(&temp_arena);
++            return KICAD_ASSET_ERR_NOT_FOUND;
++        }
++        if (matches > 1u) {
++            set_error(error, KICAD_ASSET_ERR_DUPLICATE,
++                      "effective symbol contains duplicate pin identity referenced by an electrical specification",
++                      i);
++            arena_destroy(&temp_arena);
++            return KICAD_ASSET_ERR_DUPLICATE;
++        }
++        if (!part_map_contains_symbol_number(part, spec->symbol_pin)) {
+             set_error(error, KICAD_ASSET_ERR_SCHEMA,
+-                      "symbol pin and footprint pad numbers differ; KiCad pin-pad identity must be explicit and equal",
++                      "pin electrical specification has no physical pin-to-pad mapping",
+                       i);
++            arena_destroy(&temp_arena);
+             return KICAD_ASSET_ERR_SCHEMA;
+         }
+     }
++
++    /* Every physical pin number represented by the effective symbol must have
++       an explicit catalogue mapping. Duplicate definitions in alternate units
++       collapse to one physical pin number here; the map's selectors identify
++       the intended symbol definition above. */
++    for (size_t i = 0; i < effective_pin_count; ++i) {
++        const char *number = effective_pins[i].number;
++        bool seen = false;
++        for (size_t j = 0; j < i; ++j) {
++            if (effective_pins[j].number && number &&
++                strcmp(effective_pins[j].number, number) == 0) {
++                seen = true;
++                break;
++            }
++        }
++        if (!seen && !part_map_contains_symbol_number(part, number)) {
++            set_error(error, KICAD_ASSET_ERR_SCHEMA,
++                      "effective symbol pin has no explicit footprint-pad mapping",
++                      i);
++            arena_destroy(&temp_arena);
++            return KICAD_ASSET_ERR_SCHEMA;
++        }
++    }
++
++    arena_destroy(&temp_arena);
+     set_error(error, KICAD_ASSET_OK, NULL, SIZE_MAX);
+     return KICAD_ASSET_OK;
+ }
+-
+ 
+ typedef struct SymbolLibraryCacheEntry {
+     const char *nickname;
+@@ -686,7 +960,7 @@
+ const char *kicad_asset_status_name(KicadAssetStatus status) {
+     static const char *const names[] = {
+         "OK", "ARGUMENT_ERROR", "PARSE_ERROR", "SCHEMA_ERROR", "MEMORY_ERROR",
+-        "NOT_FOUND", "DUPLICATE", "IO_ERROR", "RANGE_ERROR"
++        "NOT_FOUND", "DUPLICATE", "IO_ERROR", "RANGE_ERROR", "AMBIGUOUS"
+     };
+     if ((unsigned)status >= sizeof(names) / sizeof(names[0])) return "UNKNOWN";
+     return names[status];
+--- a/kicad_assets.h
++++ b/kicad_assets.h
+@@ -21,7 +21,8 @@
+     KICAD_ASSET_ERR_NOT_FOUND,
+     KICAD_ASSET_ERR_DUPLICATE,
+     KICAD_ASSET_ERR_IO,
+-    KICAD_ASSET_ERR_RANGE
++    KICAD_ASSET_ERR_RANGE,
++    KICAD_ASSET_ERR_AMBIGUOUS
+ } KicadAssetStatus;
+ 
+ typedef struct KicadSymbolPin {
+@@ -90,6 +91,15 @@
+ const KicadSymbolAsset *kicad_symbol_find(
+     const KicadSymbolLibrary *library, const char *name);
+ 
++/* Build the effective pin inventory by resolving (extends ...) recursively.
++ * Parent pins are inherited; a child pin with the same (number, unit,
++ * body_style) identity overrides the parent definition. The returned array is
++ * owned by the caller's Arena. Missing parents and inheritance cycles fail. */
++KicadAssetStatus kicad_symbol_effective_pins(
++    Arena *arena, const KicadSymbolLibrary *library,
++    const KicadSymbolAsset *symbol, KicadSymbolPin **out_pins,
++    size_t *out_pin_count, KicadAssetError *error);
++
+ /* Parse one .kicad_mod footprint file. Coordinates and sizes are exact integer nm. */
+ KicadAssetStatus kicad_footprint_parse(
+     Arena *arena, const char *text, size_t length,
+--- a/part_catalogue.c
++++ b/part_catalogue.c
+@@ -327,16 +327,61 @@
+     return PART_CATALOGUE_OK;
+ }
+ 
++static bool parse_optional_u32_field(const IRNode *node, const char *name,
++                                     bool required, bool *present,
++                                     uint32_t *value, bool *valid)
++{
++    const IRNode *field = unique_field(node, name, required, valid);
++    if (!*valid) return false;
++    if (!field) {
++        if (present) *present = false;
++        return !required;
++    }
++    uint64_t parsed = 0;
++    if (ir_list_length(field) != 2 ||
++        ir_atom_to_u64(ir_child_at(field, 1), &parsed) != IR_STATUS_OK ||
++        parsed > UINT32_MAX) {
++        *valid = false;
++        return false;
++    }
++    if (present) *present = true;
++    if (value) *value = (uint32_t)parsed;
++    return true;
++}
++
++static bool parse_optional_i64_field(const IRNode *node, const char *name,
++                                     bool *present, int64_t *value,
++                                     bool *valid)
++{
++    const IRNode *field = unique_field(node, name, false, valid);
++    if (!*valid) return false;
++    if (!field) {
++        *present = false;
++        return true;
++    }
++    if (ir_list_length(field) != 2 ||
++        ir_atom_to_i64(ir_child_at(field, 1), value) != IR_STATUS_OK) {
++        *valid = false;
++        return false;
++    }
++    *present = true;
++    return true;
++}
++
+ static PartCatalogueStatus parse_pin(const IRNode *node,
+                                      PartPinMap *out,
++                                     uint32_t schema_version,
+                                      size_t item_index,
+                                      PartCatalogueError *error)
+ {
+-    if (!is_named_list(node, "pin") || ir_list_length(node) != 4) {
++    if (!is_named_list(node, "pin") || ir_list_length(node) < 4) {
+         set_error(error, PART_CATALOGUE_ERR_SCHEMA, item_index, "pins",
+-                  "pin syntax is (pin logical_terminal symbol_pin footprint_pad)");
+-        return PART_CATALOGUE_ERR_SCHEMA;
+-    }
++                  "pin syntax is (pin logical_terminal symbol_pin footprint_pad [selectors...])");
++        return PART_CATALOGUE_ERR_SCHEMA;
++    }
++
++    PartPinMap result;
++    memset(&result, 0, sizeof(result));
+     const char *terminal = node_text(ir_child_at(node, 1));
+     const char *symbol_pin = node_text(ir_child_at(node, 2));
+     const char *pad = node_text(ir_child_at(node, 3));
+@@ -346,9 +391,174 @@
+                   "pin terminal, symbol pin and footprint pad must be non-empty");
+         return PART_CATALOGUE_ERR_SCHEMA;
+     }
+-    out->terminal = terminal;
+-    out->symbol_pin = symbol_pin;
+-    out->footprint_pad = pad;
++
++    bool valid = true;
++    for (const IRNode *child = ir_child_at(node, 4); child; child = child->next) {
++        if (!is_named_list(child, "unit") && !is_named_list(child, "body_style")) {
++            set_error(error, PART_CATALOGUE_ERR_SCHEMA, item_index, "pins",
++                      "pin selectors may contain only unit and body_style fields");
++            return PART_CATALOGUE_ERR_SCHEMA;
++        }
++    }
++    if (schema_version < 2u && ir_list_length(node) != 4) {
++        set_error(error, PART_CATALOGUE_ERR_SCHEMA, item_index, "pins",
++                  "unit/body_style selectors require catalogue schema 2");
++        return PART_CATALOGUE_ERR_SCHEMA;
++    }
++
++    result.terminal = terminal;
++    result.symbol_pin = symbol_pin;
++    result.footprint_pad = pad;
++    (void)parse_optional_u32_field(node, "unit", false,
++                                   &result.has_symbol_unit,
++                                   &result.symbol_unit, &valid);
++    (void)parse_optional_u32_field(node, "body_style", false,
++                                   &result.has_body_style,
++                                   &result.body_style, &valid);
++    if (!valid) {
++        set_error(error, PART_CATALOGUE_ERR_SCHEMA, item_index, "pins",
++                  "pin unit/body_style selectors must be unique unsigned 32-bit integers");
++        return PART_CATALOGUE_ERR_SCHEMA;
++    }
++    *out = result;
++    return PART_CATALOGUE_OK;
++}
++
++static PartPinRole parse_pin_role(const char *text)
++{
++    if (!text) return PART_PIN_ROLE_UNKNOWN;
++    if (!strcmp(text, "power_in")) return PART_PIN_ROLE_POWER_IN;
++    if (!strcmp(text, "power_out")) return PART_PIN_ROLE_POWER_OUT;
++    if (!strcmp(text, "ground")) return PART_PIN_ROLE_GROUND;
++    if (!strcmp(text, "input")) return PART_PIN_ROLE_INPUT;
++    if (!strcmp(text, "output")) return PART_PIN_ROLE_OUTPUT;
++    if (!strcmp(text, "bidirectional") || !strcmp(text, "bidir"))
++        return PART_PIN_ROLE_BIDIRECTIONAL;
++    if (!strcmp(text, "passive")) return PART_PIN_ROLE_PASSIVE;
++    if (!strcmp(text, "no_connect")) return PART_PIN_ROLE_NO_CONNECT;
++    if (!strcmp(text, "unknown")) return PART_PIN_ROLE_UNKNOWN;
++    return PART_PIN_ROLE_UNKNOWN;
++}
++
++static bool pin_role_is_valid(const char *text)
++{
++    if (!text) return false;
++    return !strcmp(text, "unknown") || !strcmp(text, "power_in") ||
++           !strcmp(text, "power_out") || !strcmp(text, "ground") ||
++           !strcmp(text, "input") || !strcmp(text, "output") ||
++           !strcmp(text, "bidirectional") || !strcmp(text, "bidir") ||
++           !strcmp(text, "passive") || !strcmp(text, "no_connect");
++}
++
++static PartCatalogueStatus parse_pin_electrical_spec(
++    const IRNode *node, PartPinElectricalSpec *out, size_t item_index,
++    PartCatalogueError *error)
++{
++    static const char *const allowed_fields[] = {
++        "pin_spec", "unit", "body_style", "symbol_pin", "role",
++        "operating_min_uv", "operating_max_uv", "absolute_min_uv",
++        "absolute_max_uv", "max_current_ua", "source"
++    };
++    if (!is_named_list(node, "pin_spec") ||
++        !fields_are_known(node, allowed_fields,
++                          sizeof(allowed_fields) / sizeof(allowed_fields[0]))) {
++        set_error(error, PART_CATALOGUE_ERR_SCHEMA, item_index, "pin_specs",
++                  "pin_spec contains an unknown field or has invalid syntax");
++        return PART_CATALOGUE_ERR_SCHEMA;
++    }
++
++    PartPinElectricalSpec result;
++    memset(&result, 0, sizeof(result));
++    bool valid = true;
++    (void)parse_optional_u32_field(node, "unit", true, NULL,
++                                   &result.symbol_unit, &valid);
++    (void)parse_optional_u32_field(node, "body_style", true, NULL,
++                                   &result.body_style, &valid);
++    result.symbol_pin = field_text(node, "symbol_pin", true, &valid);
++    const char *role_text = field_text(node, "role", true, &valid);
++    if (!valid || !result.symbol_pin || !role_text || !pin_role_is_valid(role_text)) {
++        set_error(error, PART_CATALOGUE_ERR_SCHEMA, item_index, "pin_specs",
++                  "pin_spec requires unit, body_style, symbol_pin and a valid role");
++        return PART_CATALOGUE_ERR_SCHEMA;
++    }
++    result.role = parse_pin_role(role_text);
++
++    (void)parse_optional_i64_field(node, "operating_min_uv",
++                                   &result.has_operating_min_uv,
++                                   &result.operating_min_uv, &valid);
++    (void)parse_optional_i64_field(node, "operating_max_uv",
++                                   &result.has_operating_max_uv,
++                                   &result.operating_max_uv, &valid);
++    (void)parse_optional_i64_field(node, "absolute_min_uv",
++                                   &result.has_absolute_min_uv,
++                                   &result.absolute_min_uv, &valid);
++    (void)parse_optional_i64_field(node, "absolute_max_uv",
++                                   &result.has_absolute_max_uv,
++                                   &result.absolute_max_uv, &valid);
++    (void)parse_optional_i64_field(node, "max_current_ua",
++                                   &result.has_max_current_ua,
++                                   &result.max_current_ua, &valid);
++    if (!valid) {
++        set_error(error, PART_CATALOGUE_ERR_SCHEMA, item_index, "pin_specs",
++                  "pin electrical limits must be unique signed 64-bit integers");
++        return PART_CATALOGUE_ERR_SCHEMA;
++    }
++
++    if ((result.has_operating_min_uv && result.has_operating_max_uv &&
++         result.operating_min_uv > result.operating_max_uv) ||
++        (result.has_absolute_min_uv && result.has_absolute_max_uv &&
++         result.absolute_min_uv > result.absolute_max_uv) ||
++        (result.has_max_current_ua && result.max_current_ua < 0) ||
++        (result.has_operating_min_uv && result.has_absolute_min_uv &&
++         result.operating_min_uv < result.absolute_min_uv) ||
++        (result.has_operating_max_uv && result.has_absolute_max_uv &&
++         result.operating_max_uv > result.absolute_max_uv)) {
++        set_error(error, PART_CATALOGUE_ERR_RANGE, item_index, "pin_specs",
++                  "pin operating limits must be ordered and within absolute limits; max current cannot be negative");
++        return PART_CATALOGUE_ERR_RANGE;
++    }
++
++    bool source_valid = true;
++    const IRNode *source_node = unique_field(node, "source", true, &source_valid);
++    if (!source_valid || !source_node) {
++        set_error(error, PART_CATALOGUE_ERR_SCHEMA, item_index, "pin_specs.source",
++                  "every pin_spec requires exactly one provenance source");
++        return PART_CATALOGUE_ERR_SCHEMA;
++    }
++    PartCatalogueStatus status = parse_source(source_node, &result.source,
++                                               item_index, "pin_specs.source", error);
++    if (status != PART_CATALOGUE_OK) return status;
++    *out = result;
++    return PART_CATALOGUE_OK;
++}
++
++static PartCatalogueStatus parse_companion_metadata(
++    const IRNode *node, PartCompanionMetadataStatus *out,
++    size_t item_index, PartCatalogueError *error)
++{
++    if (!is_named_list(node, "companion_metadata") || ir_list_length(node) != 2) {
++        set_error(error, PART_CATALOGUE_ERR_SCHEMA, item_index,
++                  "companion_metadata",
++                  "companion_metadata syntax is (companion_metadata STATUS)");
++        return PART_CATALOGUE_ERR_SCHEMA;
++    }
++    const char *status = node_text(ir_child_at(node, 1));
++    if (!status) {
++        set_error(error, PART_CATALOGUE_ERR_SCHEMA, item_index,
++                  "companion_metadata", "companion metadata status is required");
++        return PART_CATALOGUE_ERR_SCHEMA;
++    }
++    if (!strcmp(status, "unknown")) *out = PART_COMPANION_METADATA_UNKNOWN;
++    else if (!strcmp(status, "partial")) *out = PART_COMPANION_METADATA_PARTIAL;
++    else if (!strcmp(status, "complete_unverified"))
++        *out = PART_COMPANION_METADATA_COMPLETE_UNVERIFIED;
++    else if (!strcmp(status, "complete_verified"))
++        *out = PART_COMPANION_METADATA_COMPLETE_VERIFIED;
++    else {
++        set_error(error, PART_CATALOGUE_ERR_SCHEMA, item_index,
++                  "companion_metadata", "unknown companion metadata status");
++        return PART_CATALOGUE_ERR_SCHEMA;
++    }
+     return PART_CATALOGUE_OK;
+ }
+ 
+@@ -429,6 +639,7 @@
+ 
+ static PartCatalogueStatus parse_part(Arena *arena,
+                                       const IRNode *node,
++                                      uint32_t schema_version,
+                                       PartRecord *out,
+                                       size_t item_index,
+                                       PartCatalogueError *error)
+@@ -469,15 +680,25 @@
+     const IRNode *aliases_node = unique_field(node, "aliases", false, &valid);
+     const IRNode *ratings_node = unique_field(node, "ratings", false, &valid);
+     const IRNode *pins_node = unique_field(node, "pins", false, &valid);
++    const IRNode *pin_specs_node = unique_field(node, "pin_specs", false, &valid);
++    const IRNode *companion_metadata_node =
++        unique_field(node, "companion_metadata", false, &valid);
+ 
+     static const char *const part_fields[] = {
+         "part", "id", "kind", "manufacturer", "mpn", "symbol",
+         "footprint", "model", "package", "description", "datasheet", "supplier",
+-        "identity_source", "ratings", "pins", "aliases"
++        "identity_source", "ratings", "pins", "aliases",
++        "pin_specs", "companion_metadata"
+     };
+     /* Unknown vendor-specific fields remain available through source_record.
+        The typed resolver deliberately ignores fields it does not understand. */
+     (void)part_fields;
++
++    if (schema_version < 2u && (pin_specs_node || companion_metadata_node)) {
++        set_error(error, PART_CATALOGUE_ERR_SCHEMA, item_index, "part",
++                  "pin_specs and companion_metadata require catalogue schema 2");
++        return PART_CATALOGUE_ERR_SCHEMA;
++    }
+ 
+     if (!valid || !valid_identifier(result.id) ||
+         (result.symbol_id && !valid_kicad_id(result.symbol_id)) ||
+@@ -497,19 +718,24 @@
+ 
+     static const char *const rating_list_fields[] = {"ratings", "rating"};
+     static const char *const pin_list_fields[] = {"pins", "pin"};
++    static const char *const pin_spec_list_fields[] = {"pin_specs", "pin_spec"};
+     if ((ratings_node &&
+          !fields_are_known(ratings_node, rating_list_fields,
+                            sizeof(rating_list_fields) / sizeof(rating_list_fields[0]))) ||
+         (pins_node &&
+          !fields_are_known(pins_node, pin_list_fields,
+-                           sizeof(pin_list_fields) / sizeof(pin_list_fields[0])))) {
++                           sizeof(pin_list_fields) / sizeof(pin_list_fields[0]))) ||
++        (pin_specs_node &&
++         !fields_are_known(pin_specs_node, pin_spec_list_fields,
++                           sizeof(pin_spec_list_fields) / sizeof(pin_spec_list_fields[0])))) {
+         set_error(error, PART_CATALOGUE_ERR_SCHEMA, item_index, "part",
+-                  "ratings/pins list contains an unknown entry");
++                  "ratings, pins or pin_specs list contains an unknown entry");
+         return PART_CATALOGUE_ERR_SCHEMA;
+     }
+ 
+     size_t rating_count = ratings_node ? count_named(ratings_node, "rating") : 0;
+     size_t pin_count = pins_node ? count_named(pins_node, "pin") : 0;
++    size_t pin_spec_count = pin_specs_node ? count_named(pin_specs_node, "pin_spec") : 0;
+     size_t alias_count = aliases_node ? count_named(aliases_node, "alias") : 0;
+     if (alias_count) {
+         result.aliases = arena_alloc_array(arena, sizeof(*result.aliases), alias_count);
+@@ -530,9 +756,10 @@
+         }
+     }
+     if (rating_count > PART_CATALOGUE_MAX_RATINGS ||
+-        pin_count > PART_CATALOGUE_MAX_PINS) {
++        pin_count > PART_CATALOGUE_MAX_PINS ||
++        pin_spec_count > PART_CATALOGUE_MAX_PIN_SPECS) {
+         set_error(error, PART_CATALOGUE_ERR_RANGE, item_index, "part",
+-                  "part exceeds rating or pin-map capacity");
++                  "part exceeds rating, pin-map or pin-spec capacity");
+         return PART_CATALOGUE_ERR_RANGE;
+     }
+ 
+@@ -554,6 +781,24 @@
+             return PART_CATALOGUE_ERR_MEMORY;
+         }
+         memset(result.pins, 0, pin_count * sizeof(*result.pins));
++    }
++    if (pin_spec_count) {
++        result.pin_specs = arena_alloc_array(arena, sizeof(*result.pin_specs),
++                                             pin_spec_count);
++        if (!result.pin_specs) {
++            set_error(error, PART_CATALOGUE_ERR_MEMORY, item_index, "pin_specs",
++                      "could not allocate per-pin electrical specifications");
++            return PART_CATALOGUE_ERR_MEMORY;
++        }
++        memset(result.pin_specs, 0,
++               pin_spec_count * sizeof(*result.pin_specs));
++    }
++
++    if (companion_metadata_node) {
++        status = parse_companion_metadata(companion_metadata_node,
++                                          &result.companion_metadata_status,
++                                          item_index, error);
++        if (status != PART_CATALOGUE_OK) return status;
+     }
+ 
+     size_t ri = 0;
+@@ -579,7 +824,8 @@
+     for (const IRNode *child = pins_node ? pins_node->first_child : NULL;
+          child; child = child->next) {
+         if (!is_named_list(child, "pin")) continue;
+-        status = parse_pin(child, &result.pins[pi], item_index, error);
++        status = parse_pin(child, &result.pins[pi], schema_version,
++                           item_index, error);
+         if (status != PART_CATALOGUE_OK) return status;
+ 
+         for (size_t j = 0; j < pi; ++j) {
+@@ -597,6 +843,29 @@
+     }
+     result.pin_count = pi;
+ 
++    size_t psi = 0;
++    for (const IRNode *child = pin_specs_node ? pin_specs_node->first_child : NULL;
++         child; child = child->next) {
++        if (!is_named_list(child, "pin_spec")) continue;
++        status = parse_pin_electrical_spec(child, &result.pin_specs[psi],
++                                           item_index, error);
++        if (status != PART_CATALOGUE_OK) return status;
++        for (size_t j = 0; j < psi; ++j) {
++            const PartPinElectricalSpec *a = &result.pin_specs[j];
++            const PartPinElectricalSpec *b = &result.pin_specs[psi];
++            if (a->symbol_unit == b->symbol_unit &&
++                a->body_style == b->body_style &&
++                strcmp(a->symbol_pin, b->symbol_pin) == 0) {
++                set_error(error, PART_CATALOGUE_ERR_DUPLICATE, item_index,
++                          "pin_specs",
++                          "duplicate electrical specification for one symbol pin identity");
++                return PART_CATALOGUE_ERR_DUPLICATE;
++            }
++        }
++        ++psi;
++    }
++    result.pin_spec_count = psi;
++
+     /* Missing pin maps are permitted for discovery. They remain unresolved
+        until the selected symbol and footprint are inspected and mapped. */
+ 
+@@ -652,6 +921,16 @@
+     return names[unit];
+ }
+ 
++const char *part_pin_role_name(PartPinRole role)
++{
++    static const char *const names[] = {
++        "unknown", "power_in", "power_out", "ground", "input",
++        "output", "bidirectional", "passive", "no_connect"
++    };
++    if ((unsigned)role >= sizeof(names) / sizeof(names[0])) return "unknown";
++    return names[role];
++}
++
+ static int compare_part_id_ptr(const void *lhs, const void *rhs)
+ {
+     const PartRecord *a = *(PartRecord *const *)lhs;
+@@ -689,7 +968,8 @@
+     uint64_t schema = 0;
+     if (!valid || !schema_node || ir_list_length(schema_node) != 2 ||
+         ir_atom_to_u64(ir_child_at(schema_node, 1), &schema) != IR_STATUS_OK ||
+-        schema != PART_CATALOGUE_SCHEMA_VERSION) {
++        schema < PART_CATALOGUE_SCHEMA_VERSION_MIN ||
++        schema > PART_CATALOGUE_SCHEMA_VERSION) {
+         set_error(error, PART_CATALOGUE_ERR_SCHEMA, SIZE_MAX, "schema",
+                   "unsupported or missing catalogue schema version");
+         return PART_CATALOGUE_ERR_SCHEMA;
+@@ -714,7 +994,8 @@
+     for (const IRNode *child = root->first_child; child; child = child->next) {
+         if (!is_named_list(child, "part")) continue;
+         PartCatalogueStatus status =
+-            parse_part(arena, child, &records[index], index, error);
++            parse_part(arena, child, (uint32_t)schema,
++                       &records[index], index, error);
+         if (status != PART_CATALOGUE_OK) return status;
+ 
+         ++index;
+@@ -832,11 +1113,47 @@
+     return NULL;
+ }
+ 
++const PartPinElectricalSpec *part_record_find_pin_spec(
++    const PartRecord *part, uint32_t symbol_unit, uint32_t body_style,
++    const char *symbol_pin)
++{
++    if (!part || !symbol_pin ||
++        (part->pin_spec_count != 0u && !part->pin_specs)) return NULL;
++    for (size_t i = 0; i < part->pin_spec_count; ++i) {
++        const PartPinElectricalSpec *spec = &part->pin_specs[i];
++        if (spec->symbol_unit == symbol_unit &&
++            spec->body_style == body_style && spec->symbol_pin &&
++            strcmp(spec->symbol_pin, symbol_pin) == 0)
++            return spec;
++    }
++    return NULL;
++}
++
++bool part_record_pin_specs_verified(const PartRecord *part)
++{
++    if (!part || !part->pin_specs || part->pin_spec_count == 0u) return false;
++    for (size_t i = 0; i < part->pin_spec_count; ++i) {
++        const PartSource *source = &part->pin_specs[i].source;
++        if (source->status != PART_SOURCE_VERIFIED ||
++            !source->url || !source->url[0] ||
++            !source->document || !source->document[0] ||
++            !source->verified_by || !source->verified_by[0] ||
++            !source->verified_on || !source->verified_on[0])
++            return false;
++    }
++    return true;
++}
++
+ bool part_record_sources_verified(const PartRecord *part)
+ {
+-    if (!part || part->identity_source.status != PART_SOURCE_VERIFIED) return false;
++    if (!part || part->identity_source.status != PART_SOURCE_VERIFIED ||
++        (part->rating_count != 0u && !part->ratings) ||
++        (part->pin_spec_count != 0u && !part->pin_specs)) return false;
+     for (size_t i = 0; i < part->rating_count; ++i) {
+         if (part->ratings[i].source.status != PART_SOURCE_VERIFIED) return false;
+     }
++    for (size_t i = 0; i < part->pin_spec_count; ++i) {
++        if (part->pin_specs[i].source.status != PART_SOURCE_VERIFIED) return false;
++    }
+     return true;
+ }
+--- a/part_catalogue.h
++++ b/part_catalogue.h
+@@ -19,9 +19,11 @@
+ extern "C" {
+ #endif
+ 
+-#define PART_CATALOGUE_SCHEMA_VERSION 1u
++#define PART_CATALOGUE_SCHEMA_VERSION 2u
++#define PART_CATALOGUE_SCHEMA_VERSION_MIN 1u
+ #define PART_CATALOGUE_MAX_RATINGS 64u
+ #define PART_CATALOGUE_MAX_PINS 128u
++#define PART_CATALOGUE_MAX_PIN_SPECS 128u
+ 
+ typedef enum PartCatalogueStatus {
+   PART_CATALOGUE_OK = 0,
+@@ -109,11 +111,13 @@
+   const char *terminal;      /* model/logical terminal, e.g. "anode" */
+   const char *symbol_pin;    /* KiCad symbol pin number */
+   const char *footprint_pad; /* KiCad footprint pad number */
++  /* Optional selectors qualify symbol_pin against the effective KiCad
++   * (number, unit, body_style) identity. If omitted, validation must still
++   * find exactly one matching effective pin; ambiguity is never accepted. */
+   bool has_symbol_unit;
+   uint32_t symbol_unit;
+   bool has_body_style;
+   uint32_t body_style;
+-
+ } PartPinMap;
+ 
+ typedef enum PartPinRole {
+@@ -231,6 +235,7 @@
+ const char *part_rating_name(PartRatingName name);
+ const char *part_rating_bound_name(PartRatingBound bound);
+ const char *part_rating_unit_name(PartRatingUnit unit);
++const char *part_pin_role_name(PartPinRole role);
+ 
+ /* Parse one `(copper_parts ...)` document from memory. */
+ PartCatalogueStatus part_catalogue_parse(Arena *arena, const char *text,
+@@ -265,8 +270,6 @@
+ 
+ bool part_record_sources_verified(const PartRecord *part);
+ 
+-;
+-
+ #ifdef __cplusplus
+ }
+ #endif
+--- a/schemas/copper.design-resolution.v2.schema.json
++++ b/schemas/copper.design-resolution.v2.schema.json
+@@ -45,7 +45,42 @@
+           "supplier": { "type": ["string", "null"] },
+           "aliases": { "type": "array", "items": { "type": "string" } },
+           "ratings": { "type": "array" },
+-          "pin_map": { "type": "array" },
++          "pin_map": {
++            "type": "array",
++            "items": {
++              "type": "object",
++              "properties": {
++                "terminal": { "type": ["string", "null"] },
++                "symbol_pin": { "type": ["string", "null"] },
++                "footprint_pad": { "type": ["string", "null"] },
++                "symbol_unit": { "type": ["integer", "null"], "minimum": 0 },
++                "body_style": { "type": ["integer", "null"], "minimum": 0 }
++              },
++              "additionalProperties": true
++            }
++          },
++          "pin_specs": {
++            "type": "array",
++            "items": {
++              "type": "object",
++              "required": ["symbol_pin", "symbol_unit", "body_style", "role", "source"],
++              "properties": {
++                "symbol_pin": { "type": ["string", "null"] },
++                "symbol_unit": { "type": "integer", "minimum": 0 },
++                "body_style": { "type": "integer", "minimum": 0 },
++                "role": { "enum": ["unknown", "power_in", "power_out", "ground", "input", "output", "bidirectional", "passive", "no_connect"] },
++                "operating_min_uv": { "type": ["integer", "null"] },
++                "operating_max_uv": { "type": ["integer", "null"] },
++                "absolute_min_uv": { "type": ["integer", "null"] },
++                "absolute_max_uv": { "type": ["integer", "null"] },
++                "max_current_ua": { "type": ["integer", "null"] },
++                "source": { "type": "object" }
++              },
++              "additionalProperties": true
++            }
++          },
++          "pin_specs_verified": { "type": ["boolean", "null"] },
++          "companion_metadata_status": { "enum": ["unknown", "partial", "complete_unverified", "complete_verified"] },
+           "resolution": {
+             "type": "object",
+             "required": ["score", "priority", "missing_fields_mask", "missing_fields"],
+@@ -61,7 +96,7 @@
+             "type": "object",
+             "required": ["symbol", "footprint", "pin_mapping"],
+             "properties": {
+-              "symbol": { "type": "object", "required": ["status", "pins"], "properties": { "id": { "type": ["string", "null"] }, "status": { "type": "string" }, "path": { "type": ["string", "null"] }, "suggested_id": { "type": ["string", "null"] }, "footprint_default": { "type": ["string", "null"] }, "footprint_filter": { "type": ["string", "null"] }, "pins": { "type": "array" } }, "additionalProperties": true },
++              "symbol": { "type": "object", "required": ["status", "pins"], "properties": { "id": { "type": ["string", "null"] }, "status": { "type": "string" }, "path": { "type": ["string", "null"] }, "suggested_id": { "type": ["string", "null"] }, "footprint_default": { "type": ["string", "null"] }, "footprint_filter": { "type": ["string", "null"] }, "pin_inventory_complete": { "type": "boolean" }, "pins": { "type": "array" } }, "additionalProperties": true },
+               "footprint": { "type": "object", "required": ["status", "pads"], "properties": { "id": { "type": ["string", "null"] }, "suggested_id": { "type": ["string", "null"] }, "status": { "type": "string" }, "path": { "type": ["string", "null"] }, "pads": { "type": "array" } }, "additionalProperties": true },
+               "pin_mapping": { "type": "object", "required": ["status", "explicit_valid", "inferred_possible"], "properties": { "status": { "type": "string" }, "explicit_valid": { "type": "boolean" }, "inferred_possible": { "type": "boolean" } }, "additionalProperties": true }
+             },
+--- a/schemas/copper.topology.v1.schema.json
++++ b/schemas/copper.topology.v1.schema.json
+@@ -157,6 +157,43 @@
+                     "string",
+                     "null"
+                   ]
++                },
++                "symbol_unit": {
++                  "type": ["integer", "null"],
++                  "minimum": 0
++                },
++                "body_style": {
++                  "type": ["integer", "null"],
++                  "minimum": 0
++                },
++                "part_electrical_spec": {
++                  "type": ["object", "null"],
++                  "properties": {
++                    "symbol_pin": {"type": ["string", "null"]},
++                    "symbol_unit": {"type": "integer", "minimum": 0},
++                    "body_style": {"type": "integer", "minimum": 0},
++                    "role": {
++                      "enum": ["unknown", "power_in", "power_out", "ground",
++                               "input", "output", "bidirectional", "passive", "no_connect"]
++                    },
++                    "operating_min_uv": {"type": ["integer", "null"]},
++                    "operating_max_uv": {"type": ["integer", "null"]},
++                    "absolute_min_uv": {"type": ["integer", "null"]},
++                    "absolute_max_uv": {"type": ["integer", "null"]},
++                    "max_current_ua": {"type": ["integer", "null"]},
++                    "source": {
++                      "type": ["object", "null"],
++                      "properties": {
++                        "url": {"type": ["string", "null"]},
++                        "document": {"type": ["string", "null"]},
++                        "revision": {"type": ["string", "null"]},
++                        "page": {"type": "integer", "minimum": 0},
++                        "status": {"enum": ["verified", "unverified"]},
++                        "verified_by": {"type": ["string", "null"]},
++                        "verified_on": {"type": ["string", "null"]}
++                      }
++                    }
++                  }
+                 }
+               }
+             }
+--- a/tests/TEST_INDEX.md
++++ b/tests/TEST_INDEX.md
+@@ -6,13 +6,13 @@
+ |---|---|---|
+ | `copper_core_tests` | `tests/test_core.c` | Core parsers, geometry, circuit and foundational functions |
+ | `copper_design_tests` | `tests/test_design.c` | Design model and project/design representation |
+-| `copper_catalogue_asset_tests` | `tests/test_catalogue_assets.c` | KiCad symbol/footprint parsing and catalogue assets |
+-| `copper_topology_tests` | `tests/test_topology.c` | Logical topology, terminals, nets, connections and NC |
++| `copper_catalogue_asset_tests` | `tests/test_catalogue_assets.c` | KiCad symbol/footprint parsing, V1 catalogue compatibility (`test_R2_01`), V2 pin-spec/provenance parsing (`test_R2_02` plus its range-failure case), inherited pin inventory (`test_R2_03`), and unit-aware mapping (`test_R2_04`) |
++| `copper_topology_tests` | `tests/test_topology.c` | Logical topology, terminals, nets, connections, NC and pin electrical metadata retention (`test_R2_05`) |
+ | `copper_engineering_tests` | `tests/test_engineering_loop.c` | Engineering loop, circuit bindings and MNA evidence |
+ | `copper_optimization_tests` | `tests/test_optimization_loop.c` | Candidate evaluation, acceptance and SHA-256 evidence |
+ | `copper_electrical_search_tests` | `tests/test_electrical_search.c` | Deterministic electrical candidate search |
+ | `copper_intent_pipeline_tests` | `tests/test_intent_pipeline.c` | Intent validation and catalogue/resolution pipeline |
+-| `copper_design_pipeline_tests` | `tests/test_design_pipeline.c` | Intent-to-topology/circuit/MNA adapter |
++| `copper_design_pipeline_tests` | `tests/test_design_pipeline.c` | Intent-to-topology/circuit/MNA adapter and catalogue pin-spec propagation (`test_R2_06`) |
+ | `copper_design_state_tests` | `tests/test_design_state.c` | Design State API, revisions, artifacts and dependencies |
+ | `copper_pcb_physics_tests` | `tests/test_pcb_physics.c` | Integer track geometry and outward-rounded resistance intervals |
+ | `copper_physics_cli_tests` | `tests/run_physics_cli.cmake` | Physics CLI, report and Design State registration |
+--- a/tests/test_catalogue_assets.c
++++ b/tests/test_catalogue_assets.c
+@@ -13,6 +13,221 @@
+ 
+ static bool has_text(const char *text, const char *needle) {
+     return text && needle && strstr(text, needle) != NULL;
++}
++
++
++static void test_R2_01_catalogue_v1_backward_compatibility(void) {
++    static const char text[] =
++        "(copper_parts (schema 1)"
++        " (part (id legacy_part) (kind R)"
++        "  (pins (pin terminal 1 1))))";
++    Arena arena;
++    PartCatalogue catalogue;
++    PartCatalogueError error;
++    arena_init(&arena, 8192u);
++    assert(part_catalogue_parse(&arena, text, sizeof(text) - 1u,
++                                &catalogue, &error) == PART_CATALOGUE_OK);
++    assert(catalogue.schema_version == 1u);
++    assert(catalogue.part_count == 1u);
++    assert(catalogue.parts[0].pin_count == 1u);
++    assert(!catalogue.parts[0].pins[0].has_symbol_unit);
++    assert(!catalogue.parts[0].pins[0].has_body_style);
++    assert(catalogue.parts[0].pin_spec_count == 0u);
++    assert(catalogue.parts[0].companion_metadata_status ==
++           PART_COMPANION_METADATA_UNKNOWN);
++    arena_destroy(&arena);
++}
++
++static void test_R2_02_catalogue_v2_pin_specs_and_provenance(void) {
++    static const char text[] =
++        "(copper_parts (schema 2)"
++        " (part (id regulator_test) (kind IC)"
++        "  (identity_source (url \"https://example.invalid/product-page\")"
++        "   (document \"REG5V Product Page\") (status verified)"
++        "   (verified_by \"test_reviewer\") (verified_on \"2026-11-21\"))"
++        "  (pins (pin VIN 1 1 (unit 1) (body_style 1)))"
++        "  (pin_specs"
++        "   (pin_spec (unit 1) (body_style 1) (symbol_pin 1) (role power_in)"
++        "    (operating_min_uv 4500000) (operating_max_uv 12000000)"
++        "    (absolute_min_uv -300000) (absolute_max_uv 14000000)"
++        "    (max_current_ua 1500000)"
++        "    (source (url \"https://example.invalid/regulator.pdf\")"
++        "            (document \"REG5V Datasheet\") (revision \"Rev A\")"
++        "            (page 8) (status verified)"
++        "            (verified_by \"test_reviewer\")"
++        "            (verified_on \"2026-11-21\"))))"
++        "  (companion_metadata complete_verified)))";
++    Arena arena;
++    PartCatalogue catalogue;
++    PartCatalogueError error;
++    arena_init(&arena, 16384u);
++    PartCatalogueStatus status = part_catalogue_parse(
++        &arena, text, sizeof(text) - 1u, &catalogue, &error);
++    if (status != PART_CATALOGUE_OK)
++        fprintf(stderr, "R2 V2 parse failed: %s field=%s message=%s\n",
++                part_catalogue_status_name(status), error.field ? error.field : "-",
++                error.message ? error.message : "-");
++    assert(status == PART_CATALOGUE_OK);
++    assert(catalogue.schema_version == 2u);
++    assert(catalogue.part_count == 1u);
++    const PartRecord *part = &catalogue.parts[0];
++    assert(part->pin_count == 1u);
++    assert(part->pins[0].has_symbol_unit && part->pins[0].symbol_unit == 1u);
++    assert(part->pins[0].has_body_style && part->pins[0].body_style == 1u);
++    assert(part->pin_spec_count == 1u);
++    const PartPinElectricalSpec *spec =
++        part_record_find_pin_spec(part, 1u, 1u, "1");
++    assert(spec != NULL);
++    assert(spec->role == PART_PIN_ROLE_POWER_IN);
++    assert(spec->has_operating_min_uv && spec->operating_min_uv == 4500000);
++    assert(spec->has_operating_max_uv && spec->operating_max_uv == 12000000);
++    assert(spec->has_absolute_min_uv && spec->absolute_min_uv == -300000);
++    assert(spec->has_absolute_max_uv && spec->absolute_max_uv == 14000000);
++    assert(spec->has_max_current_ua && spec->max_current_ua == 1500000);
++    assert(spec->source.status == PART_SOURCE_VERIFIED);
++    assert(spec->source.page == 8u);
++    assert(strcmp(spec->source.verified_by, "test_reviewer") == 0);
++    assert(strcmp(part_pin_role_name(spec->role), "power_in") == 0);
++    assert(part_record_pin_specs_verified(part));
++    assert(part_record_sources_verified(part));
++    assert(part->companion_metadata_status ==
++           PART_COMPANION_METADATA_COMPLETE_VERIFIED);
++    /* A verified identity cannot conceal an unverified pin-specific record. */
++    ((PartPinElectricalSpec *)spec)->source.status = PART_SOURCE_UNVERIFIED;
++    assert(!part_record_pin_specs_verified(part));
++    assert(!part_record_sources_verified(part));
++    arena_destroy(&arena);
++}
++
++
++static void test_R2_02_pin_electrical_invalid_ranges_rejected(void) {
++    static const char text[] =
++        "(copper_parts (schema 2)"
++        " (part (id invalid_pin_range)"
++        "  (pin_specs"
++        "   (pin_spec (unit 1) (body_style 1) (symbol_pin 1) (role input)"
++        "    (operating_min_uv 5000000) (operating_max_uv 3000000)"
++        "    (source (url \"https://example.invalid/pin.pdf\")"
++        "            (document \"Invalid test record\") (status unverified))))))";
++    Arena arena;
++    PartCatalogue catalogue;
++    PartCatalogueError error;
++    arena_init(&arena, 8192u);
++    PartCatalogueStatus status = part_catalogue_parse(
++        &arena, text, sizeof(text) - 1u, &catalogue, &error);
++    assert(status == PART_CATALOGUE_ERR_RANGE);
++    arena_destroy(&arena);
++}
++
++static void test_R2_03_symbol_inheritance_effective_pins(void) {
++    static const char text[] =
++        "(kicad_symbol_lib (version 20231120) (generator test)"
++        " (symbol Base"
++        "  (symbol Base_1_1"
++        "   (pin input line (at 0 0 0) (length 1)"
++        "    (name IN (effects (font (size 1 1))))"
++        "    (number 1 (effects (font (size 1 1)))))"
++        "   (pin passive line (at 0 1 0) (length 1)"
++        "    (name GND (effects (font (size 1 1))))"
++        "    (number 2 (effects (font (size 1 1)))))))"
++        " (symbol Derived (extends Base)"
++        "  (symbol Derived_1_1"
++        "   (pin output line (at 0 1 0) (length 1)"
++        "    (name OUT (effects (font (size 1 1))))"
++        "    (number 2 (effects (font (size 1 1)))))"
++        "   (pin output line (at 0 2 0) (length 1)"
++        "    (name Y (effects (font (size 1 1))))"
++        "    (number 3 (effects (font (size 1 1))))))))";
++    Arena arena;
++    KicadSymbolLibrary library;
++    KicadAssetError error;
++    KicadSymbolPin *pins = NULL;
++    size_t pin_count = 0u;
++    arena_init(&arena, 16384u);
++    KicadAssetStatus status = kicad_symbol_library_parse(
++        &arena, text, sizeof(text) - 1u, &library, &error);
++    if (status != KICAD_ASSET_OK)
++        fprintf(stderr, "R2 inherited-symbol parse failed: %s\n",
++                error.message ? error.message : "-");
++    assert(status == KICAD_ASSET_OK);
++    const KicadSymbolAsset *derived = kicad_symbol_find(&library, "Derived");
++    assert(derived != NULL && derived->pins_inherited);
++    assert(kicad_symbol_effective_pins(&arena, &library, derived,
++                                       &pins, &pin_count, &error) == KICAD_ASSET_OK);
++    assert(pin_count == 3u);
++    bool saw_parent_pin = false, saw_overridden_pin = false, saw_child_pin = false;
++    for (size_t i = 0; i < pin_count; ++i) {
++        if (strcmp(pins[i].number, "1") == 0 &&
++            strcmp(pins[i].name, "IN") == 0 &&
++            strcmp(pins[i].electrical_type, "input") == 0)
++            saw_parent_pin = true;
++        if (strcmp(pins[i].number, "2") == 0 &&
++            strcmp(pins[i].name, "OUT") == 0 &&
++            strcmp(pins[i].electrical_type, "output") == 0)
++            saw_overridden_pin = true;
++        if (strcmp(pins[i].number, "3") == 0 &&
++            strcmp(pins[i].name, "Y") == 0)
++            saw_child_pin = true;
++    }
++    assert(saw_parent_pin && saw_overridden_pin && saw_child_pin);
++    arena_destroy(&arena);
++}
++
++static void test_R2_04_multi_unit_mapping_requires_selectors(void) {
++    static const char symbol_text[] =
++        "(kicad_symbol_lib (version 20231120) (generator test)"
++        " (symbol Dual"
++        "  (symbol Dual_1_1"
++        "   (pin input line (at 0 0 0) (length 1)"
++        "    (name A (effects (font (size 1 1))))"
++        "    (number 1 (effects (font (size 1 1))))))"
++        "  (symbol Dual_2_1"
++        "   (pin output line (at 0 1 0) (length 1)"
++        "    (name B (effects (font (size 1 1))))"
++        "    (number 1 (effects (font (size 1 1))))))))";
++    static const char footprint_text[] =
++        "(footprint DualPackage (version 20240108) (generator pcbnew)"
++        " (layer F.Cu)"
++        " (pad 1 smd rect (at 0 0) (size 1 1)"
++        "  (layers F.Cu F.Paste F.Mask)))";
++    static const char catalogue_text[] =
++        "(copper_parts (schema 2)"
++        " (part (id dual_test) (kind IC)"
++        "  (symbol Test:Dual) (footprint Test:DualPackage)"
++        "  (pins (pin signal 1 1))))";
++    Arena arena;
++    KicadSymbolLibrary library;
++    KicadFootprintAsset footprint;
++    PartCatalogue catalogue;
++    PartCatalogueError parse_error;
++    KicadAssetError asset_error;
++    arena_init(&arena, 16384u);
++    assert(kicad_symbol_library_parse(&arena, symbol_text,
++        sizeof(symbol_text) - 1u, &library, &asset_error) == KICAD_ASSET_OK);
++    assert(kicad_footprint_parse(&arena, footprint_text,
++        sizeof(footprint_text) - 1u, &footprint, &asset_error) == KICAD_ASSET_OK);
++    assert(part_catalogue_parse(&arena, catalogue_text,
++        sizeof(catalogue_text) - 1u, &catalogue, &parse_error) == PART_CATALOGUE_OK);
++    PartRecord *part = &catalogue.parts[0];
++    assert(kicad_part_assets_validate(part, &library, &footprint,
++        &asset_error) == KICAD_ASSET_ERR_AMBIGUOUS);
++    part->pins[0].has_symbol_unit = true;
++    part->pins[0].symbol_unit = 1u;
++    part->pins[0].has_body_style = true;
++    part->pins[0].body_style = 1u;
++    assert(kicad_part_assets_validate(part, &library, &footprint,
++        &asset_error) == KICAD_ASSET_OK);
++    PartPinElectricalSpec orphan_spec;
++    memset(&orphan_spec, 0, sizeof(orphan_spec));
++    orphan_spec.symbol_pin = "2";
++    orphan_spec.symbol_unit = 1u;
++    orphan_spec.body_style = 1u;
++    orphan_spec.role = PART_PIN_ROLE_INPUT;
++    part->pin_specs = &orphan_spec;
++    part->pin_spec_count = 1u;
++    assert(kicad_part_assets_validate(part, &library, &footprint,
++        &asset_error) == KICAD_ASSET_ERR_NOT_FOUND);
++    arena_destroy(&arena);
+ }
+ 
+ static void test_kicad_asset_resolution_and_design_json(void) {
+@@ -41,6 +256,10 @@
+     if (parse_status != PART_CATALOGUE_OK) fprintf(stderr, "catalogue parse failed: %s field=%s message=%s item=%zu\n", part_catalogue_status_name(parse_status), parse_error.field ? parse_error.field : "-", parse_error.message ? parse_error.message : "-", parse_error.item_index);
+     assert(parse_status == PART_CATALOGUE_OK);
+     assert(catalogue.part_count == 3u);
++    assert(catalogue.schema_version == 1u);
++    assert(catalogue.parts[0].pin_count == 2u);
++    assert(!catalogue.parts[0].pins[0].has_symbol_unit);
++    assert(!catalogue.parts[0].pins[0].has_body_style);
+ 
+     memset(&view, 0, sizeof(view));
+     view.catalogue = &catalogue;
+@@ -90,6 +309,8 @@
+     assert(has_text(json, "EXPLICIT_VALID"));
+     assert(has_text(json, "CTR-10K-0603"));
+     assert(has_text(json, "R_0603_1608Metric"));
++    assert(has_text(json, "pin_inventory_complete"));
++    assert(has_text(json, "symbol_unit"));
+     assert(has_text(json, "missing_fields"));
+     free(json);
+ 
+@@ -147,6 +368,11 @@
+ }
+ 
+ int main(void) {
++    test_R2_01_catalogue_v1_backward_compatibility();
++    test_R2_02_catalogue_v2_pin_specs_and_provenance();
++    test_R2_02_pin_electrical_invalid_ranges_rejected();
++    test_R2_03_symbol_inheritance_effective_pins();
++    test_R2_04_multi_unit_mapping_requires_selectors();
+     test_kicad_asset_resolution_and_design_json();
+     puts("Catalogue asset resolution tests passed.");
+     return 0;
+--- a/tests/test_design_pipeline.c
++++ b/tests/test_design_pipeline.c
+@@ -425,8 +425,73 @@
+     arena_destroy(&catalogue_arena);
+ }
+ 
++
++static void test_R2_06_pipeline_carries_catalogue_pin_specs(void) {
++    Arena catalogue_arena, run_arena;
++    PartCatalogue catalogue;
++    DesignCatalogueView view;
++    char json[16384];
++    size_t json_length = 0u;
++    CopperDesignPipelineModelTemplate source_model = divider_source_model();
++    CopperDesignPipelineOptions options;
++    CopperDesignPipelineResult result;
++    PartPinElectricalSpec specs[2];
++    PartRecord *resistor = NULL;
++
++    memset(&options, 0, sizeof(options));
++    memset(specs, 0, sizeof(specs));
++    arena_init(&catalogue_arena, 16384u);
++    arena_init(&run_arena, 32768u);
++    load_pipeline_inputs(&catalogue_arena, &catalogue, &view,
++                         json, sizeof(json), &json_length);
++
++    for (size_t i = 0; i < catalogue.part_count; ++i) {
++        if (catalogue.parts[i].id &&
++            strcmp(catalogue.parts[i].id, "pipeline_resistor_1k") == 0) {
++            resistor = &catalogue.parts[i];
++            break;
++        }
++    }
++    assert(resistor != NULL && resistor->pin_count == 2u);
++    for (size_t i = 0; i < 2u; ++i) {
++        specs[i].symbol_unit = 0u;
++        specs[i].body_style = 1u;
++        specs[i].symbol_pin = resistor->pins[i].symbol_pin;
++        specs[i].role = PART_PIN_ROLE_PASSIVE;
++        specs[i].source.url = "https://example.invalid/resistor-datasheet.pdf";
++        specs[i].source.document = "Resistor Datasheet";
++        specs[i].source.status = PART_SOURCE_UNVERIFIED;
++    }
++    resistor->pin_specs = specs;
++    resistor->pin_spec_count = 2u;
++
++    options.catalogues = &view;
++    options.catalogue_count = 1u;
++    options.model_templates = &source_model;
++    options.model_template_count = 1u;
++    CopperDesignPipelineStatus status = copper_design_pipeline_run_json(
++        &run_arena, json, json_length, &options, &result);
++    assert(status == COPPER_DESIGN_PIPELINE_OK);
++
++    const CopperTopologyTerminal *pin1 =
++        copper_topology_find_terminal(&result.topology, "R1", "1");
++    assert(pin1 != NULL);
++    assert(pin1->has_part_electrical_spec);
++    assert(pin1->part_electrical_spec.role == PART_PIN_ROLE_PASSIVE);
++    assert(pin1->part_electrical_spec.source.status == PART_SOURCE_UNVERIFIED);
++    assert(pin1->has_symbol_unit && pin1->symbol_unit == 0u);
++    assert(pin1->has_body_style && pin1->body_style == 1u);
++    /* With asset checks disabled, KiCad's pin type is unknown; Copper's
++       functional role is still retained separately and must not be invented. */
++    assert(pin1->electrical_type == NULL);
++
++    arena_destroy(&run_arena);
++    arena_destroy(&catalogue_arena);
++}
++
+ int main(void) {
+     test_voltage_divider_from_intent_json();
++    test_R2_06_pipeline_carries_catalogue_pin_specs();
+     test_requested_value_cannot_contradict_selected_part();
+     test_missing_active_model_is_not_guessed();
+     test_small_capacitor_value_mismatch_uses_relative_tolerance();
+--- a/tests/test_electrical_search.c
++++ b/tests/test_electrical_search.c
+@@ -97,10 +97,10 @@
+     assert(copper_topology_init(&arena, 3u, 6u, 3u, 6u, &topology) == COPPER_TOPOLOGY_OK);
+ 
+     CopperTopologyComponentSpec source_spec = {NULL, "V1", "5V", NULL, "Simulation_SPICE:VDC", NULL};
+-    CopperTopologyPinSpec source_pins[] = {{"1", "+", "power_out", NULL}, {"2", "-", "power_in", NULL}};
++    CopperTopologyPinSpec source_pins[] = {{"1", "+", "power_out", NULL, false, 0u, false, 0u, NULL}, {"2", "-", "power_in", NULL, false, 0u, false, 0u, NULL}};
+     assert(copper_topology_add_component(&topology, &source_spec, source_pins, 2u, NULL) == COPPER_TOPOLOGY_OK);
+ 
+-    PartPinMap r1_maps[] = {{"positive", "1", "1"}, {"negative", "2", "2"}};
++    PartPinMap r1_maps[] = {{"positive", "1", "1", false, 0u, false, 0u}, {"negative", "2", "2", false, 0u, false, 0u}};
+     PartRating r1_rating = {PART_RATING_RESISTANCE, PART_BOUND_NOMINAL,
+                             INT64_C(1000000000), PART_UNIT_UOHM, {0}};
+     PartRecord r1_part;
+@@ -109,7 +109,7 @@
+     r1_part.symbol_id = "Device:R"; r1_part.footprint_id = "Resistor_SMD:R_0603_1608Metric";
+     r1_part.pins = r1_maps; r1_part.pin_count = 2u;
+     r1_part.ratings = &r1_rating; r1_part.rating_count = 1u;
+-    PartPinMap r2_maps[] = {{"positive", "1", "1"}, {"negative", "2", "2"}};
++    PartPinMap r2_maps[] = {{"positive", "1", "1", false, 0u, false, 0u}, {"negative", "2", "2", false, 0u, false, 0u}};
+     PartRating r2_rating = {PART_RATING_RESISTANCE, PART_BOUND_NOMINAL,
+                             INT64_C(1000000000), PART_UNIT_UOHM, {0}};
+     PartRecord r2_part = r1_part;
+--- a/tests/test_engineering_loop.c
++++ b/tests/test_engineering_loop.c
+@@ -13,8 +13,8 @@
+ static void build_voltage_divider(Arena *arena, CopperTopology *topology,
+                                   PartRecord *resistor,
+                                   PartPinMap *pins, PartRating *ratings) {
+-    pins[0] = (PartPinMap){"positive", "1", "1"};
+-    pins[1] = (PartPinMap){"negative", "2", "2"};
++    pins[0] = (PartPinMap){"positive", "1", "1", false, 0u, false, 0u};
++    pins[1] = (PartPinMap){"negative", "2", "2", false, 0u, false, 0u};
+     ratings[0] = (PartRating){PART_RATING_RESISTANCE, PART_BOUND_NOMINAL,
+                               INT64_C(1000000000), PART_UNIT_UOHM, {0}};
+     ratings[1] = (PartRating){PART_RATING_VOLTAGE, PART_BOUND_MAXIMUM,
+@@ -39,7 +39,7 @@
+     assert(ts == COPPER_TOPOLOGY_OK);
+     CopperTopologyComponentSpec source = {NULL, "V1", "5V", NULL, "Simulation_SPICE:VDC", NULL};
+     CopperTopologyPinSpec source_pins[2] = {
+-        {"1", "+", "power_out", NULL}, {"2", "-", "power_in", NULL}
++        {"1", "+", "power_out", NULL, false, 0u, false, 0u, NULL}, {"2", "-", "power_in", NULL, false, 0u, false, 0u, NULL}
+     };
+     assert(copper_topology_add_component(topology, &source, source_pins, 2u, NULL) == COPPER_TOPOLOGY_OK);
+     assert(copper_topology_add_resolved_part(topology, resistor, "R1", NULL, "1k", NULL) == COPPER_TOPOLOGY_OK);
+@@ -167,7 +167,7 @@
+     CopperTopology topology;
+     assert(copper_topology_init(&arena, 1u, 2u, 1u, 2u, &topology) == COPPER_TOPOLOGY_OK);
+     CopperTopologyComponentSpec spec = {NULL, "R1", "1k", "RES_1K", "Device:R", NULL};
+-    CopperTopologyPinSpec p[2] = {{"1", "", "passive", NULL}, {"2", "", "passive", NULL}};
++    CopperTopologyPinSpec p[2] = {{"1", "", "passive", NULL, false, 0u, false, 0u, NULL}, {"2", "", "passive", NULL, false, 0u, false, 0u, NULL}};
+     assert(copper_topology_add_component(&topology, &spec, p, 2u, NULL) == COPPER_TOPOLOGY_OK);
+     CopperTopologyNetSpec n = {"1", "N1", "Default"}; size_t ni = 0;
+     assert(copper_topology_add_net(&topology, &n, &ni) == COPPER_TOPOLOGY_OK);
+@@ -189,7 +189,7 @@
+     assert(copper_topology_init(&arena, 1u, 2u, 1u, 2u, &topology) == COPPER_TOPOLOGY_OK);
+     CopperTopologyComponentSpec component = {NULL, "R1", "1k", NULL, "Device:R", NULL};
+     CopperTopologyPinSpec pins[2] = {
+-        {"1", "1", "passive", NULL}, {"2", "2", "passive", NULL}
++        {"1", "1", "passive", NULL, false, 0u, false, 0u, NULL}, {"2", "2", "passive", NULL, false, 0u, false, 0u, NULL}
+     };
+     assert(copper_topology_add_component(&topology, &component, pins, 2u, NULL) == COPPER_TOPOLOGY_OK);
+ 
+--- a/tests/test_topology.c
++++ b/tests/test_topology.c
+@@ -75,8 +75,8 @@
+         "uuid-u1", "U1", "MCU", NULL, "MCU_Generic:MCU", "Package_QFP:TQFP-32"
+     };
+     CopperTopologyPinSpec pins[] = {
+-        {"1", "VDD", "power_in", "1"},
+-        {"2", "GPIO1", "bidirectional", "2"}
++        {"1", "VDD", "power_in", "1", false, 0u, false, 0u, NULL},
++        {"2", "GPIO1", "bidirectional", "2", false, 0u, false, 0u, NULL}
+     };
+     CopperTopologyNetSpec net = {"1", "VDD_3V3", "Power"};
+     size_t net_index = 0;
+@@ -100,8 +100,8 @@
+     Arena arena;
+     CopperTopology topology;
+     PartPinMap maps[2] = {
+-        {"anode", "1", "1"},
+-        {"cathode", "2", "2"}
++        {"anode", "1", "1", false, 0u, false, 0u},
++        {"cathode", "2", "2", false, 0u, false, 0u}
+     };
+     PartRecord part;
+     memset(&part, 0, sizeof(part));
+@@ -129,11 +129,70 @@
+ }
+ 
+ 
++
++static void test_R2_05_topology_preserves_pin_electrical_metadata(void) {
++    Arena arena;
++    CopperTopology topology;
++    PartPinMap map = {"VIN", "1", "1", true, 1u, true, 1u};
++    PartPinElectricalSpec pin_spec;
++    PartRecord part;
++    memset(&pin_spec, 0, sizeof(pin_spec));
++    pin_spec.symbol_unit = 1u;
++    pin_spec.body_style = 1u;
++    pin_spec.symbol_pin = "1";
++    pin_spec.role = PART_PIN_ROLE_POWER_IN;
++    pin_spec.has_operating_min_uv = true;
++    pin_spec.operating_min_uv = 4500000;
++    pin_spec.has_operating_max_uv = true;
++    pin_spec.operating_max_uv = 12000000;
++    pin_spec.source.url = "https://example.invalid/regulator.pdf";
++    pin_spec.source.document = "REG5V Datasheet";
++    pin_spec.source.revision = "Rev A";
++    pin_spec.source.page = 8u;
++    pin_spec.source.status = PART_SOURCE_UNVERIFIED;
++
++    memset(&part, 0, sizeof(part));
++    part.id = "regulator_test";
++    part.kind = PART_KIND_IC;
++    part.symbol_id = "Regulator:REG5V";
++    part.footprint_id = "Package_TO_SOT_SMD:SOT-223";
++    part.pins = &map;
++    part.pin_count = 1u;
++    part.pin_specs = &pin_spec;
++    part.pin_spec_count = 1u;
++    part.companion_metadata_status = PART_COMPANION_METADATA_PARTIAL;
++
++    arena_init(&arena, 8192u);
++    assert(copper_topology_init(&arena, 1u, 1u, 1u, 1u, &topology) ==
++           COPPER_TOPOLOGY_OK);
++    assert(copper_topology_add_resolved_part(&topology, &part, "U1", "uuid-u1",
++                                             "REG5V", NULL) == COPPER_TOPOLOGY_OK);
++    const CopperTopologyTerminal *vin =
++        copper_topology_find_terminal(&topology, "U1", "1");
++    assert(vin != NULL);
++    assert(vin->has_symbol_unit && vin->symbol_unit == 1u);
++    assert(vin->has_body_style && vin->body_style == 1u);
++    assert(vin->has_part_electrical_spec);
++    assert(vin->part_electrical_spec.role == PART_PIN_ROLE_POWER_IN);
++    assert(vin->part_electrical_spec.has_operating_min_uv);
++    assert(vin->part_electrical_spec.operating_min_uv == 4500000);
++    assert(vin->part_electrical_spec.source.status == PART_SOURCE_UNVERIFIED);
++
++    size_t json_length = 0u;
++    char *json = copper_topology_json_to_string(&topology, &json_length);
++    assert(json && json_length > 0u);
++    assert(strstr(json, "\"role\":\"power_in\"") != NULL);
++    assert(strstr(json, "\"operating_min_uv\":4500000") != NULL);
++    assert(strstr(json, "REG5V Datasheet") != NULL);
++    free(json);
++    arena_destroy(&arena);
++}
++
+ static void test_topology_validate_detects_corrupt_connection_index(void) {
+     Arena arena;
+     CopperTopology topology;
+     CopperTopologyComponentSpec component = {"u", "R1", "1k", NULL, "Device:R", NULL};
+-    CopperTopologyPinSpec pins[] = {{"1", "1", "passive", "1"}, {"2", "2", "passive", "2"}};
++    CopperTopologyPinSpec pins[] = {{"1", "1", "passive", "1", false, 0u, false, 0u, NULL}, {"2", "2", "passive", "2", false, 0u, false, 0u, NULL}};
+     CopperTopologyNetSpec net = {"1", "N1", "Default"};
+     size_t net_index = 0;
+     arena_init(&arena, 8192u);
+@@ -156,9 +215,9 @@
+         "uuid-u1", "U1", "TEST", NULL, "Device:U", "Package_SO:SOIC-8"
+     };
+     CopperTopologyPinSpec pins[] = {
+-        {"1", "VCC", "power_in", "1"},
+-        {"2", "NC", "no_connect", "2"},
+-        {"3", "GPIO", "bidirectional", "3"}
++        {"1", "VCC", "power_in", "1", false, 0u, false, 0u, NULL},
++        {"2", "NC", "no_connect", "2", false, 0u, false, 0u, NULL},
++        {"3", "GPIO", "bidirectional", "3", false, 0u, false, 0u, NULL}
+     };
+     CopperTopologyNetSpec net = {"1", "VCC", "Power"};
+     size_t net_index = 0u;
+@@ -193,6 +252,7 @@
+ 
+ int main(void) {
+     test_topology_from_schematic_and_netlist();
++    test_R2_05_topology_preserves_pin_electrical_metadata();
+     test_topology_without_netlist_is_incomplete();
+     test_generated_topology_builder();
+     test_topology_from_resolved_catalogue_part();
+--- a/topology.c
++++ b/topology.c
+@@ -180,12 +180,21 @@
+   c->first_terminal = (uint32_t)t->terminal_count;
+   for (size_t i = 0; i < pin_count; ++i) {
+     CopperTopologyTerminal *term = &t->terminals[t->terminal_count++];
++    memset(term, 0, sizeof(*term));
+     term->number = pins[i].number;
+     term->name = pins[i].name;
+     term->electrical_type = pins[i].electrical_type;
+     term->footprint_pad = pins[i].footprint_pad;
+     term->net_index = COPPER_TOPOLOGY_NO_NET;
+     term->no_connect = false;
++    term->has_symbol_unit = pins[i].has_symbol_unit;
++    term->symbol_unit = pins[i].symbol_unit;
++    term->has_body_style = pins[i].has_body_style;
++    term->body_style = pins[i].body_style;
++    if (pins[i].part_electrical_spec) {
++      term->part_electrical_spec = *pins[i].part_electrical_spec;
++      term->has_part_electrical_spec = true;
++    }
+     ++c->terminal_count;
+   }
+   if (out_component_index)
+@@ -194,6 +203,27 @@
+   topology_refresh_complete(t);
+ 
+   return COPPER_TOPOLOGY_OK;
++}
++
++static const PartPinElectricalSpec *find_pin_spec_for_map(
++    const PartRecord *part, const PartPinMap *map)
++{
++  const PartPinElectricalSpec *match = NULL;
++  size_t matches = 0u;
++  if (!part || !map || !map->symbol_pin ||
++      (part->pin_spec_count != 0u && !part->pin_specs)) return NULL;
++  for (size_t i = 0; i < part->pin_spec_count; ++i) {
++    const PartPinElectricalSpec *spec = &part->pin_specs[i];
++    if (!spec->symbol_pin || strcmp(spec->symbol_pin, map->symbol_pin) != 0)
++      continue;
++    if (map->has_symbol_unit && spec->symbol_unit != map->symbol_unit)
++      continue;
++    if (map->has_body_style && spec->body_style != map->body_style)
++      continue;
++    match = spec;
++    ++matches;
++  }
++  return matches == 1u ? match : NULL;
+ }
+ 
+ CopperTopologyStatus copper_topology_add_resolved_part(
+@@ -215,11 +245,17 @@
+                                                       part->pin_count);
+     if (!pins)
+       return COPPER_TOPOLOGY_ERR_MEMORY;
++    memset(pins, 0, part->pin_count * sizeof(*pins));
+     for (size_t i = 0; i < part->pin_count; ++i) {
+       pins[i].number = part->pins[i].symbol_pin;
+       pins[i].name = part->pins[i].terminal;
+       pins[i].electrical_type = NULL;
+       pins[i].footprint_pad = part->pins[i].footprint_pad;
++      pins[i].has_symbol_unit = part->pins[i].has_symbol_unit;
++      pins[i].symbol_unit = part->pins[i].symbol_unit;
++      pins[i].has_body_style = part->pins[i].has_body_style;
++      pins[i].body_style = part->pins[i].body_style;
++      pins[i].part_electrical_spec = find_pin_spec_for_map(part, &part->pins[i]);
+     }
+   }
+   return copper_topology_add_component(t, &component, pins, part->pin_count,
+@@ -443,9 +479,11 @@
+         }
+         if (seen)
+           continue;
++        memset(&pins[at], 0, sizeof(pins[at]));
+         pins[at].number = lp->number;
+         pins[at].name = lp->name;
+         pins[at].electrical_type = lp->electrical_type;
++        pins[at].footprint_pad = NULL;
+         ++at;
+       }
+     }
+--- a/topology.h
++++ b/topology.h
+@@ -37,6 +37,17 @@
+   const char *footprint_pad;
+   uint32_t net_index; /* COPPER_TOPOLOGY_NO_NET when not connected */
+   bool no_connect;
++
++  /* Symbol-definition selectors are retained when the catalogue supplies
++   * them or the KiCad asset resolver uniquely identifies the effective pin. */
++  bool has_symbol_unit;
++  uint32_t symbol_unit;
++  bool has_body_style;
++  uint32_t body_style;
++
++  /* Copy of the datasheet-backed Copper pin interpretation, when supplied. */
++  bool has_part_electrical_spec;
++  PartPinElectricalSpec part_electrical_spec;
+ } CopperTopologyTerminal;
+ 
+ typedef struct CopperTopologyComponent {
+@@ -106,6 +117,11 @@
+   const char *name;
+   const char *electrical_type;
+   const char *footprint_pad;
++  bool has_symbol_unit;
++  uint32_t symbol_unit;
++  bool has_body_style;
++  uint32_t body_style;
++  const PartPinElectricalSpec *part_electrical_spec;
+ } CopperTopologyPinSpec;
+ 
+ typedef struct CopperTopologyNetSpec {
+--- a/topology_json.c
++++ b/topology_json.c
+@@ -97,6 +97,58 @@
+     }
+   }
+   raw(b, "\"");
++}
++
++static void optional_i64_json(TBuf *b, bool present, int64_t value) {
++  if (present) fmt(b, "%lld", (long long)value);
++  else raw(b, "null");
++}
++
++static void part_source_json(TBuf *b, const PartSource *source) {
++  if (!source) {
++    raw(b, "null");
++    return;
++  }
++  raw(b, "{\"url\":");
++  str(b, source->url);
++  raw(b, ",\"document\":");
++  str(b, source->document);
++  raw(b, ",\"revision\":");
++  str(b, source->revision);
++  fmt(b, ",\"page\":%u,\"status\":", source->page);
++  str(b, source->status == PART_SOURCE_VERIFIED ? "verified" : "unverified");
++  raw(b, ",\"verified_by\":");
++  str(b, source->verified_by);
++  raw(b, ",\"verified_on\":");
++  str(b, source->verified_on);
++  raw(b, "}");
++}
++
++static void part_electrical_spec_json(TBuf *b,
++                                      const CopperTopologyTerminal *terminal) {
++  if (!terminal || !terminal->has_part_electrical_spec) {
++    raw(b, "null");
++    return;
++  }
++  const PartPinElectricalSpec *spec = &terminal->part_electrical_spec;
++  raw(b, "{\"symbol_pin\":");
++  str(b, spec->symbol_pin);
++  fmt(b, ",\"symbol_unit\":%u,\"body_style\":%u,\"role\":",
++      spec->symbol_unit, spec->body_style);
++  str(b, part_pin_role_name(spec->role));
++  raw(b, ",\"operating_min_uv\":");
++  optional_i64_json(b, spec->has_operating_min_uv, spec->operating_min_uv);
++  raw(b, ",\"operating_max_uv\":");
++  optional_i64_json(b, spec->has_operating_max_uv, spec->operating_max_uv);
++  raw(b, ",\"absolute_min_uv\":");
++  optional_i64_json(b, spec->has_absolute_min_uv, spec->absolute_min_uv);
++  raw(b, ",\"absolute_max_uv\":");
++  optional_i64_json(b, spec->has_absolute_max_uv, spec->absolute_max_uv);
++  raw(b, ",\"max_current_ua\":");
++  optional_i64_json(b, spec->has_max_current_ua, spec->max_current_ua);
++  raw(b, ",\"source\":");
++  part_source_json(b, &spec->source);
++  raw(b, "}");
+ }
+ 
+ char *copper_topology_json_to_string(const CopperTopology *t, size_t *outlen) {
+@@ -179,6 +231,14 @@
+       str(&b, p->electrical_type);
+       raw(&b, ",\"footprint_pad\":");
+       str(&b, p->footprint_pad);
++      raw(&b, ",\"symbol_unit\":");
++      if (p->has_symbol_unit) fmt(&b, "%u", p->symbol_unit);
++      else raw(&b, "null");
++      raw(&b, ",\"body_style\":");
++      if (p->has_body_style) fmt(&b, "%u", p->body_style);
++      else raw(&b, "null");
++      raw(&b, ",\"part_electrical_spec\":");
++      part_electrical_spec_json(&b, p);
+       raw(&b, ",\"net\":");
+       if (p->net_index == COPPER_TOPOLOGY_NO_NET)
+         raw(&b, "null");

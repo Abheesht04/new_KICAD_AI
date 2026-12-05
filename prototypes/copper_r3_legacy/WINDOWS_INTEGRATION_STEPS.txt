@@ -1,0 +1,40 @@
+Copper R0-R4 full-source snapshot — Windows/MSVC acceptance
+==========================================================
+
+Scope: Windows and Linux are in this cycle. macOS is out of scope. This is a full source snapshot, not an overlay.
+
+1. Back up the current v2_src tree. Extract the full source archive into a new sibling directory; compare owner-local changes before promoting it. Do not copy build directories from another environment.
+
+2. From PowerShell in the new source root, configure using the same installed Visual Studio generator/architecture as the owner (example):
+
+   cmake -S . -B build-vs2026 -G "Visual Studio 18 2026" -A x64
+
+3. Build all targets:
+
+   cmake --build build-vs2026 --config Debug --parallel
+   if ($LASTEXITCODE -ne 0) { throw "MSVC build failed." }
+
+4. Run all 26 registered tests:
+
+   ctest --test-dir build-vs2026 -C Debug --output-on-failure
+   if ($LASTEXITCODE -ne 0) { throw "MSVC CTest failed." }
+
+5. Run the generated schematic through KiCad 9.0.6 ERC and inspect the report. Also export a fresh netlist from the generated schematic and compare pad/net endpoints.
+
+6. Run PCB DRC with schematic parity enabled on both the fresh generated board and any routed board:
+
+   $KicadCli = 'C:\Program Files\KiCad\9.0\bin\kicad-cli.exe'
+   $Board = '<path-to-board.kicad_pcb>'
+   $Report = '<path-to-drc-report.rpt>'
+   & $KicadCli pcb drc --severity-all --schematic-parity --exit-code-violations --format report --output $Report $Board
+   $DrcExit = $LASTEXITCODE
+   Get-Content $Report
+
+   Evaluate DRC violations, unconnected items and schematic parity separately. The deliberately unrouted generation fixture is expected to have unconnected pads. Do not label it as a routed-board PASS.
+
+7. Preserve the user's geometry/connectivity diagnostics in tests/test_board_geometry.c and tests/test_connectivity.c. They provide extra context during regression runs.
+
+Notes:
+- `pwsh.exe` not recognized in the vcpkg AppLocal-copy step is a tooling warning if MSBuild still returns 0 and links all targets; it is not evidence of a Copper compile failure.
+- This exact source snapshot has been validated in isolated Linux GCC Debug, ASan/UBSan, and Clang Debug builds. The final MSVC and KiCad CLI checks still need to be recorded by the owner.
+- The active product/build/test path has no Python runtime dependency. Legacy Python reference files remain transitional until native KiCad acceptance and their optional behavior is explicitly retired or ported.

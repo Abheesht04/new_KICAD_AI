@@ -1,0 +1,6 @@
+Copper R5 deck 04 - parallel load network
+* COPPER_R5_EXPECT node=VOUT value=3.333333333333333 abs_tol=1e-7
+V1 VIN 0 DC 10
+R1 VIN VOUT 1k
+R2 VOUT 0 1k
+R3 VOUT 0 1k

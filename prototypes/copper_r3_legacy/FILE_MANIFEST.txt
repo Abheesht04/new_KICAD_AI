@@ -1,0 +1,36 @@
+Copper R5-R9 manual integration overlay
+Baseline: uploaded v2_src (6)(1).zip
+
+Changed full-file replacements:
+  CMakeLists.txt
+  board.h
+  board_kicad.c
+  board_object_ref.c
+  copper_cli_workflows.c
+  design_state_integration.c
+  gerber.c
+  gerber.h
+  pcb_network.c
+  pcb_network.h
+  r5_drc.h
+  r5_kicad_drc.c
+  r5_kicad_drc.h
+  router.c
+  router.h
+  tests/test_board_object_ref.c
+  tests/test_r5_dfm_metamorphic.c
+  tests/test_router.c
+
+New source/test files:
+  r5_differential.c
+  r5_differential.h
+  tests/test_gerber.c
+  tests/test_pcb_network.c
+  tests/test_r5_differential.c
+  tests/test_r5_kicad_drc.c
+
+Documentation and integration aids:
+  README_MANUAL_INTEGRATION.md
+  AUDIT_REPORT.md
+  RESEARCH_AND_ROADMAP.md
+  Copper_R5_R9_Manual_Integration_Overlay.patch

@@ -1,0 +1,1348 @@
+{
+  "artifact": "Copper V2 source snapshot with R1-R4 closeout overlay",
+  "audit_date": "2026-12-03",
+  "source_base": "user-uploaded v2_src (4).zip plus audited full-file closeout changes",
+  "target_platforms": [
+    "Windows",
+    "Linux"
+  ],
+  "out_of_scope_platforms": [
+    "macOS"
+  ],
+  "hash_algorithm": "SHA-256",
+  "file_count": 258,
+  "archive_file_count": 260,
+  "excluded_self_referential_files": [
+    "manifest.json",
+    "SHA256SUMS.txt"
+  ],
+  "excluded_build_artifacts": [
+    "build-*",
+    "*.obj",
+    "*.o",
+    "*.exe",
+    "*.dll",
+    "*.pdb",
+    "*.ilk",
+    "*.so",
+    "*.a",
+    "*.lib",
+    "__pycache__",
+    "*.pyc",
+    "*.pyo",
+    ".git",
+    ".svn",
+    ".hg",
+    ".pytest_cache",
+    ".mypy_cache"
+  ],
+  "validation": {
+    "gcc_14_2_debug_build": "passed",
+    "gcc_14_2_debug_ctest": "33/33 passed",
+    "clang_17_debug_build": "passed",
+    "clang_17_debug_ctest": "33/33 passed",
+    "gcc_14_2_asan_ubsan_leak_detection_build": "passed",
+    "gcc_14_2_asan_ubsan_leak_detection_ctest": "33/33 passed",
+    "updated_engineering_design_json_schemas": "all three passed Draft 2020-12 schema checks",
+    "strict_parity_cli_regression": "passed; strict mismatch returns exit code 3",
+    "premanifest_readback_fault_injection": "schematic and PCB corruptions rejected; generation manifest not published",
+    "post_generation_manifest_tamper": "passed; changed output hash detected",
+    "test_hook_isolation": "COPPER_TESTING hook is only present in copper_core_testing",
+    "windows_msvc_2026_exact_snapshot": "not run; owner-side acceptance required",
+    "kicad_9_0_6_native_acceptance": "not run; kicad-cli unavailable in audit environment",
+    "ngspice_differential": "not run; ngspice unavailable and optional test not registered",
+    "windows_linux_reproducibility_comparison": "not run"
+  },
+  "files": [
+    {
+      "path": ".gitignore",
+      "size_bytes": 45,
+      "sha256": "b0bd93b18a3b58e853e590d8b98b6b4e4afbeb6d9a1c81b12833b964136317af"
+    },
+    {
+      "path": "ARC_CONNECTIVITY_UPDATE.md",
+      "size_bytes": 7733,
+      "sha256": "422e993dd07e04bc75b4afa974df43907cdd695cd4d2f1a5fca885bd0bf2a4bd"
+    },
+    {
+      "path": "arena.c",
+      "size_bytes": 2826,
+      "sha256": "f0c4031a5c487e6c8977911d5c0a533c53b7b676f7d47980f4fa386addea9e1c"
+    },
+    {
+      "path": "arena.h",
+      "size_bytes": 528,
+      "sha256": "097b9f5c78f68dd5ff594abd74b820e4929dd357a82f5567a623ae9000972897"
+    },
+    {
+      "path": "AUDIT_REPORT.md",
+      "size_bytes": 16494,
+      "sha256": "c90104e51a5f6ccfa149f42fabeb79f9a2a834114aa632b1012eaf5700a402ef"
+    },
+    {
+      "path": "board.c",
+      "size_bytes": 19836,
+      "sha256": "abb42a40636e2ebac7184a2a04f49bb1a36cd0d85d26a03fd60fbf1af5813c77"
+    },
+    {
+      "path": "board.h",
+      "size_bytes": 9502,
+      "sha256": "f72b089e2040f87c42f74a91f3bc3bedc4ac93862c7c7f7978491c5b22fce189"
+    },
+    {
+      "path": "board_kicad.c",
+      "size_bytes": 49266,
+      "sha256": "792ad2a327e7c37b4f291bbcc045619175705ead9757d7d64b11c664210d4ea4"
+    },
+    {
+      "path": "BUG_REGISTRY.md",
+      "size_bytes": 23006,
+      "sha256": "5b420bfe35db88dce77d602f66faafd098b98ddd72a31890dfaafc8438d85064"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "size_bytes": 22691,
+      "sha256": "681e1a5df624710daffcfb256b1f292b8429d676c3983936d4ccc5de1613e1b6"
+    },
+    {
+      "path": "circuit.c",
+      "size_bytes": 11095,
+      "sha256": "e3e843e118ad2ec72062a1116e6112f78e438ba2ec61d2c65e407946620306bc"
+    },
+    {
+      "path": "circuit.h",
+      "size_bytes": 6293,
+      "sha256": "fd889bdc8033fbef1f3524bda65a0ac36b773efc7def7c810ac73d43541bff97"
+    },
+    {
+      "path": "CLOSEOUT_IMPLEMENTATION_NOTES.md",
+      "size_bytes": 5322,
+      "sha256": "062c493933acc5dcbd191bb8ce5953047dc41bb9be64b430ae1f9d9c1fac95d4"
+    },
+    {
+      "path": "CLOSEOUT_NOTES.md",
+      "size_bytes": 5062,
+      "sha256": "231e76cdab235bb68a93f573cf1684a2945c03689dfaf05949c596077ea5fa67"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "size_bytes": 15710,
+      "sha256": "f7c670ab2c069c19894538086eb564b02061f16f02c3cca127404c3c294851b8"
+    },
+    {
+      "path": "connectivity.c",
+      "size_bytes": 47538,
+      "sha256": "dbcca778630c4240a59c7c288611a59fd63a8c01abc4666c0218c70538ecee83"
+    },
+    {
+      "path": "connectivity.h",
+      "size_bytes": 3163,
+      "sha256": "180822d9f91820ae9ac6207f09a54b6cb1135190a07bae38e079c474ec266ae1"
+    },
+    {
+      "path": "copper_ai_model_probe.ps1",
+      "size_bytes": 3481,
+      "sha256": "81b88780c691af75d78bfb0af9bb281922b76141cdf6615d8deb8af13ce13f61"
+    },
+    {
+      "path": "copper_cli.c",
+      "size_bytes": 222343,
+      "sha256": "a00a561098079e9a7743e829475a1cf802a350ed965a944d1788c07889c0ceea"
+    },
+    {
+      "path": "Copper_CLI_R2_Required.patch",
+      "size_bytes": 485,
+      "sha256": "0d3d08d1614b95521f668b4ec0e8d367afb7829a62b244845f3f6b20646aafae"
+    },
+    {
+      "path": "copper_cli_workflows.c",
+      "size_bytes": 71105,
+      "sha256": "d24b1e235ff8dd705e92c4e8c145e9f23f6a2764730dd54e990b4c500107b6bf"
+    },
+    {
+      "path": "copper_cli_workflows.h",
+      "size_bytes": 393,
+      "sha256": "c70f5f16f5294f9ae345be46bc28fa792bcb88e06655787a0e9882cfb61836a0"
+    },
+    {
+      "path": "copper_design.c",
+      "size_bytes": 9388,
+      "sha256": "367da69d0269fa2e8ea52af6d588f15457bea9ff857ec31811bb1d90ba3e3230"
+    },
+    {
+      "path": "copper_design.h",
+      "size_bytes": 1747,
+      "sha256": "730613387a3708227e4d325d7d624b7a20d1cf2f86b49926d8aa62d4cdfaa8ac"
+    },
+    {
+      "path": "copper_design_json.c",
+      "size_bytes": 29558,
+      "sha256": "73ba3d5cfd38a84cb7688b99d5c57bf7f113b1dbf76d1b0097b2c842db99b159"
+    },
+    {
+      "path": "copper_design_json.h",
+      "size_bytes": 1349,
+      "sha256": "bc296adff301f4c6a0c35a4e4816ff453ba183e1d6776a33e76377abd65ad669"
+    },
+    {
+      "path": "copper_linalg.c",
+      "size_bytes": 15508,
+      "sha256": "ddbb4c4e8ccd2204f30577826ad33bdc9cf3597a6f9519193a40997fd2c5f06e"
+    },
+    {
+      "path": "copper_linalg.h",
+      "size_bytes": 2806,
+      "sha256": "36293fadac9508f9f030503946b3b2c36b6a92941305200c16884b718064005b"
+    },
+    {
+      "path": "copper_project.c",
+      "size_bytes": 22256,
+      "sha256": "1ef22e903cbbcc9e2e958eb8f53b47d0ce0d65ef945d3a86e0e3522bf1b85a64"
+    },
+    {
+      "path": "copper_project.h",
+      "size_bytes": 3398,
+      "sha256": "32dc977001ab8434ab8c31a3be27d2665bbdd68aa7bd3c808efdea502a513e91"
+    },
+    {
+      "path": "Copper_R1_R4_Closeout.patch",
+      "size_bytes": 32037,
+      "sha256": "d61bce57f311c50b9dddfbcf1b13e6f8017858120b14c7da5497dca75fde8978"
+    },
+    {
+      "path": "Copper_R2_batches_2_to_5.patch",
+      "size_bytes": 100663,
+      "sha256": "fae8bd3d971ca2b9895556cdbddae399c77b1b7412b7c7f92f4256a4b3ef72c4"
+    },
+    {
+      "path": "copper_r3.c",
+      "size_bytes": 39234,
+      "sha256": "ef09341839babeb4695fa708767abc3140a14cee55814c4e2722bddd1c75b721"
+    },
+    {
+      "path": "copper_r3.h",
+      "size_bytes": 3979,
+      "sha256": "0cd4e1f24c23823c1b11d2772d392bdfdcb6553559d95206174755abb3493c73"
+    },
+    {
+      "path": "copper_r3_kicad_adapter.c",
+      "size_bytes": 64148,
+      "sha256": "5b0c527af7991c69678d949db0ac3fb079bbe5e563483c70b25488404bcea75c"
+    },
+    {
+      "path": "copper_r3_kicad_adapter.h",
+      "size_bytes": 3391,
+      "sha256": "059c9da5527b32a2ac0d36613078f41b472483c735dd8eb97063136d3fa64700"
+    },
+    {
+      "path": "copper_r3_pipeline.c",
+      "size_bytes": 43312,
+      "sha256": "7459a7d1b744b47501a8f5d11652d323dbff60c7a8adfd475d1c3a08ae05427e"
+    },
+    {
+      "path": "copper_r3_pipeline.h",
+      "size_bytes": 2835,
+      "sha256": "a211930b310de350c455aa87ed82d2cfcb36405212190bd63473a09a8002ec9a"
+    },
+    {
+      "path": "copper_spice.c",
+      "size_bytes": 51440,
+      "sha256": "759947a743ce96d8231af384f3e0fd4479c7836259e3da15d2d144403b40a65b"
+    },
+    {
+      "path": "copper_spice.h",
+      "size_bytes": 4709,
+      "sha256": "6b6209f391d0fde465f82e6dd650ce746e9468b69a14d40ba80d7e4d6987be90"
+    },
+    {
+      "path": "copper_spice_expand.c",
+      "size_bytes": 43833,
+      "sha256": "c97570667a978d258b25ae66847ffc02e4e352b0c033831690fe6ba98b1f91f0"
+    },
+    {
+      "path": "copper_spice_expand.h",
+      "size_bytes": 1680,
+      "sha256": "7de288123f4b8ce6cb5f136d2a95c2a78238394a4a450bcb7a80ff951b7e9e72"
+    },
+    {
+      "path": "copper_spice_fs.c",
+      "size_bytes": 6180,
+      "sha256": "b56a800bb59e8fd688130bb3eea6a521303c469ad321104809e2e764196b8978"
+    },
+    {
+      "path": "copper_spice_fs.h",
+      "size_bytes": 873,
+      "sha256": "ee925e06338f047261f9f42b5a39efe931a21c8d7b80df3b45d7cfd61a0dafdc"
+    },
+    {
+      "path": "cplx.c",
+      "size_bytes": 1494,
+      "sha256": "e6ffed739174b947ed4296745dac72c1fad6a72e818464b77ea6989b23e9e5a6"
+    },
+    {
+      "path": "cplx.h",
+      "size_bytes": 990,
+      "sha256": "aef6d160c55ea3a508a5f3d0b4547f4c742f72984e529d804d8079f709aee2fb"
+    },
+    {
+      "path": "DELETE_PYTHON_AFTER_VERIFY.txt",
+      "size_bytes": 1570,
+      "sha256": "e41be8afb9717ed6d776cf7a10496ef4da15436fd215d4ba470502059c6dc7a5"
+    },
+    {
+      "path": "design_intent.c",
+      "size_bytes": 57802,
+      "sha256": "b6d117a43948e9e47a0f9fd12d355ab19bf8ebf9f580752fd027905a4782a350"
+    },
+    {
+      "path": "design_intent.h",
+      "size_bytes": 6736,
+      "sha256": "1958b694a69833ea256656654563f01db1980493f6a83a8cb8d3ddb4395e0310"
+    },
+    {
+      "path": "DESIGN_INTENT_PIPELINE.md",
+      "size_bytes": 8343,
+      "sha256": "36310598d4394cce04d854d3669b62641b88b1f54704855d1fbbbf5294fb5a6f"
+    },
+    {
+      "path": "design_parity.c",
+      "size_bytes": 11819,
+      "sha256": "ecedd2c09af6cbbbc04acf93ddb24ef112d73b125542d95b991076ada847a0dd"
+    },
+    {
+      "path": "design_parity.h",
+      "size_bytes": 1012,
+      "sha256": "56da6a49430a3b38e4a70fe51d9e462131eb375a40386782ceb53dad23641883"
+    },
+    {
+      "path": "design_pipeline.c",
+      "size_bytes": 68276,
+      "sha256": "85134349d0c0cbeac7c45b8005b52755ee37ee1193b59ecf83380a9f45544663"
+    },
+    {
+      "path": "design_pipeline.h",
+      "size_bytes": 6097,
+      "sha256": "a817a235bf791b0857ae6108d654d6b1556f696f3443709683dcf4afe2b3e359"
+    },
+    {
+      "path": "DESIGN_PIPELINE.md",
+      "size_bytes": 6897,
+      "sha256": "36a0da3ad22ccb5440a3590d6d93df57b6c5499e52238e2c4313474b8da72ab5"
+    },
+    {
+      "path": "design_resolution_json.c",
+      "size_bytes": 20124,
+      "sha256": "b45502d99bfb8ffdc1219c5fe2d2ee5db5e848201686c0f009a2f9ff0831266f"
+    },
+    {
+      "path": "design_resolution_json.h",
+      "size_bytes": 1078,
+      "sha256": "a6345a452f94c4622bf0782a1f9a098e3ee6e484119cb8a5c08244473ff30170"
+    },
+    {
+      "path": "design_resolver.c",
+      "size_bytes": 12739,
+      "sha256": "335a949fe0b1b55eb72bc6aa98858e2431442ea3f06554b94f6c37846ed09833"
+    },
+    {
+      "path": "design_resolver.h",
+      "size_bytes": 4229,
+      "sha256": "a7b73a1137113f13e9806f8f8e67ab6779269b4119544894cf6ed68a21f16ee6"
+    },
+    {
+      "path": "design_state.c",
+      "size_bytes": 153300,
+      "sha256": "3bc60a1bcf8b5db2b0888eab8d228a13db303a690a3f34ff144c25ad5e616b07"
+    },
+    {
+      "path": "design_state.h",
+      "size_bytes": 14464,
+      "sha256": "78007bad19075fc0e3cb0d21beab2fda1bb0239d3a747f46ec5386648c32b880"
+    },
+    {
+      "path": "design_state_integration.c",
+      "size_bytes": 34394,
+      "sha256": "ccf112e4a645ada3727f6ddc76dd8874bc4711fae6ce6e3bf97d5657880315f4"
+    },
+    {
+      "path": "design_state_integration.h",
+      "size_bytes": 2364,
+      "sha256": "8797674b03942f5c60f851dd3a6043ae09b4e1a363244087d07b2cab270cea3f"
+    },
+    {
+      "path": "DETERMINISTIC_ENGINE_NOTES.md",
+      "size_bytes": 4565,
+      "sha256": "ba5df1f2f60df772e9f1a37ecede15dbcb9066774bf7d513d94e109a62f6fee1"
+    },
+    {
+      "path": "dfm_check.c",
+      "size_bytes": 30514,
+      "sha256": "18cec252a157c14be8a9821de467125fed6e2aa8ce4157a91c77f83c8448c9e0"
+    },
+    {
+      "path": "dfm_check.h",
+      "size_bytes": 771,
+      "sha256": "825e70741af401145b25bafeb2e9ce59c889623598e57d806d19773ee77c6f68"
+    },
+    {
+      "path": "docs/COPPER_REMAINING_WORK_AFTER_R3.md",
+      "size_bytes": 748,
+      "sha256": "3bf63d2459ae4be861a899dc2fdde1ef60c0ab4f33d0bfd2b360c4343cfe882d"
+    },
+    {
+      "path": "docs/COPPER_REMAINING_WORK_AFTER_R3_BRIDGE.md",
+      "size_bytes": 489,
+      "sha256": "f5bcdedcb336d191d8ae2891dd69506c658056587b9edd436bcfdbc6b3ca3e94"
+    },
+    {
+      "path": "docs/R3_IMPLEMENTATION.md",
+      "size_bytes": 6174,
+      "sha256": "4898d44cadf8d3286a9cef383a4cf3440dd06773eec820ef7272cbbee95cb9a8"
+    },
+    {
+      "path": "docs/R3_NATURAL_LANGUAGE_WORKFLOW.md",
+      "size_bytes": 1756,
+      "sha256": "f1ef9a3d6212e9144c1f3f2c748dfd745d5e980d81ab1cbd31479a256d6e686b"
+    },
+    {
+      "path": "docs/R4_LINUX_FIXTURE_SHA256.txt",
+      "size_bytes": 692,
+      "sha256": "f8c2677cfc376c64417974740a290e8eea59f2289857e82dc57a72acac3c531f"
+    },
+    {
+      "path": "electrical_search.c",
+      "size_bytes": 6014,
+      "sha256": "1a79bd1919d2030eb1957f2ef88dce18dddab2e2185f02ebce0d28ed4a4555fc"
+    },
+    {
+      "path": "electrical_search.h",
+      "size_bytes": 2129,
+      "sha256": "5ca13b8986af59d610bc27a7b95a7f746b6e183e85446e463e82cf0985c5ad92"
+    },
+    {
+      "path": "engineering_loop.c",
+      "size_bytes": 40226,
+      "sha256": "2f69a795da5e4c80b6cb0041b495beed00fada618ef0e51c7060a544f8bbf6a0"
+    },
+    {
+      "path": "engineering_loop.h",
+      "size_bytes": 4894,
+      "sha256": "7e6b3a3bb383f24990843ee959d453a3294984bbbcd557bec9f8376eb2e0dcdb"
+    },
+    {
+      "path": "engineering_loop_json.c",
+      "size_bytes": 25043,
+      "sha256": "16432753c77372367d13f551139ddda0a5033dab3c5103d05ef023438e00392e"
+    },
+    {
+      "path": "engineering_loop_json.h",
+      "size_bytes": 856,
+      "sha256": "838d01dee46080f174280e7c3f9498d2d99332ce0b887001198e2921382dda30"
+    },
+    {
+      "path": "examples/copper.build.example.json",
+      "size_bytes": 712,
+      "sha256": "9d42ab6ababe234c9f5f12c868b022230312524300839dfcbc8afb694a2e4236"
+    },
+    {
+      "path": "examples/english_voltage_divider.r3.json",
+      "size_bytes": 3837,
+      "sha256": "c459e9b7f94ede93ef42b98a5ed21ad3648e7551770702acec4db087d5faebe0"
+    },
+    {
+      "path": "examples/loaded_voltage_divider.intent.json",
+      "size_bytes": 2036,
+      "sha256": "c5ed8f4f6c6d653b62b83faa3e386e6b9dc3a89c4f226ba3c3b07d7c8f97731d"
+    },
+    {
+      "path": "examples/voltage_divider_mna.intent.json",
+      "size_bytes": 1621,
+      "sha256": "708fdc9cf3d82e18a30fa249c11301d7bb67a05fe3151298f99310f1e17d4acc"
+    },
+    {
+      "path": "excellon.c",
+      "size_bytes": 38608,
+      "sha256": "9888a36ca8fe07a3c2151ab1eb3fa2de78851ef3da374dfd5f134dff75089e7d"
+    },
+    {
+      "path": "excellon.h",
+      "size_bytes": 5137,
+      "sha256": "0712bae8b3193346ed42fa9e1292f54c34954dd737b23a7481b7a0f6c341eca7"
+    },
+    {
+      "path": "fab_rules.c",
+      "size_bytes": 8670,
+      "sha256": "17c2bd7e65f8d1878b5dba2312f768aa3275b1b23ea2aa7c0a1df4d8560d57ce"
+    },
+    {
+      "path": "fab_rules.h",
+      "size_bytes": 2084,
+      "sha256": "16819eaca6fd6f6b283e728172fcf93c1ad63ed480ba8be1c9e537663c105d37"
+    },
+    {
+      "path": "filesystem.c",
+      "size_bytes": 56762,
+      "sha256": "f3c5d88ac8443426fba9056b73cd5bfb164e770452fee1f625379616b5d35de2"
+    },
+    {
+      "path": "filesystem.h",
+      "size_bytes": 4563,
+      "sha256": "2df63d04b64eacc8d77cb85a4383e724c46e34a3e91b9bf4ada2eeba0efee829"
+    },
+    {
+      "path": "g2_types.c",
+      "size_bytes": 117530,
+      "sha256": "d0a26cc307983b22848bef76b84a1c2f7656cf3daae10193132734727da572d0"
+    },
+    {
+      "path": "g2_types.h",
+      "size_bytes": 11363,
+      "sha256": "6ccef49b6b5790869f7edf18c22f98c90012750a03d5e316e215ca4c712e306c"
+    },
+    {
+      "path": "INTEGRATION.md",
+      "size_bytes": 12080,
+      "sha256": "7370d65c9aae2836152b6b98882bbb9b774f6df6a76063d136f8a55670e202ba"
+    },
+    {
+      "path": "INTEGRATION_R0_R1.md",
+      "size_bytes": 1751,
+      "sha256": "83f8ffb5f639b20850e475f537fb148606dca44c779067abf54769e951fea19a"
+    },
+    {
+      "path": "intent_resolver.c",
+      "size_bytes": 22472,
+      "sha256": "3c116050b5eec993647ce1e24a8bbe86e35516a9d27331e3adbe26394de5c2fc"
+    },
+    {
+      "path": "intent_resolver.h",
+      "size_bytes": 3691,
+      "sha256": "bd7dfc6d65b5cd97ba1c00b9d67e76805a5dfee17a7a1d2537d6396e7dc878a0"
+    },
+    {
+      "path": "IR.c",
+      "size_bytes": 45831,
+      "sha256": "a901653733193308503b83f691d936b6770bf90a511b67285f655034c069ea75"
+    },
+    {
+      "path": "IR.h",
+      "size_bytes": 5230,
+      "sha256": "0a8a12c25e898b5bf6f592303e94db9b1197c60b7651c254edac857106a61718"
+    },
+    {
+      "path": "jlc_catalogue.c",
+      "size_bytes": 8356,
+      "sha256": "03fb2ae8ca607c3011e3071ef283d3c183896dd999eff3b1ab18345453c1dd2a"
+    },
+    {
+      "path": "jlc_catalogue.h",
+      "size_bytes": 1321,
+      "sha256": "37d89e9aadc6fa6f2427ee6d0c0cd95d00f6b2516a76d2b876ae7fea00210a16"
+    },
+    {
+      "path": "jlc_part.h",
+      "size_bytes": 1174,
+      "sha256": "e697e0a63890164607ccaf8a3ed31217209c97b9c3825a5a2654d084c3d1c26e"
+    },
+    {
+      "path": "jlcpcb_rules.rules",
+      "size_bytes": 12703,
+      "sha256": "c44a93e26d54f787f34e886553d246f06a3f330b7729afda003ff325aa4955e7"
+    },
+    {
+      "path": "json_extractor.c",
+      "size_bytes": 31453,
+      "sha256": "793f3d308919be747d1cc8260007cdb67beb9f1bc439d537e03b39330eab0683"
+    },
+    {
+      "path": "json_extractor.h",
+      "size_bytes": 3286,
+      "sha256": "975622b584a33497cd1ad2fdece849114d86bebf7e65bf18ca9abd3890fdbd17"
+    },
+    {
+      "path": "kicad_asset_resolver.c",
+      "size_bytes": 30177,
+      "sha256": "db7d7be86558e9dc2f33c477921ec2f985538ebdead67783fcca246d5a058234"
+    },
+    {
+      "path": "kicad_asset_resolver.h",
+      "size_bytes": 3519,
+      "sha256": "65821d4b09ec7663ff42402a71bdc9bf92e52794828f4ded6454d84c8cd6f45f"
+    },
+    {
+      "path": "kicad_assets.c",
+      "size_bytes": 41854,
+      "sha256": "f971a731f514756587170fbd61d549fd62c3b9a386bc0d723646fac0d6800ec6"
+    },
+    {
+      "path": "kicad_assets.h",
+      "size_bytes": 4912,
+      "sha256": "1aa7aad3605e703ec7e2f979b3648e77f294da80ae0828f129b29c5c26f22a1b"
+    },
+    {
+      "path": "kicad_design_compiler.c",
+      "size_bytes": 106307,
+      "sha256": "2e88318a053cba0ee165a686d2eb44951f21085ef4faa1f3a625855b36d226d5"
+    },
+    {
+      "path": "kicad_design_compiler.h",
+      "size_bytes": 4982,
+      "sha256": "95f13e160af4ad780cdfb3c8d2be44184c80a1b30b2a02a2028250833a7c6feb"
+    },
+    {
+      "path": "kicad_library_table.c",
+      "size_bytes": 9131,
+      "sha256": "93383e4ab6642c91c1b72884dd4a5b04c2380f6f24e0444da434f41958f5dc9e"
+    },
+    {
+      "path": "kicad_library_table.h",
+      "size_bytes": 1843,
+      "sha256": "92c38b901db8d7313f80d7ee668e40ea56ced416e8dd06e773a7b9cfc5cfe1d2"
+    },
+    {
+      "path": "MANIFEST.txt",
+      "size_bytes": 1574,
+      "sha256": "7f66f3bb10d76363cb4f67e0691fe28a9c1fe71e80b9e41640934239f4f4cd69"
+    },
+    {
+      "path": "mna.c",
+      "size_bytes": 75057,
+      "sha256": "2186e637faa5099c52d575a056ba49ede0700c090dc66d3e9fae2c20a3a8dec1"
+    },
+    {
+      "path": "mna.h",
+      "size_bytes": 4354,
+      "sha256": "c1f227b567ad5d05d81095b4a26567eb7b81fe2aab16c4e5ea62b6c559cf1d26"
+    },
+    {
+      "path": "MSVC_FOLLOWUP_2_AUDIT.md",
+      "size_bytes": 4389,
+      "sha256": "7c4f76aa882cec1ecade6cf4908cdf2746e3ffca92f5b28aa67aaec5ccefa853"
+    },
+    {
+      "path": "MSVC_FOLLOWUP_2_VERIFICATION.txt",
+      "size_bytes": 649,
+      "sha256": "c0cfbe1e35d978ac15e165a76f98316ff18c8e4d2a7f258d8080f4ca45c0bf0a"
+    },
+    {
+      "path": "MSVC_WARNING_REMEDIATION.md",
+      "size_bytes": 2891,
+      "sha256": "1a004012f47cf2282ab30ab075a25a40f7d8d13cf442709aeec0048a198b60f7"
+    },
+    {
+      "path": "netlist_kicad.c",
+      "size_bytes": 6578,
+      "sha256": "d715cfc1263bae938a5a24f7734b2a78ac54405fdded8da1be91fbe45a31fbd4"
+    },
+    {
+      "path": "netlist_kicad.h",
+      "size_bytes": 2136,
+      "sha256": "ce104abaff4736c357a75d70bfc6367046ac3a957402a292a869c52b08912015"
+    },
+    {
+      "path": "netlist_verify.c",
+      "size_bytes": 21808,
+      "sha256": "41b5bd31d0722713c432ace300cc9bdede15ad0d2d6f88c275f7ba4423a9806f"
+    },
+    {
+      "path": "netlist_verify.h",
+      "size_bytes": 2180,
+      "sha256": "5c82a1e314d5f3fb96323c83bc34516a4d8d3255acf11926dd50e35475ead3fb"
+    },
+    {
+      "path": "nmath.c",
+      "size_bytes": 2287,
+      "sha256": "4bf51c453bf093f87a37e7921c3bfe215202b841f44eb71aa1a92cd4630fd862"
+    },
+    {
+      "path": "nmath.h",
+      "size_bytes": 960,
+      "sha256": "3cbe9ba636a4227d410037f2444a1ba21b70209fe557239160757c653820d313"
+    },
+    {
+      "path": "optimization_loop.c",
+      "size_bytes": 58106,
+      "sha256": "d9277a39325656930a3c9d32d118b5df4635fb109649ffd1ee11cc11d1ee4647"
+    },
+    {
+      "path": "optimization_loop.h",
+      "size_bytes": 6776,
+      "sha256": "4dbdc675e21c0b37c8d7f1089d41352593a0f9be134efa4a16c2367012689e33"
+    },
+    {
+      "path": "optimization_loop_json.c",
+      "size_bytes": 14335,
+      "sha256": "0752041bdc0a91ffd4d50fdd9e9003d42ebdce2c8ac60763903cd02a0c6e9eb3"
+    },
+    {
+      "path": "optimization_loop_json.h",
+      "size_bytes": 699,
+      "sha256": "fcb5adae6bf710bee806b14d284b07f6077d50837731bf6ca549e3cd27fda886"
+    },
+    {
+      "path": "part_catalogue.c",
+      "size_bytes": 58559,
+      "sha256": "3f3317f19568b8fb2d90d1fa381ae8b6d2a25fdeb3f1c006efd03c1d5c313a9b"
+    },
+    {
+      "path": "part_catalogue.h",
+      "size_bytes": 9672,
+      "sha256": "1ed0468707a6365d920ed5c765f31fa5ab4f99267adedc44cc47c6ce901fe7a3"
+    },
+    {
+      "path": "part_companion_verify.c",
+      "size_bytes": 24666,
+      "sha256": "2a395d4493dad6b4ee451c36f8004c49872b128764727915ec6a2d57afd476a4"
+    },
+    {
+      "path": "part_companion_verify.h",
+      "size_bytes": 2881,
+      "sha256": "7de5363c0a3ab0a66a98be03c13e0d9ad8efeb9c29e866f2311a590649d1c4ba"
+    },
+    {
+      "path": "pcb_physics.c",
+      "size_bytes": 18391,
+      "sha256": "f444f9dd7d25ce45ce6881bba5a55fb43cf5b5fc23c4d3e5b2329520eb7ddf1d"
+    },
+    {
+      "path": "pcb_physics.h",
+      "size_bytes": 4433,
+      "sha256": "b6c14812dab92b48a729a46470c6c1bbcb566fceda50f0ec57b153751465e025"
+    },
+    {
+      "path": "placer.c",
+      "size_bytes": 7149,
+      "sha256": "4179a9155eae067782bbded13fd1e4c28aefcdcfa6397c85e684b7fc45a0fd1f"
+    },
+    {
+      "path": "placer.h",
+      "size_bytes": 986,
+      "sha256": "7bd50930a07e44162ff126c906c782f78ee6066590f73306e67fe59bf4b3b221"
+    },
+    {
+      "path": "project_kicad.c",
+      "size_bytes": 20277,
+      "sha256": "d44795c77e5fcef66774b930ade77213262a46a6c80f2529745671a3197d0c81"
+    },
+    {
+      "path": "project_kicad.h",
+      "size_bytes": 2695,
+      "sha256": "ef001f3d103eee49ef8f6dca2b25487363ba9d05968362a85d8bc15cf46f620b"
+    },
+    {
+      "path": "prompts/copper_natural_language_to_intent.md",
+      "size_bytes": 5486,
+      "sha256": "256431061dca4b50df22d9185ab9ad3326fae3b9d8cdfc26300f12d24b929a57"
+    },
+    {
+      "path": "R0_R4_REMAINING_AUDIT_AFTER_PATCH.md",
+      "size_bytes": 17252,
+      "sha256": "a947de62a34bb8be78da0efeb8cf2888fb99da7bd05ea680c64c588e1888a3f5"
+    },
+    {
+      "path": "R0_REMOVE_AFTER_INTEGRATION.txt",
+      "size_bytes": 1396,
+      "sha256": "842fc66a72e76c6a82ae1d2e15f4d7b1e41280dabafd5dfb350f28e2d0179a08"
+    },
+    {
+      "path": "R2_BUNDLE_SHA256.txt",
+      "size_bytes": 4386,
+      "sha256": "eec9609469fa223fb153e999f9f2abe0f8e91576621cbf95956d6da1e590ac12"
+    },
+    {
+      "path": "R2_CLOSEOUT_NOTES.md",
+      "size_bytes": 5262,
+      "sha256": "b5713122e78e144a30f9a1061034340280054e19df0e02d5034e2b0c9dcf42c3"
+    },
+    {
+      "path": "R3_OVERLAY_README.md",
+      "size_bytes": 2795,
+      "sha256": "1b078fb45da783fec9f9136cc08a54916879d209638968e41f77e20fd23e4017"
+    },
+    {
+      "path": "R3_PIPELINE_AUDIT.md",
+      "size_bytes": 10120,
+      "sha256": "6190b72df58c8f3aa5f5f64be1f1d1b77ed3700e21106afabf92cfea312540f0"
+    },
+    {
+      "path": "R3_R4_ADAPTER.md",
+      "size_bytes": 7222,
+      "sha256": "278cc236240f72336c18fc815a7cc0275985f08bd98aff1cc2a41805a3cf88a8"
+    },
+    {
+      "path": "R4_BATCH_AUDIT.md",
+      "size_bytes": 11547,
+      "sha256": "3af15c152a133e04d5d13f747aafa72e7c7a53130d64619c026c76bc577a806a"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 683,
+      "sha256": "3c2f21b93120f2ba2ace276117b0c4492ef745a24ee7497320159815806e3187"
+    },
+    {
+      "path": "README_CLI_V1_INSERT.md",
+      "size_bytes": 3426,
+      "sha256": "fc55b5afe4bc1a1041e435ad7944ab535cb40ab89a8f83043d4cd9a1a492972d"
+    },
+    {
+      "path": "README_INTEGRATION.md",
+      "size_bytes": 2572,
+      "sha256": "70921de55c42410bf37347e27cec7e2cdc5f159a8d8f62bad9b8468d2015557e"
+    },
+    {
+      "path": "report.c",
+      "size_bytes": 14632,
+      "sha256": "c150329b6015522d20f10f8beed5c0cf6120e0c7c4eb7efe77c89ea8d66ffa78"
+    },
+    {
+      "path": "report.h",
+      "size_bytes": 2849,
+      "sha256": "1f65d09fc6eadd9c1a715870a7aa32f7e3f6db770fb2056e04b3174d6595dcee"
+    },
+    {
+      "path": "router.c",
+      "size_bytes": 14873,
+      "sha256": "499f47658fad919ac403df20d543f570a24fd55793f03ac50ef0c9e6b54b5c4b"
+    },
+    {
+      "path": "router.h",
+      "size_bytes": 958,
+      "sha256": "71ef8e356bc028a3ab65b9fad0ad9b0b22d87dd6123ba49aaac09537cbd05c9a"
+    },
+    {
+      "path": "schemas/copper.design-intent.v1.schema.json",
+      "size_bytes": 11797,
+      "sha256": "c3d9840443cd46687b93c91a7e7594073864df7d49c43bb501979548aa459915"
+    },
+    {
+      "path": "schemas/copper.design-resolution.v2.schema.json",
+      "size_bytes": 17069,
+      "sha256": "0056aacac740d9a97b5d8e9900a67aab29010bfbbcae43d4da7d7355e90ebedd"
+    },
+    {
+      "path": "schemas/copper.engineering-design.v1.schema.json",
+      "size_bytes": 8617,
+      "sha256": "e92da6c9f8343effc08a654d9c7a52af7c59b1994f62f331956c9c12b2c9b9cf"
+    },
+    {
+      "path": "schemas/copper.optimization-apply.v1.schema.json",
+      "size_bytes": 3205,
+      "sha256": "25331c04a9aaa55229b5377126651bc599cc870199ba49aed097009b9031cf3d"
+    },
+    {
+      "path": "schemas/copper.optimization-apply.v2.schema.json",
+      "size_bytes": 3205,
+      "sha256": "21e878d48b7457143ab9dc7c9e4c00b2981f4065524db0a32b648f77efac13eb"
+    },
+    {
+      "path": "schemas/copper.optimization-evaluation.v1.schema.json",
+      "size_bytes": 9557,
+      "sha256": "592199837bbee5a341759dba91f705bcaec074b9cab8530079e4f0a5e6372f30"
+    },
+    {
+      "path": "schemas/copper.optimization-evaluation.v2.schema.json",
+      "size_bytes": 9557,
+      "sha256": "2b93fe84e714b6cf1ba61d7c6b722eb45d6642983da63fb996704b4190412e98"
+    },
+    {
+      "path": "schemas/copper.optimization-run.v1.schema.json",
+      "size_bytes": 7864,
+      "sha256": "55f57ef67af203c6c08491b4b2c37da7ac13caad9bd7c0505d487843c053e701"
+    },
+    {
+      "path": "schemas/copper.optimization-run.v2.schema.json",
+      "size_bytes": 7864,
+      "sha256": "d02aa6709103ddc3c2ec01a7e6d8b5f717157583362360b295d05e129cdf953c"
+    },
+    {
+      "path": "schemas/copper.portable-design-package.v1.schema.json",
+      "size_bytes": 618,
+      "sha256": "3bf8882a316d24edb2995b75dc9167cfb923c0ec161f5cd9813d5f49c877ca78"
+    },
+    {
+      "path": "schemas/copper.r3-engineering-intent.v1.schema.json",
+      "size_bytes": 9386,
+      "sha256": "4e38731793f0a7965cd2637c5944ca9db0a81d7c9a97b082da1e47b4dddb5d6e"
+    },
+    {
+      "path": "schemas/copper.topology.v1.schema.json",
+      "size_bytes": 10576,
+      "sha256": "616adedc2c16bbf0da7fe93ccba466fc8fb35337fbeb81307d3ec1a558452957"
+    },
+    {
+      "path": "schematic.c",
+      "size_bytes": 19578,
+      "sha256": "c9afe00d6a2a52b7bd1617a68fc8680d5069e6813b2b1c7c25e7fb83b63f14cf"
+    },
+    {
+      "path": "schematic.h",
+      "size_bytes": 4354,
+      "sha256": "0ef89c65b73781648917b941f3402849b82303874895f5d20c82edcae3a7b32a"
+    },
+    {
+      "path": "sexpr.c",
+      "size_bytes": 8638,
+      "sha256": "8b41dcb12aa09e9d9e67cde6dad4ec64605ec2ecc9224891ff4d7983aa530c23"
+    },
+    {
+      "path": "sexpr.h",
+      "size_bytes": 1564,
+      "sha256": "ce35ee59c35f25109e4e500dab151e959e4ca2f4f9c27fa79d997f9da7bb7733"
+    },
+    {
+      "path": "sha256.c",
+      "size_bytes": 4948,
+      "sha256": "481a000590abbcf07ab9ce54d9c7366675faf9dcc0a7bb39765dbb796057e153"
+    },
+    {
+      "path": "sha256.h",
+      "size_bytes": 556,
+      "sha256": "a350b67ad662f85aab06d3e6e1d8504851e5fc6df2a7e4613fa5f7c09291e4ba"
+    },
+    {
+      "path": "tests/catalogue_stale.sx",
+      "size_bytes": 566,
+      "sha256": "ad29bf5fbf26f6068f7775c1790f9e5517d8353821d3122ffdfaf6d2b8d6e5d4"
+    },
+    {
+      "path": "tests/check_msvc_source_hygiene.cmake",
+      "size_bytes": 1199,
+      "sha256": "930c894163d6a50228d9e3e6e065b37dd1519ef241d3045405d2215b38648a38"
+    },
+    {
+      "path": "tests/Copper_R1_ArcArc_Test_Expectation.patch",
+      "size_bytes": 987,
+      "sha256": "4a6255a367085b6b0d50cd056b03c1e3a4b5d520e65fb0007d1525368568d795"
+    },
+    {
+      "path": "tests/fixture_design_intent.json",
+      "size_bytes": 747,
+      "sha256": "6fb8609b07be5f9f2a1d77206d010395fc6b1cdc8e94d91a0e762a60810db849"
+    },
+    {
+      "path": "tests/fixtures/catalogue_resolution/kicad/ADAPTER_FIXTURE_NOTICE.txt",
+      "size_bytes": 325,
+      "sha256": "432b3b045bf76e3b989ff1f4bb225f25d840de1e2ec302c6cc220f65b31700dd"
+    },
+    {
+      "path": "tests/fixtures/catalogue_resolution/kicad/footprints/Connector_PinHeader_2.54mm.pretty/PinHeader_1x02_P2.54mm_Vertical.kicad_mod",
+      "size_bytes": 344,
+      "sha256": "369fad179880c6f4cd2692cc97515e1f0b184aa0dead4e220c52594c7aae4dd6"
+    },
+    {
+      "path": "tests/fixtures/catalogue_resolution/kicad/footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod",
+      "size_bytes": 371,
+      "sha256": "cad7a38d2aa8e37f3ffa2d89769a7b87e2e3e01a4290793002108103166dbe8f"
+    },
+    {
+      "path": "tests/fixtures/catalogue_resolution/kicad/symbols/Connector_Generic.kicad_sym",
+      "size_bytes": 948,
+      "sha256": "606a25fa612480a276782bf151db8b6ad490c6bf2454fef1c4ff7b0e89b0e812"
+    },
+    {
+      "path": "tests/fixtures/catalogue_resolution/kicad/symbols/Device.kicad_sym",
+      "size_bytes": 1903,
+      "sha256": "c405c11579099805f3d4bad8e797bc9b7764179ed0a3ecc098ced10792d40a97"
+    },
+    {
+      "path": "tests/fixtures/catalogue_resolution/KICAD_LIBRARY_LICENSE.txt",
+      "size_bytes": 1460,
+      "sha256": "1cdc3c1a00f6c89fcdb71f0a71aecb5aa50e001619cc43cf72d1ce3e691c16c1"
+    },
+    {
+      "path": "tests/fixtures/catalogue_resolution/parts.sx",
+      "size_bytes": 1231,
+      "sha256": "68e380e7fa411045319aba3e0be6eb60139e10eabeff88a4659c394fefc31e58"
+    },
+    {
+      "path": "tests/fixtures/catalogue_resolution/project/fp-lib-table",
+      "size_bytes": 205,
+      "sha256": "f7c959fc87a57e278e086057f95b6d026e1ca0452ac7a011a30d80bdb5b0e09e"
+    },
+    {
+      "path": "tests/fixtures/catalogue_resolution/project/local_footprints/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod",
+      "size_bytes": 371,
+      "sha256": "cad7a38d2aa8e37f3ffa2d89769a7b87e2e3e01a4290793002108103166dbe8f"
+    },
+    {
+      "path": "tests/fixtures/catalogue_resolution/project/local_symbols/Device.kicad_sym",
+      "size_bytes": 1903,
+      "sha256": "c405c11579099805f3d4bad8e797bc9b7764179ed0a3ecc098ced10792d40a97"
+    },
+    {
+      "path": "tests/fixtures/catalogue_resolution/project/sym-lib-table",
+      "size_bytes": 191,
+      "sha256": "58a4342cdf0bfe8b03ba5e62900f4bb9eca005a270f2956ec4bbbc7c65f0be4e"
+    },
+    {
+      "path": "tests/fixtures/catalogue_resolution/README.md",
+      "size_bytes": 1749,
+      "sha256": "36e80428f83ea9f143202228b3a7a3509f5306b58a7948ab6ad926edede6cf30"
+    },
+    {
+      "path": "tests/fixtures/copper.engineering-design.v1.schema.json",
+      "size_bytes": 8617,
+      "sha256": "e92da6c9f8343effc08a654d9c7a52af7c59b1994f62f331956c9c12b2c9b9cf"
+    },
+    {
+      "path": "tests/fixtures/copper.engineering-design.v2.schema.json",
+      "size_bytes": 9581,
+      "sha256": "45ecf42b92c30f66b6cdd3257cad5bfe20de7ebe222d352776a84220c36fd4f9"
+    },
+    {
+      "path": "tests/fixtures/copper.engineering-findings.v2.schema.json",
+      "size_bytes": 3413,
+      "sha256": "e6cc17c84ba71f2b575b705898f2b933421bf95fb6501fae1804093aa8ea5620"
+    },
+    {
+      "path": "tests/fixtures/design_pipeline/parts.sx",
+      "size_bytes": 2295,
+      "sha256": "854949ae8a2874b41731bc31058476332d3ba24cca7dfd16709f02d1863e4d7a"
+    },
+    {
+      "path": "tests/fixtures/design_pipeline/small_parts.sx",
+      "size_bytes": 510,
+      "sha256": "ea2fb72e1f174af85dd39ed86102e23912cf59552b241b4ef38e9d42a7dbc0b4"
+    },
+    {
+      "path": "tests/fixtures/geometry/custom_pad.kicad_pcb",
+      "size_bytes": 23009,
+      "sha256": "24c0c86a9dd9dc266e61e412ad1356dcb953cc08ab93378a8c0e0dacd03e77cc"
+    },
+    {
+      "path": "tests/fixtures/geometry/custom_pad_unsupported_curve.kicad_pcb",
+      "size_bytes": 22941,
+      "sha256": "7134f86ed147813c6553a241f26e7ccff64ed7f3ed90d0273a52e1602e3497d5"
+    },
+    {
+      "path": "tests/fixtures/geometry/filled_zone.kicad_pcb",
+      "size_bytes": 899,
+      "sha256": "5fc2dc63f83837bba0b5bd43119fb7165dff52b08b721f0ee9570b0e96b4df41"
+    },
+    {
+      "path": "tests/fixtures/geometry/trapezoid_pad.kicad_pcb",
+      "size_bytes": 22529,
+      "sha256": "4530c7234d359be5d0492453ac687b6ea38c1bd42b6245edd2c466883cb1136c"
+    },
+    {
+      "path": "tests/fixtures/kicad_compiler/asset_context_prompt.txt",
+      "size_bytes": 124,
+      "sha256": "63e0a3180dff9006301c0d2e1d6cd67f55264c3dc4b5ab4b3378f7222572d75c"
+    },
+    {
+      "path": "tests/fixtures/kicad_compiler/incomplete_mapping.json",
+      "size_bytes": 409,
+      "sha256": "617b6bf0861afacb3efec285197f908f04aca8efaf09565082f9140b3f3c3a30"
+    },
+    {
+      "path": "tests/fixtures/physics_cli/one_track.kicad_pcb",
+      "size_bytes": 22507,
+      "sha256": "ae8579ac4e0585fcbc7940766c22f15170488bd0b1f5014f17c5525650ccf2af"
+    },
+    {
+      "path": "tests/fixtures/sample_resistor_lol/sample_resistor_lol.kicad_pcb",
+      "size_bytes": 23466,
+      "sha256": "fb398536fc0ff649e784d64ca2c601cd9ff905fda202dec3c179b0c6b5b556fb"
+    },
+    {
+      "path": "tests/fixtures/sample_resistor_lol/sample_resistor_lol.kicad_pro",
+      "size_bytes": 14984,
+      "sha256": "8c3d35b35b2e115c30b50b0bb2b3acb50e623d157f6427c649abece40ee63da5"
+    },
+    {
+      "path": "tests/fixtures/sample_resistor_lol/sample_resistor_lol.kicad_sch",
+      "size_bytes": 24700,
+      "sha256": "a6e7145fb0b5d1b1d66ebd1f1c92738a99f05f832cd4e5448592f8c962f7f431"
+    },
+    {
+      "path": "tests/fixtures/topology_sample.kicad_net",
+      "size_bytes": 443,
+      "sha256": "5f52bf978a2a5d1e796f6f6ea3d3c6c5a5f44563381fa50e98a6638c2b90b951"
+    },
+    {
+      "path": "tests/kicad_oracle_report.cmake",
+      "size_bytes": 9850,
+      "sha256": "d494b6e21a570f29e53b14a4504cd0f0d849606bff160306dbf43ed6303bd993"
+    },
+    {
+      "path": "tests/local_pc/ollama_smoke_test.ps1",
+      "size_bytes": 3016,
+      "sha256": "ff0ee1b4c9b38abecab3bdda75dee2a4b2b891327ab76dfd4bf419507f81c95f"
+    },
+    {
+      "path": "tests/local_pc/README.md",
+      "size_bytes": 1423,
+      "sha256": "719830c10b9cfaba66867e4129d51c37b43f256c70954321c26504cf39ed92ea"
+    },
+    {
+      "path": "tests/local_pc/run_local_validation.ps1",
+      "size_bytes": 3653,
+      "sha256": "1eeda7aac8a17152843055600871366f1d2716bf67de521f148c9eff9dabb539"
+    },
+    {
+      "path": "tests/ngspice/README.md",
+      "size_bytes": 585,
+      "sha256": "6cd084f71366e85073cf20969d61517242db4ec65fb47d46d9bedbc087032b2d"
+    },
+    {
+      "path": "tests/ngspice/run_divider.cmake",
+      "size_bytes": 946,
+      "sha256": "5e9a2d4cb80e3134df6332766d046da729aacc95e05b9dbb748eb90161990df7"
+    },
+    {
+      "path": "tests/ngspice/voltage_divider.cir",
+      "size_bytes": 382,
+      "sha256": "dd961e36a832bb715d520683bd76c0a3c7ca39fefeb12b23f7fd06032666f27d"
+    },
+    {
+      "path": "tests/run_board_corpus.ps1",
+      "size_bytes": 7240,
+      "sha256": "8fac5e621925d8464bd22ffc36c6faab8e37ace14c9f879b374594f84e755a7d"
+    },
+    {
+      "path": "tests/run_kicad_design_compile_cli.cmake",
+      "size_bytes": 6473,
+      "sha256": "8ef389858964023ff342f25e98e186754299147f3368098f4abc4e51b851e344"
+    },
+    {
+      "path": "tests/run_kicad_sample_corpus.ps1",
+      "size_bytes": 4315,
+      "sha256": "a88957c7c6ed40fdd93393236b469004e86ff58f820c73707dcc77b8c414e44d"
+    },
+    {
+      "path": "tests/run_physics_cli.cmake",
+      "size_bytes": 3003,
+      "sha256": "4f9f8440f8777361f0053d4f4b42a5dc6e732afd389b84321211721c13a64b46"
+    },
+    {
+      "path": "tests/run_R4_kicad_acceptance.cmake",
+      "size_bytes": 7297,
+      "sha256": "f9bb0998ae72823d2e7180e42d3355f2ee727b31c02421b9464008554c689c85"
+    },
+    {
+      "path": "tests/test_board_geometry.c",
+      "size_bytes": 11988,
+      "sha256": "36011f8bfeaf109a01e5e723b0f519358c816c3fc5ff0b52c77fcb0e49d95ced"
+    },
+    {
+      "path": "tests/test_catalogue_assets.c",
+      "size_bytes": 20452,
+      "sha256": "0bc56b8bc4909a30d0665bfccad668de9932e6a9d7bfb877dacd4286925de0e3"
+    },
+    {
+      "path": "tests/test_cli_build_e2e.cmake",
+      "size_bytes": 9420,
+      "sha256": "c6f438d99f9e9109b27a8a6b38957e66f82e922fa77680bf82a65a14ab540aae"
+    },
+    {
+      "path": "tests/test_cli_build_gate.cmake",
+      "size_bytes": 2268,
+      "sha256": "61885a6f5174b15201b14b44a8aca9ef5defd9f871349af0b3c183cdff1ce3ba"
+    },
+    {
+      "path": "tests/test_cli_portable_json.cmake",
+      "size_bytes": 1335,
+      "sha256": "48ce25b8ab8259e83788eb49da4ae557fc121b9a8333cf42dc6c10d31633d57b"
+    },
+    {
+      "path": "tests/test_cli_workflow.cmake",
+      "size_bytes": 1835,
+      "sha256": "13c0adc94ebfded30ab6e18b89075341c0dbb5175bea4c884f601e5313cab381"
+    },
+    {
+      "path": "tests/test_connectivity.c",
+      "size_bytes": 40806,
+      "sha256": "e7e68b0cd36b2abbe3fa3ba24b5c842ccb8e9bc81f6f561d63e9b5dc1e2858e2"
+    },
+    {
+      "path": "tests/test_core.c",
+      "size_bytes": 6389,
+      "sha256": "11f0c47c2fb5c9200b902be337ba680fde2044ee250ce45563cf43341ecf40ba"
+    },
+    {
+      "path": "tests/test_design.c",
+      "size_bytes": 17558,
+      "sha256": "f096bd521302e82fce3ac5f5619cf53283e4d306acd78d722dc1ca8a04f3e4b1"
+    },
+    {
+      "path": "tests/test_design_compile.py",
+      "size_bytes": 15766,
+      "sha256": "7417c4481b6c24665c216277434f10006e195663a4e38760dfa01e2a9a931e03"
+    },
+    {
+      "path": "tests/test_design_import_strict_parity.cmake",
+      "size_bytes": 2460,
+      "sha256": "eafffee40993a1dbb1feb662d0f9815d6e15791649df158f6b7a8d886bd3dbce"
+    },
+    {
+      "path": "tests/test_design_pipeline.c",
+      "size_bytes": 25649,
+      "sha256": "a72ec7391047dabde8860d47bef3926398332ee3e5cf4da63ab6e6850beb214e"
+    },
+    {
+      "path": "tests/test_design_state.c",
+      "size_bytes": 26120,
+      "sha256": "64d5a1af1919331a8fc6c959bfac187dd943524a0d9038c79f0f655454f9e092"
+    },
+    {
+      "path": "tests/test_design_state_integration.c",
+      "size_bytes": 8100,
+      "sha256": "c4339a7abe1751e5f22dafa6ee4f6fc0349cdae7574cf419addd35ed4af53823"
+    },
+    {
+      "path": "tests/test_dfm.c",
+      "size_bytes": 12927,
+      "sha256": "78151bacf2b0e4555fe5338dec144051cf2bfabe8f789b63541f4c9827d0b7b6"
+    },
+    {
+      "path": "tests/test_electrical_search.c",
+      "size_bytes": 8142,
+      "sha256": "5f1f3c268994c708a85c1da0ecda5c5784681c27075213ff6beb34265ec7f5f2"
+    },
+    {
+      "path": "tests/test_engineering_loop.c",
+      "size_bytes": 12675,
+      "sha256": "596381f48207092094d54413ea682797ff608c66c452855632d7e4095fc366d7"
+    },
+    {
+      "path": "tests/TEST_INDEX.md",
+      "size_bytes": 7365,
+      "sha256": "bb54f6d21cbaf306bbaf33d954261353a29a03e110c3b36088f4693803bd0c95"
+    },
+    {
+      "path": "tests/test_intent_pipeline.c",
+      "size_bytes": 23985,
+      "sha256": "b77d381c41c4e81192f00d52d4a59e56e557ed3a3061c0e75015ffd84ea92e9d"
+    },
+    {
+      "path": "tests/test_kicad_design_compiler.c",
+      "size_bytes": 20924,
+      "sha256": "e24b54f4cf1e817d125102a928fc7ce38345939abf5bc753ceb7ec42ad0deb8e"
+    },
+    {
+      "path": "tests/test_kicad_oracle_json.cmake",
+      "size_bytes": 4506,
+      "sha256": "4b6baa80153fbd01752a027ff359e7bc1967deaa94e7bcb8531ddb0b489ae570"
+    },
+    {
+      "path": "tests/test_optimization_loop.c",
+      "size_bytes": 19596,
+      "sha256": "649418277950b21b396478951e4569bfbb87f265b7a839713debfe61de20f01f"
+    },
+    {
+      "path": "tests/test_pcb_physics.c",
+      "size_bytes": 9306,
+      "sha256": "5e6194d1125b031b9fcb2f2d3f8d8f6cceccc0e9c8e70cc081d16c779dd5979c"
+    },
+    {
+      "path": "tests/test_placer.c",
+      "size_bytes": 2343,
+      "sha256": "852b1e2de9acdd9c694c0d30e1dda30455bc37c0534219c1ee13ba392cb40a56"
+    },
+    {
+      "path": "tests/test_r2_verification.c",
+      "size_bytes": 32118,
+      "sha256": "65dd807101ec71b8d09955201abc3d0e84c716903e4c314ec64911cf7468dba6"
+    },
+    {
+      "path": "tests/test_r3.c",
+      "size_bytes": 7339,
+      "sha256": "6b606053792c00c2d75fbbdba357b77761a3c0ae6a2cb12f52939a8ec0faa024"
+    },
+    {
+      "path": "tests/test_r3_kicad_adapter.c",
+      "size_bytes": 15057,
+      "sha256": "e4734ac6c5a1ba907d27a6bf98325e1de0b8ea5d5c9af10817f8257f4c50adaf"
+    },
+    {
+      "path": "tests/test_r3_pipeline.c",
+      "size_bytes": 21380,
+      "sha256": "c18dc9750ccfcc23e2e5f195bb7feed105beabee984e8cf8e1c9d625d987122a"
+    },
+    {
+      "path": "tests/test_R4_reproducibility.cmake",
+      "size_bytes": 7252,
+      "sha256": "05d12f77b0af95231d61f84905a2d4ce520a068d41ba7750640b6ad3cd8d1cb3"
+    },
+    {
+      "path": "tests/test_router.c",
+      "size_bytes": 2182,
+      "sha256": "823ddbfe54770b9ddfce3306c47cb492ca0a62291cd5374e76ae789d2a9115d0"
+    },
+    {
+      "path": "tests/test_spice_fs.c",
+      "size_bytes": 3474,
+      "sha256": "ef695748c5c08d5466a87df7527eba5fdaa800d9603eab6c143bd522a2a1a044"
+    },
+    {
+      "path": "tests/test_topology.c",
+      "size_bytes": 12317,
+      "sha256": "d11bac4be2db3add0a6d71697fbade03483b3501a051af802c333161bfc02521"
+    },
+    {
+      "path": "tools/copper_design_compile.py",
+      "size_bytes": 45328,
+      "sha256": "7853e848d08bbcf5980e47b9971a6ac124b6501a84da43d79fff4fba834f09bd"
+    },
+    {
+      "path": "tools/kicad_asset_context.py",
+      "size_bytes": 5782,
+      "sha256": "b9f2022c58ee22bc6b16d39c1eff4971a6b20cf06789cd54ebb5395fd59cc305"
+    },
+    {
+      "path": "tools/run_copper_manus_stress.ps1",
+      "size_bytes": 10206,
+      "sha256": "27860d489336e83eefc01b6742148864ed84f6830b4c4f30ecaa2f904b65ef5c"
+    },
+    {
+      "path": "topology.c",
+      "size_bytes": 24074,
+      "sha256": "7c1183b8baf8eb3ae42e131ecb0f84eec50edc8e5c7ef340d2dd9424247b44db"
+    },
+    {
+      "path": "topology.h",
+      "size_bytes": 6411,
+      "sha256": "452774d62ac596af4797e133c787bf0d1230fb5e757bd7e096f10f9ffa3fd9f1"
+    },
+    {
+      "path": "topology_extract.c",
+      "size_bytes": 236,
+      "sha256": "83691aed3c3d94202d8c6eac5d7b30837a9717af876c8f77c3741451beaabfc1"
+    },
+    {
+      "path": "topology_extract.h",
+      "size_bytes": 213,
+      "sha256": "75d17f674196b31e49836f34e9d7038988caee0419a8097d2dcb371e7d0f03c6"
+    },
+    {
+      "path": "topology_json.c",
+      "size_bytes": 9104,
+      "sha256": "dd0b262b2d79657f51cd995e11775d037ecb4ed43a818349f8ebfa5ffa71e986"
+    },
+    {
+      "path": "topology_json.h",
+      "size_bytes": 317,
+      "sha256": "91e2d39e63b20777ee92d2f25c81f875a7cdc1ed7ad53265c6acf604c9cf52ff"
+    },
+    {
+      "path": "u128.c",
+      "size_bytes": 3811,
+      "sha256": "22045ead43176e32dec58398b64e1a5e9de8fefca1d940990e2d645a6defd0df"
+    },
+    {
+      "path": "u128.h",
+      "size_bytes": 682,
+      "sha256": "57f220caf093c62c1de56292c07dddb3399355e955dc266393bed2066a12d852"
+    },
+    {
+      "path": "VALIDATION_RESULTS.md",
+      "size_bytes": 2232,
+      "sha256": "4092983511ee6bde026fa794d40958b3173999cf06b5bfa96a2938147d9e832d"
+    },
+    {
+      "path": "WINDOWS_INTEGRATION_STEPS.txt",
+      "size_bytes": 2486,
+      "sha256": "bdc213e3832d16f8fc385f5b412ad64716b4a436fc6c547765a772c7f28ba1f1"
+    }
+  ]
+}

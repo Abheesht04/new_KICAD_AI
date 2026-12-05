@@ -1,0 +1,16 @@
+(copper_parts
+  (schema 1)
+  (part
+    (id "pipeline_capacitor_1nf")
+    (kind C)
+    (manufacturer "Copper Pipeline Test")
+    (mpn "CPT-C-1NF")
+    (package "0603")
+    (description "1 nF test capacitor")
+    (symbol "Device:C")
+    (footprint "Capacitor_SMD:C_0603_1608Metric")
+    (ratings
+      (rating capacitance nominal 1000 pF
+        (source (url "https://example.invalid/c1nf") (document "Pipeline fixture") (status "unverified"))))
+    (pins (pin "passive_1" "1" "1") (pin "passive_2" "2" "2")))
+)

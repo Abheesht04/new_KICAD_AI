@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://copper.local/schemas/copper.engineering-findings.v2.schema.json",
+  "title": "Copper Engineering Findings V2",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "summary",
+    "findings"
+  ],
+  "properties": {
+    "schema": {
+      "const": "copper.engineering-findings"
+    },
+    "schema_version": {
+      "const": 2
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "verdict",
+        "pass",
+        "fail",
+        "unverified",
+        "not_applicable",
+        "invalid_input",
+        "warnings",
+        "reason_counts"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNVERIFIED",
+            "NOT_APPLICABLE",
+            "INVALID_INPUT"
+          ]
+        },
+        "pass": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fail": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unverified": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_applicable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_input": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason_counts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "reason_code",
+              "count"
+            ],
+            "properties": {
+              "reason_code": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "status",
+          "severity",
+          "reason_code",
+          "rule_id",
+          "kind",
+          "subject",
+          "object_index",
+          "has_measurement",
+          "detail"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNVERIFIED",
+              "NOT_APPLICABLE",
+              "INVALID_INPUT"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "INFO",
+              "WARNING",
+              "ERROR"
+            ]
+          },
+          "reason_code": {
+            "type": "string"
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "object_index": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "has_measurement": {
+            "type": "boolean"
+          },
+          "measured_nm": {
+            "type": "integer"
+          },
+          "limit_nm": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

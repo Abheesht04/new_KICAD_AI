@@ -1,0 +1,4 @@
+Copper R5 deck 03 - current source into resistor
+* COPPER_R5_EXPECT node=VOUT value=2.0 abs_tol=1e-7
+I1 0 VOUT DC 2m
+R1 VOUT 0 1k
