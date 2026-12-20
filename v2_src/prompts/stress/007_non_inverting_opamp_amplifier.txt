@@ -1,0 +1,7 @@
+Design a non-inverting operational-amplifier signal-conditioning stage.
+
+The target is a gain of approximately 3 V/V. The amplifier is powered from a dual 5 V supply (+5 V and -5 V). Use a feedback resistor of 20 kOhm and a ground/reference resistor of 10 kOhm. Provide signal input and output connectors, plus supply connections. The nominal input signal is a small-signal sine wave at 1 kHz.
+
+Do not invent an operational-amplifier part number, input common-mode range, output swing, gain-bandwidth product, slew rate, offset, supply-current rating, pin mapping or footprint. Identify that amplifier selection requires evidence for these characteristics. Keep exact device selection unresolved unless catalogue or datasheet evidence is supplied.
+
+Declare an AC gain target around 3 V/V at 1 kHz where the current analysis contract supports it. Do not claim bandwidth, stability, noise, distortion, thermal or manufacturing verification unless those checks are actually run.

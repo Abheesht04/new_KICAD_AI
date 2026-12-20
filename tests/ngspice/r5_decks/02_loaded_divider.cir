@@ -1,0 +1,6 @@
+Copper R5 deck 02 - loaded voltage divider
+* COPPER_R5_EXPECT node=VOUT value=5.0 abs_tol=1e-7
+V1 VIN 0 DC 10
+R1 VIN VOUT 1k
+R2 VOUT 0 2k
+R3 VOUT 0 2k

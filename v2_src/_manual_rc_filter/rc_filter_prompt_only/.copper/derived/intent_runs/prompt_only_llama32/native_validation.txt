@@ -1,0 +1,2 @@
+
+INVALID: R3 intent parse failed (SCHEMA): a rating constraint must provide minimum_value or maximum_value

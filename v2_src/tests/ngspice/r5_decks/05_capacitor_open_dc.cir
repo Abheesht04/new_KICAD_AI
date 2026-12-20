@@ -1,0 +1,5 @@
+Copper R5 deck 05 - capacitor is open at DC operating point
+* COPPER_R5_EXPECT node=VOUT value=5.0 abs_tol=1e-7
+V1 VIN 0 DC 5
+R1 VIN VOUT 10k
+C1 VOUT 0 10u

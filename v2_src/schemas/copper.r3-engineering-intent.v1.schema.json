@@ -1,0 +1,444 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://copper.studio/schemas/copper.r3-engineering-intent.v1.schema.json",
+  "title": "Copper R3 Engineering Intent v1",
+  "description": "English-only candidate engineering intent. User/model input may propose requirements, assumptions, constraints and clarifications; trusted Design State events own confirmation and resolution decisions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "original_request",
+    "extraction_complete"
+  ],
+  "properties": {
+    "schema": {
+      "const": "copper.r3-engineering-intent"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "source_language": {
+      "const": "en"
+    },
+    "original_request": {
+      "type": "string",
+      "minLength": 1
+    },
+    "extraction_complete": {
+      "type": "boolean"
+    },
+    "user_requested_autonomous_completion": {
+      "type": "boolean",
+      "default": false
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/requirement"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assumption"
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/constraint"
+      }
+    },
+    "clarifications": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/clarification"
+      }
+    },
+    "design": {
+      "$ref": "copper.design-intent.v1.schema.json"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "quantity",
+        "subject_kind",
+        "subject",
+        "check",
+        "unit"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "minimum"
+          ]
+        },
+        {
+          "required": [
+            "maximum"
+          ]
+        }
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "quantity": {
+          "enum": [
+            "voltage",
+            "current",
+            "power",
+            "resistance",
+            "temperature",
+            "length",
+            "layers",
+            "cost"
+          ]
+        },
+        "subject_kind": {
+          "enum": [
+            "net",
+            "component",
+            "board",
+            "design"
+          ]
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "condition": {
+          "enum": [
+            "nominal",
+            "minimum",
+            "typical",
+            "maximum"
+          ]
+        },
+        "check": {
+          "enum": [
+            "mna_dc",
+            "mna_ac",
+            "mna_tran",
+            "geometry",
+            "dfm",
+            "bom",
+            "catalogue"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "frequency_hz": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "time_step_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stop_time_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "source_text": {
+          "type": "string"
+        },
+        "source_language": {
+          "const": "en"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "check": {
+                "const": "mna_ac"
+              }
+            },
+            "required": [
+              "check"
+            ]
+          },
+          "then": {
+            "required": [
+              "frequency_hz"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "time_step_s"
+                  ]
+                },
+                {
+                  "required": [
+                    "stop_time_s"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "check": {
+                "const": "mna_tran"
+              }
+            },
+            "required": [
+              "check"
+            ]
+          },
+          "then": {
+            "required": [
+              "time_step_s",
+              "stop_time_s"
+            ],
+            "not": {
+              "required": [
+                "frequency_hz"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "check": {
+                "const": "catalogue"
+              }
+            },
+            "required": [
+              "check"
+            ]
+          },
+          "then": {
+            "properties": {
+              "subject_kind": {
+                "const": "component"
+              },
+              "condition": {
+                "enum": [
+                  "nominal",
+                  "minimum",
+                  "typical",
+                  "maximum"
+                ]
+              },
+              "quantity": {
+                "enum": [
+                  "voltage",
+                  "current",
+                  "power",
+                  "resistance",
+                  "temperature",
+                  "length"
+                ]
+              }
+            },
+            "required": [
+              "condition"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "check": {
+                "not": {
+                  "const": "catalogue"
+                }
+              }
+            },
+            "required": [
+              "check"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "condition"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "assumption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "statement",
+        "required_to_proceed"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "source_text": {
+          "type": "string"
+        },
+        "source_language": {
+          "const": "en"
+        },
+        "state": {
+          "const": "proposed",
+          "default": "proposed"
+        },
+        "required_to_proceed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "net_class",
+            "track_width",
+            "clearance",
+            "keepout",
+            "placement_group",
+            "layer_count",
+            "temperature_limit",
+            "current_limit",
+            "voltage_limit",
+            "fabrication"
+          ]
+        },
+        "subject": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string"
+        },
+        "source_text": {
+          "type": "string"
+        },
+        "mandatory": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "layer_count",
+                  "track_width",
+                  "clearance",
+                  "temperature_limit",
+                  "current_limit",
+                  "voltage_limit"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "unit"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "net_class"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "subject"
+            ]
+          }
+        }
+      ]
+    },
+    "clarification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "question",
+        "blocking"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string"
+        },
+        "blocking_requirement_id": {
+          "$ref": "#/$defs/id"
+        },
+        "blocking": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+Design one loaded 5 V resistor-divider output.
+
+Use an external 5 V DC input and a 1 kOhm upper resistor from VIN to VOUT. Connect a 1.5 kOhm resistor and a 1.5 kOhm load resistor in parallel from VOUT to GND. Provide two-terminal input and output connectors with a common ground.
+
+The expected nominal DC output is approximately 2.142857 V. Preserve the source as an external simulation excitation, not an onboard power supply. Declare a DC output-voltage requirement and do not claim it is verified until Copper solves the operating point.
+
+Do not invent component identities, ratings, manufacturer part numbers, pin maps or datasheet provenance. Use supplied catalogue evidence only. The board is two-layer. Do not claim routing, ERC/DRC or manufacturing verification.

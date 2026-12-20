@@ -1,0 +1,7 @@
+Copper R5 deck 13 - NMOS low-side switch
+* COPPER_R5_EXPECT node=VD value=0.5 abs_tol=1.0
+VDD VDD 0 DC 5
+RD VDD VD 1k
+VG VG 0 DC 5
+M1 VD VG 0 0 MN
+.MODEL MN NMOS(VTO=1 KP=1m LAMBDA=0.02)

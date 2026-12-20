@@ -1,0 +1,18 @@
+{
+  "schema": "copper.engineering-request",
+  "schema_version": 1,
+  "status": "needs_structuring",
+  "structured": false,
+  "prompt": "Design a two-stage passive RC low-pass signal-conditioning circuit.\n\nThe input is a 5 V DC test excitation relative to ground. The circuit should contain two cascaded stages. Each stage has a 1 kOhm resistor in series with the signal and a 1 nF capacitor from the stage output to ground. Add a 1 kOhm load from the final output to ground.\n\nProvide a two-terminal input connection and a two-terminal output connection. Use a common ground. Use standard 0603 passive components and a two-pin through-hole connector where supported by the available component catalogue.\n\nThe target board is two-layer and approximately 50 mm by 30 mm.\n\nThe required DC operating point is an output voltage between 1.65 V and 1.68 V with the 1 kOhm output load connected. This requirement must be checked using the circuit's converged DC operating point.\n\nThe 5 V source is a simulation excitation for the input connection; do not interpret it as a separate onboard power supply.\n\nDo not invent manufacturer identities, manufacturer part numbers, electrical ratings, pin mappings or datasheet provenance. Use only supplied catalogue and KiCad evidence for exact part selection. Keep unsupported information unresolved and ask for blocking clarifications rather than fabricating it.\n\nThe circuit is intended to be a low-pass filter, but do not claim its frequency response has been verified merely from a DC operating-point result.",
+  "project_root": "D:/cJSON-master/Copper_Windows_Fixes_v3/Copper_Windows_Fixes_v3/v2_src/_manual_rc_filter/rc_filter_with_csv",
+  "sources": [
+    {
+      "source_id": "source-000001",
+      "kind": "csv",
+      "supplied_path": "D:\\cJSON-master\\Copper_Windows_Fixes_v3\\Copper_Windows_Fixes_v3\\v2_src\\_manual_rc_filter\\rc_filter_parts.csv",
+      "resolved_path": "D:/cJSON-master/Copper_Windows_Fixes_v3/Copper_Windows_Fixes_v3/v2_src/_manual_rc_filter/rc_filter_parts.csv",
+      "sha256": "d2db349ad435f111623bc7d1e883ad7d37cab3af67127c8856c2838a81b6b3d5",
+      "status": "available"
+    }
+  ]
+}

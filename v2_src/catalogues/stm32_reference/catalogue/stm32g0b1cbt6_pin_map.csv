@@ -1,0 +1,49 @@
+package_variant,package,package_pin,kicad_symbol_pin,datasheet_pin_name,logical_terminal,board_use_candidate,source
+GP,LQFP48,1,1,PC13,PC13,,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,2,2,PC14-OSC32_IN,PC14-OSC32_IN,LSE input alternate,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,3,3,PC15-OSC32_OUT,PC15-OSC32_OUT,LSE output alternate,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,4,4,VBAT,VBAT,"Tie to VDD if no backup battery, per AN5096",ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,5,5,VREF+,VREF+,Respect VREF+ relationship to VDDA,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,6,6,VDD/VDDA,VDD_VDDA,Main supply pin,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,7,7,VSS/VSSA,VSS_VSSA,Ground return,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,8,8,PF0-OSC_IN,PF0-OSC_IN,HSE input alternate,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,9,9,PF1-OSC_OUT,PF1-OSC_OUT,HSE output alternate,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,10,10,PF2-NRST,PF2-NRST,NRST,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,11,11,PA0,PA0,ADC-capable GPIO,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,12,12,PA1,PA1,ADC-capable GPIO,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,13,13,PA2,PA2,USART2_TX (AF1),ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,14,14,PA3,PA3,USART2_RX (AF1),ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,15,15,PA4,PA4,SPI1_NSS (AF0),ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,16,16,PA5,PA5,SPI1_SCK (AF0),ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,17,17,PA6,PA6,SPI1_MISO (AF0),ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,18,18,PA7,PA7,SPI1_MOSI (AF0),ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,19,19,PB0,PB0,GPIO / ADC-capable,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,20,20,PB1,PB1,GPIO / ADC-capable,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,21,21,PB2,PB2,GPIO,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,22,22,PB10,PB10,GPIO / alternate functions,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,23,23,PB11,PB11,GPIO / alternate functions,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,24,24,PB12,PB12,GPIO / alternate functions,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,25,25,PB13,PB13,GPIO / alternate functions,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,26,26,PB14,PB14,GPIO / alternate functions,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,27,27,PB15,PB15,GPIO / alternate functions,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,28,28,PA8,PA8,GPIO / timer,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,29,29,PA9,PA9,GPIO / USART1_TX / alternate I2C,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,30,30,PC6,PC6,GPIO,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,31,31,PC7,PC7,GPIO,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,32,32,PA10,PA10,GPIO / USART1_RX / alternate I2C,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,33,33,PA11 [PA9],PA11,USB_DM,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,34,34,PA12 [PA10],PA12,USB_DP,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,35,35,PA13,PA13,SWDIO; configured for SW debug after reset,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,36,36,PA14-BOOT0,PA14-BOOT0,SWCLK and BOOT0; strap network must preserve SWD,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,37,37,PA15,PA15,GPIO / USART2_RX alternate,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,38,38,PD0,PD0,GPIO,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,39,39,PD1,PD1,GPIO,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,40,40,PD2,PD2,GPIO,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,41,41,PD3,PD3,GPIO,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,42,42,PB3,PB3,SPI1_SCK alternate,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,43,43,PB4,PB4,SPI1_MISO alternate,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,44,44,PB5,PB5,SPI1_MOSI alternate,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,45,45,PB6,PB6,I2C1_SCL (AF6),ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,46,46,PB7,PB7,I2C1_SDA (AF6),ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,47,47,PB8,PB8,User LED candidate; I2C1_SCL alternate,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15
+GP,LQFP48,48,48,PB9,PB9,GPIO / I2C1_SDA alternate,ST DS13560 Rev 6 Figure 5 p.38; AF mappings Tables 12-15

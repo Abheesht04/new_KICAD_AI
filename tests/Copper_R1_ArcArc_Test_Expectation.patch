@@ -1,0 +1,25 @@
+--- a/tests/test_board_geometry.c
++++ b/tests/test_board_geometry.c
+@@ -301,7 +301,7 @@ static void test_arc_arc_disjoint_concentric_sweeps(void) {
+   assert(!intersects);
+ }
+ 
+-static void test_arc_arc_crossing_support_circles_unverified(void) {
++static void test_arc_arc_crossing_support_circles_exact(void) {
+   G2Arc a = {.center = {0, 0},
+              .start = {5000000, 0},
+              .end = {5000000, 0},
+@@ -316,7 +316,8 @@ static void test_arc_arc_crossing_support_circles_unverified(void) {
+   bool intersects = false;
+ 
+-  assert(g2_arc_arc_intersects(a, b, 0, &intersects) == G2_ERR_UNSUPPORTED);
++  assert(g2_arc_arc_intersects(a, b, 0, &intersects) == G2_OK);
++  assert(intersects);
+ }
+@@ -335,7 +336,7 @@ int main(void) {
+   test_arc_arc_interior_radial_contact();
+   test_arc_arc_concentric_overlap();
+   test_arc_arc_disjoint_concentric_sweeps();
+-  test_arc_arc_crossing_support_circles_unverified();
++  test_arc_arc_crossing_support_circles_exact();
+*** End Patch

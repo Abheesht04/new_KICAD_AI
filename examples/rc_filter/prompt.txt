@@ -1,0 +1,9 @@
+Design a two-stage passive RC low-pass signal-conditioning circuit.
+
+Use the supplied catalogue records and exact KiCad symbol/footprint evidence. Use three 1 kOhm resistors and two 1 nF capacitors in two cascaded RC stages, plus a 1 kOhm output load. Use the supplied two-pin input and output connector records. Do not substitute parts or invent manufacturer identities.
+
+The input connector carries an ideal 5 V DC test excitation for the electrical simulation. The supplied explicit model map binds that connector's model ID to a two-terminal ideal voltage source; this is a simulation fixture attached to the physical input connector, not a separate onboard supply. The output connector is physical-only.
+
+Use a common GND net. The required loaded DC output is 1.65 V to 1.68 V, to be checked using converged DC MNA. The circuit is intended as a low-pass filter, but do not claim AC response has been verified unless Copper actually runs AC analysis.
+
+The board target is two layers, 50 mm by 30 mm. These dimensions are supplied exactly by Copper's build configuration. Use the extracted KiCad pin and pad evidence; never invent pin numbers or footprint mappings. If any part's KiCad mapping is ambiguous or incomplete, leave that part unresolved and explain the blocker.

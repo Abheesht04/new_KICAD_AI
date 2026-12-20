@@ -1,0 +1,49 @@
+{
+  "schema": "copper.design-compile-manifest",
+  "schema_version": 3,
+  "project": "RC_Filter_01",
+  "design_sha256": "7075c78fe1ba67d680f67f98798febc2c2c5c2d3484a470abfa8bb93e42d5318",
+  "intent_sha256": "fc0a9dc83142f36d33559d25813d4b8a16066b85f2ea9e56e9434ab4123e1ffa",
+  "identity": {
+    "semantic_design_sha256": "7075c78fe1ba67d680f67f98798febc2c2c5c2d3484a470abfa8bb93e42d5318",
+    "revision_sha256": "d37b9974bb05e34ede8ea513f8426aff391b060fa609c2effd02378e5e81c6c9",
+    "artifact_set_sha256": "bbbc5c6d0b874ed4df7115f733a2f0ef0347acc5c22886cee3db93bd4247e4c6",
+    "evidence_sha256": "6cadb4945b2fdc3cd9931e30c20bfa87f6f1aaa2c7f7dd5e49154d782cda0773"
+  },
+  "compiler": "copper-kicad-design-compiler-c",
+  "compiler_version": "1.1.0",
+  "copper_version": "2.0.0",
+  "asset_validation": "native_c_parse_and_pin_pad_mapping_passed",
+  "native_roundtrip": "PASS",
+  "kicad_oracle": "UNVERIFIED",
+  "kicad_version": null,
+  "rules_sha256": null,
+  "catalogue_sha256": null,
+  "library_versions": null,
+  "manufacturing_ready": false,
+  "file_sha256": {
+    "schematic": "1da4c3503ae13b1c24de4e800931880cfd5765a607f362b31e766a7fd08eab8e",
+    "pcb": "014b0182ab2fdef91775ca8fe253d9d65753d25a9edc4e9b372bf5e15ffb8214",
+    "project": "70407bb649069c03620b77b0cc1ff5331ad1b4985f67ed0dc48a0b8cfd0aa939",
+    ".copper/intent.json": "fc0a9dc83142f36d33559d25813d4b8a16066b85f2ea9e56e9434ab4123e1ffa"
+  },
+  "components": [
+    {"reference": "C1", "symbol_id": "Device:C", "footprint_id": "Capacitor_SMD:C_0603_1608Metric", "symbol_definition_sha256": "a78e4c10c20f7d22c061913266567f8de3416311e2fac83e4f1cf6c8f11dd693", "footprint_definition_sha256": "6248fa78d24fd1f04850a06dc1f4c812d71694164c9c7d884553813827deb3a1"},
+    {"reference": "C2", "symbol_id": "Device:C", "footprint_id": "Capacitor_SMD:C_0603_1608Metric", "symbol_definition_sha256": "a78e4c10c20f7d22c061913266567f8de3416311e2fac83e4f1cf6c8f11dd693", "footprint_definition_sha256": "6248fa78d24fd1f04850a06dc1f4c812d71694164c9c7d884553813827deb3a1"},
+    {"reference": "J1", "symbol_id": "Connector_Generic:Conn_01x02", "footprint_id": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", "symbol_definition_sha256": "62fbf832da900e5ff6cd16c4e3161fd27dc1bb2d924e0151c035dfcadd72976a", "footprint_definition_sha256": "d215c77176356a73293d12d263f32ced3969304d2be920f27e251b3b0160d357"},
+    {"reference": "J2", "symbol_id": "Connector_Generic:Conn_01x02", "footprint_id": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", "symbol_definition_sha256": "62fbf832da900e5ff6cd16c4e3161fd27dc1bb2d924e0151c035dfcadd72976a", "footprint_definition_sha256": "d215c77176356a73293d12d263f32ced3969304d2be920f27e251b3b0160d357"},
+    {"reference": "R1", "symbol_id": "Device:R", "footprint_id": "Resistor_SMD:R_0603_1608Metric", "symbol_definition_sha256": "5f9e57b00387e5bf30319162b979ccbe4ea60407bbe6c495b0c784abc036f959", "footprint_definition_sha256": "40c3de5a130d55497d8abcbb559a0347f717951e12dc920e7422d72143819ce8"},
+    {"reference": "R2", "symbol_id": "Device:R", "footprint_id": "Resistor_SMD:R_0603_1608Metric", "symbol_definition_sha256": "5f9e57b00387e5bf30319162b979ccbe4ea60407bbe6c495b0c784abc036f959", "footprint_definition_sha256": "40c3de5a130d55497d8abcbb559a0347f717951e12dc920e7422d72143819ce8"},
+    {"reference": "R3", "symbol_id": "Device:R", "footprint_id": "Resistor_SMD:R_0603_1608Metric", "symbol_definition_sha256": "5f9e57b00387e5bf30319162b979ccbe4ea60407bbe6c495b0c784abc036f959", "footprint_definition_sha256": "40c3de5a130d55497d8abcbb559a0347f717951e12dc920e7422d72143819ce8"}
+  ],
+  "nets": [
+    {"name": "GND", "id": 1, "endpoints": 5},
+    {"name": "N1", "id": 2, "endpoints": 3},
+    {"name": "VIN", "id": 3, "endpoints": 2},
+    {"name": "VOUT", "id": 4, "endpoints": 4}
+  ],
+  "routing_status": "NOT_ROUTED",
+  "tracks_generated": 0,
+  "vias_generated": 0,
+  "notes": ["Native KiCad files were generated in C from local library assets.", "No tracks or vias were generated; connectivity is not claimed.", "Run Copper connectivity, KiCad ERC/DRC and netlist parity before release."]
+}

@@ -1,0 +1,60 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-16T10:16:05+0530",
+    "kicad_version": "9.0.6",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/86fc6262-7749-84b7-9cb5-125e0d36846f",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U1 Pin 4 [VBAT, Power input, Line]",
+                            "pos": {
+                                "x": 1.2954,
+                                "y": 0.5207
+                            },
+                            "uuid": "08853700-f617-85bc-93ad-c85227f5b678"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U1 Pin 7 [VSS, Power input, Line]",
+                            "pos": {
+                                "x": 1.2954,
+                                "y": 1.4859
+                            },
+                            "uuid": "ea062aa2-e0ea-86c0-8b7b-168f8bcc6887"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "Symbol 'STM32G0B1C_B-C-E_Tx' doesn't match copy in library 'MCU_ST_STM32G0'",
+                    "items": [
+                        {
+                            "description": "Symbol U1 [STM32G0B1C_B-C-E_Tx]",
+                            "pos": {
+                                "x": 1.2954,
+                                "y": 1.0033
+                            },
+                            "uuid": "5ddc07c0-bc40-8f43-a5c7-1c2c31540f89"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                }
+            ]
+        }
+    ],
+    "source": "STM32G0B1_Core_Breakout_RevA_20261216_100856.kicad_sch"
+}

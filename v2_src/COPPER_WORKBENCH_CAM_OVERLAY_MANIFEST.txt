@@ -1,0 +1,45 @@
+Copper Studio — Native Workbench + CAM Readback Overlay
+
+Apply
+-----
+1. Extract this archive into the root of your existing v2_src directory.
+2. Preserve the relative paths and allow the listed files to replace their
+   existing counterparts.
+3. Reconfigure CMake and rebuild the copper executable.
+
+Suggested Windows commands (from v2_src):
+  cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+  cmake --build build --config Release --parallel
+  ctest --test-dir build -C Release --output-on-failure
+  python -m unittest discover -s tests -v
+
+If an earlier workbench run/checkpoint exists, archive/reset it before starting
+with the updated executable:
+  copper workbench reset <ProjectDirectory>
+
+Files in this overlay
+---------------------
+  CMakeLists.txt
+  copper_cli.c
+  workbench_cli.c
+  workbench_cam.c                 [new]
+  workbench_cam.h                 [new]
+  tests/test_workbench_cli.cmake
+  tests/workbench_mock_kicad_cli.c [new]
+  WORKBENCH_AND_CAM_READBACK.md   [new]
+
+The CMakeLists.txt replacement includes the workbench modules and its mock
+KiCad CLI integration-test target. The copper_cli.c replacement exposes the
+workbench command and retains the previously integrated KiCad extraction and
+Manus command dispatch.
+
+Evidence boundary
+-----------------
+This overlay exports Gerber and Excellon files through KiCad CLI, parses them
+with Copper's native readers, and records hashes and parser metrics. This is
+not CAM geometry parity or manufacturing certification. Successful syntactic
+readback remains UNVERIFIED until Copper implements typed Gerber composition,
+board-to-CAM comparison, and drill-to-pad/via correspondence.
+
+No board generation, real-project KiCad export, or Manus API task is performed
+by the overlay test. The workbench test uses a deterministic mock KiCad CLI.

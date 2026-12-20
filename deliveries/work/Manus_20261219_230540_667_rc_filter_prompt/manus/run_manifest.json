@@ -1,0 +1,20 @@
+{
+  "mode": "manus_api_v2",
+  "profile": "standard",
+  "prompt_file": "D:\\cJSON-master\\Copper_Windows_Fixes_v3\\Copper_Windows_Fixes_v3\\v2_src\\_manual_rc_filter\\rc_filter_prompt.txt",
+  "request_sha256": "4b65b61fb718d311ceee8e013e6dbcb3cde0df155d7ad853791da8dcc33756b2",
+  "contexts": [
+    {
+      "file": "rc_filter_parts.csv",
+      "sha256": "d2db349ad435f111623bc7d1e883ad7d37cab3af67127c8856c2838a81b6b3d5",
+      "bytes": 672
+    },
+    {
+      "file": "rc_filter_parts.context.json",
+      "sha256": "b5840a96b1aded7c0b87ceed8776a62cd8239b21b37a1a696937cee6b1620c99",
+      "bytes": 2104
+    }
+  ],
+  "estimated_message_tokens": 3778,
+  "build_automatically": false
+}

@@ -1,0 +1,15 @@
+(copper_jlc_catalogue
+  (schema 1)
+  (source "JLCPCB public component detail page retrieved 2026-12-15; stock and price intentionally not snapshotted")
+  (parts
+    (part
+      (lcsc_id "C2847904")
+      (part_id "stm32g0b1cbt6")
+      (mpn "STM32G0B1CBT6")
+      (manufacturer "STMicroelectronics")
+      (jlc_package "LQFP-48(7x7)")
+      (footprint "Package_QFP:LQFP-48_7x7mm_P0.5mm")
+      (class extended)
+      (source "https://jlcpcb.com/partdetail/STMicroelectronics-STM32G0B1CBT6/C2847904")
+      (observed_date "2026-12-15")))
+)

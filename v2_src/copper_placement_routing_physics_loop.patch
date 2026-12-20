@@ -1,0 +1,1197 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 38f8592..5c899dc 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -178,6 +178,13 @@ target_link_libraries(copper_placer_tests PRIVATE copper_core)
+ copper_apply_compile_policy(copper_placer_tests)
+ add_test(NAME copper_placer_tests COMMAND copper_placer_tests)
+ 
++add_test(NAME copper_placement_routing_cli_tests
++  COMMAND ${CMAKE_COMMAND}
++    -DCOPPER_EXECUTABLE=$<TARGET_FILE:copper>
++    -DCOPPER_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}
++    -DCOPPER_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/placement_routing_cli_test
++    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_placement_routing_cli.cmake)
++
+ add_executable(copper_board_geometry_tests tests/test_board_geometry.c)
+ target_link_libraries(copper_board_geometry_tests PRIVATE copper_core)
+ target_compile_definitions(copper_board_geometry_tests PRIVATE COPPER_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+diff --git a/board.h b/board.h
+index 3f9b2e1..ab12403 100644
+--- a/board.h
++++ b/board.h
+@@ -254,8 +254,10 @@ typedef struct {
+ BoardStatus board_init(Board *b, Arena *arena);
+ BoardStatus board_load_kicad(const char *path, Arena *arena, Board *out,
+                              BoardDiag *diag);
+-/* Serialize the retained KiCad source tree plus any appended straight tracks
+- * in the typed Board model. Existing source records are preserved. */
++/* Serialize the retained KiCad source tree plus typed-model footprint position
++ * changes and any appended straight tracks. Existing source records are
++ * preserved; placement changes update only each parent footprint's `(at ...)`
++ * record, leaving child footprint geometry intact. */
+ BoardStatus board_kicad_serialize_with_tracks(const Board *board, Arena *arena,
+                                                char **out_text,
+                                                size_t *out_length);
+diff --git a/board_kicad.c b/board_kicad.c
+index c73c9e3..c84d22d 100644
+--- a/board_kicad.c
++++ b/board_kicad.c
+@@ -1229,6 +1229,72 @@ static bool append_ir_node(IRNode *parent, IRNode *child) {
+   return parent && child && ir_list_append(parent, child) == IR_STATUS_OK;
+ }
+ 
++static IRNode *make_footprint_at_node(Arena *arena, const BoardFootprint *fp) {
++  if (!arena || !fp)
++    return NULL;
++  IRNode *at = ir_node_list_named(arena, "at");
++  if (!at || !append_ir_node(at, ir_node_atom_nm(arena, fp->pos.x)) ||
++      !append_ir_node(at, ir_node_atom_nm(arena, fp->pos.y)))
++    return NULL;
++  int64_t angle = fp->rot_mdeg;
++  bool negative = angle < 0;
++  if (negative)
++    angle = -angle;
++  char angle_text[48];
++  int written = snprintf(angle_text, sizeof(angle_text), "%s%lld.%03u",
++                         negative ? "-" : "", (long long)(angle / 1000),
++                         (unsigned)(angle % 1000));
++  if (written < 0 || (size_t)written >= sizeof(angle_text) ||
++      !append_ir_node(at, ir_node_atom(arena, angle_text)))
++    return NULL;
++  return at;
++}
++
++/* The source IR remains the loss-preserving representation. When a caller
++ * changes typed footprint positions (for example, through the courtyard-grid
++ * placer), update only the parent footprint's `(at ...)` record in a clone of
++ * that IR. Child pad/courtyard coordinates remain local to the footprint and
++ * therefore move with it in native KiCad semantics. */
++static BoardStatus sync_footprint_positions(const Board *board, IRNode *root,
++                                            Arena *arena) {
++  if (!board || !root || !arena)
++    return BOARD_ERR_ARGUMENT;
++  size_t footprint_index = 0u;
++  for (IRNode *node = root->first_child; node; node = node->next) {
++    if (!is_list(node, "footprint"))
++      continue;
++    if (footprint_index >= board->footprint_count)
++      return BOARD_ERR_INVALID;
++    const BoardFootprint *fp = &board->footprints[footprint_index++];
++    G2Point source_pos;
++    int32_t source_rotation = 0;
++    if (!fp->raw_node || !parse_at(fp->raw_node, &source_pos,
++                                   &source_rotation))
++      return BOARD_ERR_REFERENCE;
++    if (source_pos.x == fp->pos.x && source_pos.y == fp->pos.y &&
++        source_rotation == fp->rot_mdeg)
++      continue;
++
++    IRNode *old_at = NULL;
++    for (IRNode *child = node->first_child; child; child = child->next) {
++      if (is_list(child, "at")) {
++        old_at = child;
++        break;
++      }
++    }
++    if (!old_at)
++      return BOARD_ERR_REFERENCE;
++    IRNode *replacement = make_footprint_at_node(arena, fp);
++    if (!replacement)
++      return BOARD_ERR_MEMORY;
++    if (ir_list_insert_before(node, old_at, replacement) != IR_STATUS_OK ||
++        ir_node_detach(old_at) != IR_STATUS_OK)
++      return BOARD_ERR_MEMORY;
++  }
++  return footprint_index == board->footprint_count ? BOARD_OK
++                                                    : BOARD_ERR_REFERENCE;
++}
++
+ static bool append_track_coordinate(Arena *arena, IRNode *segment,
+                                     const char *field_name, G2Point point) {
+   IRNode *field_node = ir_node_list_named(arena, field_name);
+@@ -1325,6 +1391,9 @@ BoardStatus board_kicad_serialize_with_tracks(const Board *board, Arena *arena,
+   IRNode *root = ir_node_clone(arena, board->source_root, NULL);
+   if (!root || !is_list(root, "kicad_pcb"))
+     return BOARD_ERR_MEMORY;
++  BoardStatus placement_status = sync_footprint_positions(board, root, arena);
++  if (placement_status != BOARD_OK)
++    return placement_status;
+   size_t existing_tracks = 0u;
+   for (const IRNode *node = root->first_child; node; node = node->next)
+     if (is_list(node, "segment"))
+diff --git a/copper_cli.c b/copper_cli.c
+index 173bd9f..1c13801 100644
+--- a/copper_cli.c
++++ b/copper_cli.c
+@@ -23,6 +23,8 @@
+ #include "optimization_loop.h"
+ #include "optimization_loop_json.h"
+ #include "part_catalogue.h"
++#include "placer.h"
++#include "router.h"
+ #include "pcb_physics.h"
+ #include "report.h"
+ #include "schematic.h"
+@@ -43,6 +45,9 @@
+ static bool cli_load_board(const char *path, Arena *arena, Board *board,
+                            BoardDiag *diag);
+ static bool cli_parse_positive_nm(const char *text, G2Nm *out);
++static bool cli_parse_size_value(const char *text, size_t *out);
++static bool cli_has_flag(int argc, char **argv, const char *name);
++static bool cli_ensure_parent_directory(const char *file_path);
+ 
+ static bool cli_copy_environment_value(const char *name, char *out,
+                                        size_t capacity) {
+@@ -122,9 +127,11 @@ static void print_usage(void) {
+   puts("  copper user connectivity <board.kicad_pcb> [--net-purpose "
+        "NET=FUNCTIONAL|POWER|TEST_POINT|RESERVED|UNSPECIFIED]... [--report "
+        "FILE.txt] [--json FILE.json]");
++  puts("  copper user place-grid <board.kicad_pcb> --out PLACED.kicad_pcb "
++       "--grid-nm N [--component-gap-nm N] [--edge-clearance-nm N]");
+   puts("  copper user route <board.kicad_pcb> --out ROUTED.kicad_pcb --grid-nm "
+        "N --trace-width-nm N --clearance-nm N --edge-clearance-nm N [--layer "
+-       "F.Cu|B.Cu]");
++       "F.Cu|B.Cu] [--allow-partial]");
+   puts("  copper user design prompt \"<human requirements>\" [--project "
+        "PROJECT_DIR] [--out request.json]");
+   puts("  copper user topology show <design.kicad_sch> --netlist "
+@@ -409,36 +416,299 @@ cli_connectivity_net_by_id(const CopperConnectivityReport *report,
+   return NULL;
+ }
+ 
+-static bool cli_append_route_tracks(Board *board, const RouterResult *route,
+-                                    const RouterOptions *options) {
+-  if (!board || !board->arena || !route || !options ||
+-      route->status != ROUTER_OK || route->point_count < 2u)
++static bool cli_sub_i64(G2Nm a, G2Nm b, G2Nm *out) {
++  if (!out || b == INT64_MIN)
+     return false;
+-  const size_t segment_count = route->point_count - 1u;
+-  if (segment_count > SIZE_MAX - board->track_count ||
+-      board->track_count + segment_count > SIZE_MAX / sizeof(*board->tracks))
++  if ((b > 0 && a < INT64_MIN + b) ||
++      (b < 0 && a > INT64_MAX + b))
+     return false;
+-  const size_t total = board->track_count + segment_count;
+-  BoardTrack *tracks =
+-      (BoardTrack *)arena_alloc_array(board->arena, sizeof(*tracks), total);
+-  if (!tracks)
++  *out = a - b;
++  return true;
++}
++
++static bool cli_add_i64(G2Nm a, G2Nm b, G2Nm *out) {
++  if (!out || (b > 0 && a > INT64_MAX - b) ||
++      (b < 0 && a < INT64_MIN - b))
+     return false;
+-  if (board->track_count)
+-    memcpy(tracks, board->tracks, board->track_count * sizeof(*tracks));
+-  for (size_t i = 0; i < segment_count; ++i) {
+-    tracks[board->track_count + i] = (BoardTrack){route->points[i],
+-                                                  route->points[i + 1u],
+-                                                  options->trace_width_nm,
+-                                                  options->layer,
+-                                                  options->net,
+-                                                  false,
+-                                                  NULL};
+-  }
+-  board->tracks = tracks;
+-  board->track_count = total;
++  *out = a + b;
++  return true;
++}
++
++static bool cli_parse_nonnegative_nm(const char *text, G2Nm *out) {
++  if (!text || !out || !text[0])
++    return false;
++  char *end = NULL;
++  errno = 0;
++  long long value = strtoll(text, &end, 10);
++  if (errno == ERANGE || !end || end == text || *end != '\0' || value < 0)
++    return false;
++  *out = (G2Nm)value;
+   return true;
+ }
+ 
++static const char *cli_router_status_label(RouterStatus status) {
++  switch (status) {
++  case ROUTER_OK: return "OK";
++  case ROUTER_ERR_ARGUMENT: return "ARGUMENT";
++  case ROUTER_ERR_MEMORY: return "MEMORY";
++  case ROUTER_ERR_RANGE: return "RANGE";
++  case ROUTER_ERR_NO_PATH: return "NO_PATH";
++  case ROUTER_ERR_UNVERIFIED: return "UNVERIFIED";
++  case ROUTER_ERR_GEOMETRY: return "GEOMETRY";
++  case ROUTER_ERR_LIMIT: return "LIMIT";
++  case ROUTER_ERR_SKIPPED: return "SKIPPED";
++  default: return "UNKNOWN";
++  }
++}
++
++static int32_t cli_route_priority(const Board *board, uint32_t net_id,
++                                  size_t terminal_count) {
++  if (!board || terminal_count == 0u)
++    return 0;
++  G2Nm min_x = INT64_MAX, min_y = INT64_MAX;
++  G2Nm max_x = INT64_MIN, max_y = INT64_MIN;
++  for (size_t i = 0u; i < board->pad_count; ++i) {
++    const BoardPad *pad = &board->pads[i];
++    if (pad->net != net_id)
++      continue;
++    if (pad->pos.x < min_x) min_x = pad->pos.x;
++    if (pad->pos.x > max_x) max_x = pad->pos.x;
++    if (pad->pos.y < min_y) min_y = pad->pos.y;
++    if (pad->pos.y > max_y) max_y = pad->pos.y;
++  }
++  uint64_t span_nm = 0u;
++  if (min_x != INT64_MAX && min_y != INT64_MAX) {
++    /* Unsigned subtraction is well-defined modulo 2^64 and represents the
++     * non-negative difference for ordered signed endpoints. */
++    uint64_t dx = (uint64_t)max_x - (uint64_t)min_x;
++    uint64_t dy = (uint64_t)max_y - (uint64_t)min_y;
++    span_nm = dx > UINT64_MAX - dy ? UINT64_MAX : dx + dy;
++  }
++  /* Deterministic congestion heuristic: route higher-fanout nets first,
++   * then longer nets. This is not a global route optimizer. */
++  uint64_t fanout = terminal_count > 2000u
++      ? UINT64_C(2000000000)
++      : (uint64_t)terminal_count * UINT64_C(1000000);
++  uint64_t length = span_nm / UINT64_C(100000); /* tenths of a millimetre */
++  if (length > UINT64_C(999999))
++    length = UINT64_C(999999);
++  uint64_t score = fanout + length;
++  if (score > (uint64_t)INT32_MAX)
++    score = (uint64_t)INT32_MAX;
++  return (int32_t)score;
++}
++
++static bool cli_apply_placement_proposal(Board *board,
++                                         const PlacerResult *placement,
++                                         Arena *arena) {
++  if (!board || !placement || !arena ||
++      placement->placement_count != board->footprint_count ||
++      (board->footprint_count && !board->footprints) ||
++      (board->pad_count && !board->pads) ||
++      (board->court_pt_count && !board->court_pts))
++    return false;
++
++  BoardFootprint *footprints = board->footprint_count
++      ? (BoardFootprint *)arena_alloc_array(arena, sizeof(*footprints),
++                                            board->footprint_count)
++      : NULL;
++  BoardPad *pads = board->pad_count
++      ? (BoardPad *)arena_alloc_array(arena, sizeof(*pads), board->pad_count)
++      : NULL;
++  G2Point *court_pts = board->court_pt_count
++      ? (G2Point *)arena_alloc_array(arena, sizeof(*court_pts),
++                                     board->court_pt_count)
++      : NULL;
++  if ((board->footprint_count && !footprints) ||
++      (board->pad_count && !pads) ||
++      (board->court_pt_count && !court_pts))
++    return false;
++  if (board->footprint_count)
++    memcpy(footprints, board->footprints,
++           board->footprint_count * sizeof(*footprints));
++  if (board->pad_count)
++    memcpy(pads, board->pads, board->pad_count * sizeof(*pads));
++  if (board->court_pt_count)
++    memcpy(court_pts, board->court_pts,
++           board->court_pt_count * sizeof(*court_pts));
++  board->footprints = footprints;
++  board->pads = pads;
++  board->court_pts = court_pts;
++
++  for (size_t i = 0u; i < placement->placement_count; ++i) {
++    const PlacerPlacement *proposal = &placement->placements[i];
++    if (proposal->footprint_index >= board->footprint_count ||
++        !proposal->placed)
++      return false;
++    BoardFootprint *fp = &board->footprints[proposal->footprint_index];
++    if (proposal->rotation_mdeg != fp->rot_mdeg)
++      return false; /* The current placer does not propose rotations. */
++    G2Nm dx, dy;
++    if (!cli_sub_i64(proposal->position.x, fp->pos.x, &dx) ||
++        !cli_sub_i64(proposal->position.y, fp->pos.y, &dy))
++      return false;
++    fp->pos = proposal->position;
++    for (size_t pi = 0u; pi < board->pad_count; ++pi) {
++      BoardPad *pad = &board->pads[pi];
++      if (pad->footprint != proposal->footprint_index)
++        continue;
++      /* Moving custom pad primitives would require translating every
++       * primitive shape. Refuse rather than silently leave stale geometry. */
++      if (pad->custom_primitive_count != 0u)
++        return false;
++      if (!cli_add_i64(pad->pos.x, dx, &pad->pos.x) ||
++          !cli_add_i64(pad->pos.y, dy, &pad->pos.y))
++        return false;
++    }
++    if ((size_t)fp->first_court > board->court_pt_count ||
++        (size_t)fp->court_count > board->court_pt_count - fp->first_court)
++      return false;
++    for (size_t ci = 0u; ci < fp->court_count; ++ci) {
++      G2Point *point = &board->court_pts[fp->first_court + ci];
++      if (!cli_add_i64(point->x, dx, &point->x) ||
++          !cli_add_i64(point->y, dy, &point->y))
++        return false;
++    }
++  }
++  return true;
++}
++
++static bool cli_write_board_candidate(const Board *board, Arena *arena,
++                                      const char *output_path) {
++  if (!board || !arena || !output_path || !output_path[0] ||
++      !cli_ensure_parent_directory(output_path))
++    return false;
++  char *text = NULL;
++  size_t text_length = 0u;
++  BoardStatus serialize_status = board_kicad_serialize_with_tracks(
++      board, arena, &text, &text_length);
++  if (serialize_status != BOARD_OK || !text)
++    return false;
++  FsStatus write_status = fs_write_file_atomic_exclusive(
++      output_path, text, text_length);
++  ir_string_free(text);
++  return write_status == FS_OK;
++}
++
++static int command_user_place_grid(int argc, char **argv) {
++  if (argc < 4)
++    return 64;
++  const char *board_path = argv[3];
++  const char *output_path = cli_option_value(argc, argv, "--out");
++  const char *grid_text = cli_option_value(argc, argv, "--grid-nm");
++  const char *gap_text = cli_option_value(argc, argv, "--component-gap-nm");
++  const char *edge_text = cli_option_value(argc, argv, "--edge-clearance-nm");
++  const char *max_text = cli_option_value(argc, argv, "--max-candidates");
++  PlacerOptions options;
++  memset(&options, 0, sizeof(options));
++  options.grid_pitch_nm = 500000;
++  options.component_gap_nm = 500000;
++  options.edge_clearance_nm = 500000;
++  options.max_candidates = 1000000u;
++  if (!output_path ||
++      (grid_text && !cli_parse_positive_nm(grid_text,
++                                            &options.grid_pitch_nm)) ||
++      (gap_text && !cli_parse_nonnegative_nm(gap_text,
++                                              &options.component_gap_nm)) ||
++      (edge_text && !cli_parse_nonnegative_nm(edge_text,
++                                               &options.edge_clearance_nm)) ||
++      (max_text && !cli_parse_size_value(max_text, &options.max_candidates)) ||
++      options.max_candidates == 0u) {
++    fprintf(stderr,
++            "ERROR: place-grid requires --out and valid grid/gap/edge/candidate values.\n");
++    return 64;
++  }
++  char input_absolute[FS_PATH_MAX], output_absolute[FS_PATH_MAX];
++  if (fs_path_absolute(input_absolute, sizeof(input_absolute), board_path) !=
++          FS_OK ||
++      fs_path_absolute(output_absolute, sizeof(output_absolute), output_path) !=
++          FS_OK || strcmp(input_absolute, output_absolute) == 0) {
++    fprintf(stderr,
++            "ERROR: placement output must be distinct from the source PCB.\n");
++    return 64;
++  }
++
++  Arena arena;
++  arena_init(&arena, 65536u);
++  Board board;
++  BoardDiag diag;
++  if (!cli_load_board(board_path, &arena, &board, &diag))
++    return 2;
++  if (diag.inexact_rotations || diag.unsupported_layers ||
++      board.track_count || board.arc_track_count || board.via_count ||
++      board.zone_count) {
++    fprintf(stderr,
++            "ERROR: place-grid requires an unrouted board with supported rotations/layers and no tracks, vias or zones.\n");
++    arena_destroy(&arena);
++    return 3;
++  }
++
++  PlacerResult placement;
++  PlacerStatus status = copper_place_grid(&board, &options, &arena, &placement);
++  if (status != PLACER_OK) {
++    fprintf(stderr, "ERROR: placement incomplete: %s (%d).\n",
++            placement.message, (int)status);
++    arena_destroy(&arena);
++    return 3;
++  }
++  Board placed = board;
++  if (!cli_apply_placement_proposal(&placed, &placement, &arena)) {
++    fprintf(stderr,
++            "ERROR: applying placement requires unsupported pad geometry or coordinates.\n");
++    arena_destroy(&arena);
++    return 3;
++  }
++  BoardDiag placed_diag;
++  if (board_validate(&placed, &placed_diag) != BOARD_OK) {
++    fprintf(stderr, "ERROR: placed board failed validation: %s.\n",
++            placed_diag.message);
++    arena_destroy(&arena);
++    return 3;
++  }
++  if (!cli_write_board_candidate(&placed, &arena, output_path)) {
++    fprintf(stderr, "ERROR: could not write placed candidate '%s'.\n",
++            output_path);
++    arena_destroy(&arena);
++    return 2;
++  }
++
++  Arena verify_arena;
++  arena_init(&verify_arena, 65536u);
++  Board verified;
++  BoardDiag verify_diag;
++  BoardStatus load_status = board_load_kicad(output_path, &verify_arena,
++                                              &verified, &verify_diag);
++  bool readback_ok = load_status == BOARD_OK &&
++                     verified.footprint_count == placed.footprint_count;
++  if (readback_ok) {
++    for (size_t i = 0u; i < placed.footprint_count; ++i) {
++      if (verified.footprints[i].pos.x != placed.footprints[i].pos.x ||
++          verified.footprints[i].pos.y != placed.footprints[i].pos.y ||
++          verified.footprints[i].rot_mdeg != placed.footprints[i].rot_mdeg) {
++        readback_ok = false;
++        break;
++      }
++    }
++  }
++  if (!readback_ok) {
++    fprintf(stderr,
++            "ERROR: placement output was written but read-back did not match: '%s'.\n",
++            output_path);
++    arena_destroy(&verify_arena);
++    arena_destroy(&arena);
++    return 3;
++  }
++  printf("Placement PASS: %zu/%zu footprints legalised; candidates tested=%zu\n",
++         placement.placed_count, placement.placement_count,
++         placement.candidates_tested);
++  printf("Placed PCB: %s\n", output_path);
++  puts("Placement method: deterministic first-fit courtyard-grid legalizer. "
++       "It does not optimize connectivity, wirelength, thermal behavior, or EMC.");
++  arena_destroy(&verify_arena);
++  arena_destroy(&arena);
++  return 0;
++}
++
+ static int command_user_route(int argc, char **argv) {
+   if (argc < 4)
+     return 64;
+@@ -449,20 +719,20 @@ static int command_user_route(int argc, char **argv) {
+   const char *clearance_text = cli_option_value(argc, argv, "--clearance-nm");
+   const char *edge_text = cli_option_value(argc, argv, "--edge-clearance-nm");
+   const char *layer_text = cli_option_value(argc, argv, "--layer");
++  bool allow_partial = cli_has_flag(argc, argv, "--allow-partial");
+   if (!output_path || !grid_text || !width_text || !clearance_text ||
+       !edge_text) {
+-    fprintf(stderr, "ERROR: route requires --out, --grid-nm, --trace-width-nm, "
+-                    "--clearance-nm and --edge-clearance-nm.\n");
++    fprintf(stderr,
++            "ERROR: route requires --out, --grid-nm, --trace-width-nm, --clearance-nm and --edge-clearance-nm.\n");
+     return 64;
+   }
+   char input_absolute[FS_PATH_MAX], output_absolute[FS_PATH_MAX];
+   if (fs_path_absolute(input_absolute, sizeof(input_absolute), board_path) !=
+           FS_OK ||
+       fs_path_absolute(output_absolute, sizeof(output_absolute), output_path) !=
+-          FS_OK ||
+-      strcmp(input_absolute, output_absolute) == 0) {
+-    fprintf(stderr, "ERROR: route output must be a distinct path; the source "
+-                    "PCB is never overwritten.\n");
++          FS_OK || strcmp(input_absolute, output_absolute) == 0) {
++    fprintf(stderr,
++            "ERROR: route output must be a distinct path; source PCB is never overwritten.\n");
+     return 64;
+   }
+   RouterOptions route_options;
+@@ -476,26 +746,27 @@ static int command_user_route(int argc, char **argv) {
+       !cli_parse_positive_nm(width_text, &route_options.trace_width_nm) ||
+       !cli_parse_positive_nm(clearance_text, &route_options.clearance_nm) ||
+       !cli_parse_positive_nm(edge_text, &route_options.edge_clearance_nm)) {
+-    fprintf(stderr, "ERROR: invalid route layer or dimensions; dimensions must "
+-                    "be positive integer nanometres.\n");
++    fprintf(stderr,
++            "ERROR: invalid route layer or dimensions; all dimensions must be positive integer nanometres.\n");
+     return 64;
+   }
+ 
+   Arena arena;
++  arena_init(&arena, 131072u);
+   Board board;
+   BoardDiag diag;
+   if (!cli_load_board(board_path, &arena, &board, &diag))
+     return 2;
+   if (diag.inexact_rotations || diag.unsupported_layers ||
+       board.arc_track_count) {
+-    fprintf(
+-        stderr,
+-        "ERROR: route refused because copper geometry coverage is incomplete "
+-        "(inexact_rotations=%zu, unsupported_layers=%zu, arc_tracks=%zu).\n",
+-        diag.inexact_rotations, diag.unsupported_layers, board.arc_track_count);
++    fprintf(stderr,
++            "ERROR: route refused because copper geometry coverage is incomplete (inexact_rotations=%zu, unsupported_layers=%zu, arc_tracks=%zu).\n",
++            diag.inexact_rotations, diag.unsupported_layers,
++            board.arc_track_count);
+     arena_destroy(&arena);
+     return 3;
+   }
++
+   CopperConnectivityReport before;
+   CopperConnectivityStatus connectivity_status =
+       copper_connectivity_analyze(&board, NULL, &arena, NULL, &before);
+@@ -506,8 +777,8 @@ static int command_user_route(int argc, char **argv) {
+     return 3;
+   }
+ 
+-  size_t routed_nets = 0u, added_tracks = 0u;
+-  for (size_t ni = 0; ni < board.net_count; ++ni) {
++  size_t connection_count = 0u;
++  for (size_t ni = 0u; ni < board.net_count; ++ni) {
+     const BoardNet *net = &board.nets[ni];
+     if (net->id == 0u)
+       continue;
+@@ -517,17 +788,44 @@ static int command_user_route(int argc, char **argv) {
+       continue;
+     if (initial->status != REPORT_FAIL) {
+       fprintf(stderr,
+-              "ERROR: net '%s' is not routeable with complete evidence "
+-              "(status=%s, reason=%s).\n",
++              "ERROR: net '%s' is not safely routeable (status=%s, reason=%s).\n",
+               net->name ? net->name : "(unnamed)",
+               report_status_name(initial->status),
+               initial->reason_code ? initial->reason_code : "UNKNOWN");
+       arena_destroy(&arena);
+       return 3;
+     }
+-    size_t endpoint_count = 0u;
+-    const BoardPad *root_pad = NULL;
+-    for (size_t pi = 0; pi < board.pad_count; ++pi) {
++    ++connection_count;
++  }
++
++  CopperRouteConnection *connections = connection_count
++      ? (CopperRouteConnection *)arena_alloc_array(
++            &arena, sizeof(*connections), connection_count)
++      : NULL;
++  if (connection_count && !connections) {
++    arena_destroy(&arena);
++    return 2;
++  }
++  if (connections)
++    memset(connections, 0, sizeof(*connections) * connection_count);
++
++  size_t ci = 0u;
++  for (size_t ni = 0u; ni < board.net_count; ++ni) {
++    const BoardNet *net = &board.nets[ni];
++    if (net->id == 0u)
++      continue;
++    const CopperNetConnectivity *initial =
++        cli_connectivity_net_by_id(&before, net->id);
++    if (!initial || initial->pad_count < 2u || initial->status == REPORT_PASS)
++      continue;
++    uint32_t *terminal_indices = (uint32_t *)arena_alloc_array(
++        &arena, sizeof(*terminal_indices), initial->pad_count);
++    if (!terminal_indices) {
++      arena_destroy(&arena);
++      return 2;
++    }
++    size_t terminal_count = 0u;
++    for (size_t pi = 0u; pi < board.pad_count; ++pi) {
+       const BoardPad *pad = &board.pads[pi];
+       if (pad->net != net->id)
+         continue;
+@@ -539,143 +837,201 @@ static int command_user_route(int argc, char **argv) {
+         arena_destroy(&arena);
+         return 3;
+       }
+-      if (!root_pad)
+-        root_pad = pad;
+-      ++endpoint_count;
++      if (terminal_count >= initial->pad_count) {
++        fprintf(stderr, "ERROR: inconsistent pad count for net '%s'.\n",
++                net->name ? net->name : "(unnamed)");
++        arena_destroy(&arena);
++        return 3;
++      }
++      terminal_indices[terminal_count++] = (uint32_t)pi;
+     }
+-    if (endpoint_count != initial->pad_count || !root_pad) {
++    if (terminal_count != initial->pad_count || terminal_count < 2u) {
+       fprintf(stderr,
+-              "ERROR: net '%s' has inconsistent physical pad endpoints.\n",
++              "ERROR: inconsistent physical endpoints for net '%s'.\n",
+               net->name ? net->name : "(unnamed)");
+       arena_destroy(&arena);
+       return 3;
+     }
+-    route_options.net = net->id;
+-    size_t net_segments = 0u;
+-    for (size_t pi = 0; pi < board.pad_count; ++pi) {
+-      const BoardPad *pad = &board.pads[pi];
+-      if (pad->net != net->id || pad == root_pad)
+-        continue;
+-      RouterResult route;
+-      memset(&route, 0, sizeof(route));
+-      RouterStatus route_status = copper_route_astar(
+-          &board, root_pad->pos, pad->pos, &route_options, &arena, &route);
+-      if (route_status != ROUTER_OK) {
+-        fprintf(stderr, "ERROR: route for net '%s' failed: %s (%d).\n",
+-                net->name ? net->name : "(unnamed)", route.message,
+-                (int)route_status);
+-        arena_destroy(&arena);
+-        return 3;
+-      }
+-      const size_t segments = route.point_count - 1u;
+-      if (!cli_append_route_tracks(&board, &route, &route_options)) {
+-        fprintf(stderr,
+-                "ERROR: could not append route segments for net '%s'.\n",
+-                net->name ? net->name : "(unnamed)");
+-        arena_destroy(&arena);
+-        return 2;
+-      }
+-      net_segments += segments;
+-    }
+-    if (net_segments != 0u) {
+-      ++routed_nets;
+-      added_tracks += net_segments;
+-      printf("Routed %s on %s: %zu track segments.\n",
+-             net->name ? net->name : "(unnamed)",
+-             board_layer_name(route_options.layer), net_segments);
+-    }
++    connections[ci].net_id = net->id;
++    connections[ci].terminal_pad_indices = terminal_indices;
++    connections[ci].terminal_count = terminal_count;
++    connections[ci].priority =
++        cli_route_priority(&board, net->id, initial->pad_count);
++    connections[ci].trace_width_nm = route_options.trace_width_nm;
++    connections[ci].clearance_nm = route_options.clearance_nm;
++    ++ci;
++  }
++
++  CopperRoutePlanOptions plan_options;
++  memset(&plan_options, 0, sizeof(plan_options));
++  plan_options.layer = route_options.layer;
++  plan_options.grid_pitch_nm = route_options.grid_pitch_nm;
++  plan_options.edge_clearance_nm = route_options.edge_clearance_nm;
++  plan_options.max_cells_per_route = route_options.max_cells;
++  plan_options.max_total_route_segments = 250000u;
++  plan_options.continue_after_failure = allow_partial;
++  CopperRoutePlanResult plan;
++  RouterStatus plan_status = copper_route_plan(
++      &board, connections, connection_count, &plan_options, &arena, &plan);
++
++  for (size_t ni = 0u; ni < plan.net_count; ++ni) {
++    const CopperRouteNetResult *net_result = &plan.nets[ni];
++    const CopperRouteConnection *connection =
++        &connections[net_result->source_connection_index];
++    const BoardNet *net = board_net_by_id(&board, net_result->net_id);
++    size_t segments = 0u;
++    for (size_t bi = 0u; bi < net_result->branch_count; ++bi) {
++      const CopperRouteBranchResult *branch =
++          &plan.branches[net_result->first_branch + bi];
++      if (branch->route.status == ROUTER_OK && branch->route.point_count >= 2u)
++        segments += branch->route.point_count - 1u;
++    }
++    printf("ROUTE %-16s status=%s branches=%zu/%zu segments=%zu priority=%d\n",
++           net && net->name ? net->name : "(unnamed)",
++           net_result->status == ROUTER_OK ? "PASS" :
++             net_result->status == ROUTER_ERR_SKIPPED ? "SKIPPED" :
++             net_result->status == ROUTER_ERR_NO_PATH ? "NO_PATH" :
++             net_result->status == ROUTER_ERR_UNVERIFIED ? "UNVERIFIED" :
++             net_result->status == ROUTER_ERR_LIMIT ? "LIMIT" : "FAIL",
++           net_result->routed_terminal_count > 0u
++               ? net_result->routed_terminal_count - 1u : 0u,
++           net_result->branch_count, segments, connection->priority);
++    for (size_t bi = 0u; bi < net_result->branch_count; ++bi) {
++      const CopperRouteBranchResult *branch =
++          &plan.branches[net_result->first_branch + bi];
++      if (branch->route.status != ROUTER_OK)
++        printf("  branch %u->%u: %s (%s)\n",
++               branch->source_pad_index, branch->target_pad_index,
++               branch->route.message,
++               cli_router_status_label(branch->route.status));
++    }
++  }
++
++  if (plan_status != ROUTER_OK && !allow_partial) {
++    fprintf(stderr,
++            "ERROR: routing incomplete (%zu failed nets); source PCB was not changed. Use --allow-partial to save a non-manufacturing preview.\n",
++            plan.failed_net_count);
++    arena_destroy(&arena);
++    return 3;
+   }
+-
+-  CopperConnectivityReport after;
+-  connectivity_status =
+-      copper_connectivity_analyze(&board, NULL, &arena, NULL, &after);
+-  if (connectivity_status != COPPER_CONNECTIVITY_OK) {
+-    fprintf(stderr, "ERROR: final connectivity analysis failed (%d).\n",
+-            (int)connectivity_status);
++  if (plan_status != ROUTER_OK &&
++      plan_status != ROUTER_ERR_NO_PATH &&
++      plan_status != ROUTER_ERR_LIMIT &&
++      plan_status != ROUTER_ERR_UNVERIFIED &&
++      plan_status != ROUTER_ERR_GEOMETRY &&
++      plan_status != ROUTER_ERR_SKIPPED) {
++    fprintf(stderr,
++            "ERROR: router failed with non-recoverable status %s; no output written.\n",
++            cli_router_status_label(plan_status));
++    arena_destroy(&arena);
++    return 2;
++  }
++  if (plan_status != ROUTER_OK && plan.generated_track_count == 0u) {
++    fprintf(stderr,
++            "ERROR: no successful tracks to preserve in a partial preview.\n");
+     arena_destroy(&arena);
+     return 3;
+   }
+-  for (size_t ni = 0; ni < after.count; ++ni) {
+-    const CopperNetConnectivity *net = &after.nets[ni];
+-    if (net->pad_count > 1u && net->status != REPORT_PASS) {
+-      fprintf(stderr, "ERROR: route verification failed for %s: %s (%s).\n",
+-              net->net_name ? net->net_name : "(unnamed)",
+-              report_status_name(net->status),
+-              net->reason_code ? net->reason_code : "UNKNOWN");
++
++  Board routed = board;
++  if (plan.generated_track_count > 0u) {
++    if (board.track_count > SIZE_MAX - plan.generated_track_count) {
+       arena_destroy(&arena);
+-      return 3;
++      return 2;
+     }
++    size_t total = board.track_count + plan.generated_track_count;
++    BoardTrack *tracks = (BoardTrack *)arena_alloc_array(
++        &arena, sizeof(*tracks), total);
++    if (!tracks) {
++      arena_destroy(&arena);
++      return 2;
++    }
++    if (board.track_count)
++      memcpy(tracks, board.tracks, board.track_count * sizeof(*tracks));
++    memcpy(tracks + board.track_count, plan.generated_tracks,
++           plan.generated_track_count * sizeof(*tracks));
++    routed.tracks = tracks;
++    routed.track_count = total;
++  }
++  BoardDiag routed_diag;
++  if (board_validate(&routed, &routed_diag) != BOARD_OK) {
++    fprintf(stderr, "ERROR: routed preview failed structural validation: %s.\n",
++            routed_diag.message);
++    arena_destroy(&arena);
++    return 3;
+   }
+-  BoardDiag final_diag;
+-  if (board_validate(&board, &final_diag) != BOARD_OK) {
+-    fprintf(stderr, "ERROR: routed board failed structural validation: %s.\n",
+-            final_diag.message);
++  CopperConnectivityReport routed_connectivity;
++  connectivity_status = copper_connectivity_analyze(
++      &routed, NULL, &arena, NULL, &routed_connectivity);
++  if (connectivity_status != COPPER_CONNECTIVITY_OK) {
++    fprintf(stderr, "ERROR: routed connectivity analysis failed (%d).\n",
++            (int)connectivity_status);
+     arena_destroy(&arena);
+     return 3;
+   }
+-  char *board_text = NULL;
+-  size_t board_text_length = 0u;
+-  BoardStatus serialize_status = board_kicad_serialize_with_tracks(
+-      &board, &arena, &board_text, &board_text_length);
+-  if (serialize_status != BOARD_OK || !board_text) {
+-    fprintf(stderr, "ERROR: could not serialize routed KiCad board (%d).\n",
+-            (int)serialize_status);
++  size_t connected = 0u, disconnected = 0u;
++  for (size_t ni = 0u; ni < routed_connectivity.count; ++ni) {
++    const CopperNetConnectivity *net = &routed_connectivity.nets[ni];
++    if (net->pad_count < 2u)
++      continue;
++    if (net->status == REPORT_PASS) ++connected;
++    else ++disconnected;
++  }
++  if (disconnected != 0u && !allow_partial) {
++    fprintf(stderr,
++            "ERROR: connectivity remains incomplete (%zu nets); no output written.\n",
++            disconnected);
+     arena_destroy(&arena);
+-    return 2;
++    return 3;
+   }
+-  FsStatus write_status = fs_write_file_atomic_exclusive(
+-      output_path, board_text, board_text_length);
+-  ir_string_free(board_text);
+-  if (write_status != FS_OK) {
+-    fprintf(stderr, "ERROR: could not create routed board '%s': %s.\n",
+-            output_path, fs_status_name(write_status));
++  if (!cli_write_board_candidate(&routed, &arena, output_path)) {
++    fprintf(stderr, "ERROR: could not write routed board '%s'.\n", output_path);
+     arena_destroy(&arena);
+     return 2;
+   }
+ 
+   Arena verify_arena;
+   arena_init(&verify_arena, 65536u);
+-  Board verified_board;
+-  BoardDiag verified_diag;
++  Board verified;
++  BoardDiag verify_diag;
+   BoardStatus load_status = board_load_kicad(output_path, &verify_arena,
+-                                             &verified_board, &verified_diag);
+-  CopperConnectivityReport verified_connectivity = {0};
+-  CopperConnectivityStatus verify_connectivity_status =
+-      load_status == BOARD_OK
+-          ? copper_connectivity_analyze(&verified_board, NULL, &verify_arena,
+-                                        NULL, &verified_connectivity)
+-          : COPPER_CONNECTIVITY_ERR_ARGUMENT;
+-  bool verified = load_status == BOARD_OK &&
+-                  verify_connectivity_status == COPPER_CONNECTIVITY_OK;
+-  if (verified) {
+-    for (size_t ni = 0; ni < verified_connectivity.count; ++ni) {
+-      const CopperNetConnectivity *net = &verified_connectivity.nets[ni];
+-      if (net->pad_count > 1u && net->status != REPORT_PASS) {
+-        verified = false;
+-        break;
+-      }
+-    }
+-  }
+-  if (!verified) {
++                                              &verified, &verify_diag);
++  CopperConnectivityReport verified_connectivity;
++  CopperConnectivityStatus verify_status = load_status == BOARD_OK
++      ? copper_connectivity_analyze(&verified, NULL, &verify_arena, NULL,
++                                    &verified_connectivity)
++      : COPPER_CONNECTIVITY_ERR_ARGUMENT;
++  if (load_status != BOARD_OK || verify_status != COPPER_CONNECTIVITY_OK) {
+     fprintf(stderr,
+-            "ERROR: routed PCB was written but could not be reloaded and "
+-            "connectivity-verified; inspect '%s'.\n",
+-            output_path);
++            "ERROR: routed output could not be reloaded and connectivity-checked.\n");
++    arena_destroy(&verify_arena);
++    arena_destroy(&arena);
++    return 3;
++  }
++  size_t verified_connected = 0u, verified_disconnected = 0u;
++  for (size_t ni = 0u; ni < verified_connectivity.count; ++ni) {
++    const CopperNetConnectivity *net = &verified_connectivity.nets[ni];
++    if (net->pad_count < 2u)
++      continue;
++    if (net->status == REPORT_PASS) ++verified_connected;
++    else ++verified_disconnected;
++  }
++  if (verified_disconnected != 0u && !allow_partial) {
++    fprintf(stderr, "ERROR: reload found disconnected nets; no complete route claimed.\n");
+     arena_destroy(&verify_arena);
+     arena_destroy(&arena);
+     return 3;
+   }
+-  printf("Routed board: %s\n", output_path);
+-  printf("Routed nets: %zu  Added tracks: %zu  Total tracks: %zu\n",
+-         routed_nets, added_tracks, verified_board.track_count);
+-  printf("Connectivity after reload: PASS=%zu FAIL=%zu UNVERIFIED=%zu\n",
+-         verified_connectivity.pass_count, verified_connectivity.fail_count,
+-         verified_connectivity.unverified_count);
+-  puts("Copper connectivity is verified in its board model. Run native KiCad "
+-       "DRC before fabrication use.");
++  printf("ROUTED OUTPUT: %s\n", output_path);
++  printf("RESULT: %s | nets connected=%zu disconnected=%zu | added tracks=%zu\n",
++         plan.complete && verified_disconnected == 0u ? "COMPLETE" : "PARTIAL",
++         verified_connected, verified_disconnected,
++         plan.generated_track_count);
++  if (verified_disconnected != 0u)
++    puts("WARNING: partial routing preview only. Do not commit or fabricate.");
+   arena_destroy(&verify_arena);
+   arena_destroy(&arena);
+-  return 0;
++  return verified_disconnected == 0u ? 0 : 3;
+ }
+ 
+ static int command_assets_context(int argc, char **argv) {
+@@ -3905,6 +4261,16 @@ static int command_engineering_run(int argc, char **argv) {
+     }
+   }
+ 
++  /* A catalogued connector without an explicit MNA element is a physical
++   * interface only. Input connectors with a --voltage-source or
++   * --current-source template remain electrical sources. */
++  for (size_t i = 0u; i < topology.component_count; ++i) {
++    if (bindings[i].part &&
++        bindings[i].part->kind == PART_KIND_CONNECTOR &&
++        !bindings[i].has_element_template)
++      bindings[i].physical_only = true;
++  }
++
+   Board board = {0};
+   BoardDiag board_diag;
+   bool has_board = false;
+@@ -5742,6 +6108,8 @@ int main(int argc, char **argv) {
+       return command_topology(argc, argv, false);
+     if (argc >= 4 && strcmp(argv[2], "connectivity") == 0)
+       return command_user_connectivity(argc, argv);
++    if (argc >= 4 && strcmp(argv[2], "place-grid") == 0)
++      return command_user_place_grid(argc, argv);
+     if (argc >= 4 && strcmp(argv[2], "route") == 0)
+       return command_user_route(argc, argv);
+     if (argc >= 4 && strcmp(argv[2], "board-inspect") == 0)
+diff --git a/tests/run_placement_routing_cli.cmake b/tests/run_placement_routing_cli.cmake
+new file mode 100644
+index 0000000..5c5ceb0
+--- /dev/null
++++ b/tests/run_placement_routing_cli.cmake
+@@ -0,0 +1,54 @@
++if(NOT DEFINED COPPER_EXECUTABLE OR NOT DEFINED COPPER_SOURCE_DIR OR
++   NOT DEFINED COPPER_WORK_DIR)
++  message(FATAL_ERROR "COPPER_EXECUTABLE, COPPER_SOURCE_DIR and COPPER_WORK_DIR are required")
++endif()
++
++set(input_board "${COPPER_SOURCE_DIR}/tests/fixtures/sample_resistor_lol/sample_resistor_lol.kicad_pcb")
++set(placed_board "${COPPER_WORK_DIR}/placed.kicad_pcb")
++set(routed_board "${COPPER_WORK_DIR}/routed_partial_or_complete.kicad_pcb")
++
++file(REMOVE_RECURSE "${COPPER_WORK_DIR}")
++file(MAKE_DIRECTORY "${COPPER_WORK_DIR}")
++
++execute_process(
++  COMMAND "${COPPER_EXECUTABLE}" user place-grid "${input_board}"
++          --out "${placed_board}" --grid-nm 500000
++          --component-gap-nm 500000 --edge-clearance-nm 500000
++  RESULT_VARIABLE place_result
++  OUTPUT_VARIABLE place_stdout
++  ERROR_VARIABLE place_stderr)
++if(NOT place_result EQUAL 0)
++  message(FATAL_ERROR "place-grid failed (${place_result})\n${place_stdout}\n${place_stderr}")
++endif()
++if(NOT EXISTS "${placed_board}")
++  message(FATAL_ERROR "place-grid did not produce a PCB")
++endif()
++if(NOT place_stdout MATCHES "Placement PASS: 5/5")
++  message(FATAL_ERROR "place-grid did not report all fixture footprints placed\n${place_stdout}")
++endif()
++
++execute_process(
++  COMMAND "${COPPER_EXECUTABLE}" user route "${placed_board}"
++          --out "${routed_board}" --grid-nm 250000
++          --trace-width-nm 200000 --clearance-nm 200000
++          --edge-clearance-nm 200000 --layer F.Cu --allow-partial
++  RESULT_VARIABLE route_result
++  OUTPUT_VARIABLE route_stdout
++  ERROR_VARIABLE route_stderr)
++if(NOT route_result EQUAL 0 AND NOT route_result EQUAL 3)
++  message(FATAL_ERROR "route failed unexpectedly (${route_result})\n${route_stdout}\n${route_stderr}")
++endif()
++if(NOT EXISTS "${routed_board}")
++  message(FATAL_ERROR "route did not write a complete or partial PCB preview\n${route_stdout}\n${route_stderr}")
++endif()
++
++execute_process(
++  COMMAND "${COPPER_EXECUTABLE}" user board-inspect "${routed_board}"
++  RESULT_VARIABLE inspect_result
++  OUTPUT_VARIABLE inspect_stdout
++  ERROR_VARIABLE inspect_stderr)
++if(NOT inspect_result EQUAL 0 OR NOT inspect_stdout MATCHES "Tracks: [1-9][0-9]*")
++  message(FATAL_ERROR "routed preview did not reload with tracks\n${inspect_stdout}\n${inspect_stderr}")
++endif()
++
++message(STATUS "Placement + route preview CLI test passed (route exit ${route_result})")
+diff --git a/tests/test_board_geometry.c b/tests/test_board_geometry.c
+index 39f8082..6b6b62e 100644
+--- a/tests/test_board_geometry.c
++++ b/tests/test_board_geometry.c
+@@ -160,6 +160,76 @@ static void test_kicad_footprint_at_marks_placed(void) {
+   arena_destroy(&arena);
+ }
+ 
++static void test_kicad_serializer_writes_typed_footprint_position(void) {
++#ifndef COPPER_TEST_SOURCE_DIR
++#error COPPER_TEST_SOURCE_DIR must be defined for board geometry tests
++#endif
++  char path[1024];
++  int n = snprintf(path, sizeof(path),
++                   "%s/tests/fixtures/geometry/trapezoid_pad.kicad_pcb",
++                   COPPER_TEST_SOURCE_DIR);
++  assert(n > 0 && (size_t)n < sizeof(path));
++
++  Arena arena;
++  arena_init(&arena, 2u * 1024u * 1024u);
++  Board board;
++  BoardDiag diag;
++  assert(board_load_kicad(path, &arena, &board, &diag) == BOARD_OK);
++  assert(board.footprint_count > 0u);
++
++  BoardFootprint *fp = &board.footprints[0];
++  G2Nm dx = 2300000;
++  G2Nm dy = 1700000;
++  G2Point expected = {fp->pos.x + dx, fp->pos.y + dy};
++  fp->pos = expected;
++
++  for (size_t i = 0u; i < board.pad_count; ++i) {
++    BoardPad *pad = &board.pads[i];
++    if (pad->footprint != 0u)
++      continue;
++    pad->pos.x += dx;
++    pad->pos.y += dy;
++  }
++  assert((size_t)fp->first_court <= board.court_pt_count);
++  assert((size_t)fp->court_count <=
++         board.court_pt_count - fp->first_court);
++  for (size_t i = 0u; i < fp->court_count; ++i) {
++    board.court_pts[fp->first_court + i].x += dx;
++    board.court_pts[fp->first_court + i].y += dy;
++  }
++  assert(board_validate(&board, &diag) == BOARD_OK);
++
++  char *serialized = NULL;
++  size_t serialized_length = 0u;
++  assert(board_kicad_serialize_with_tracks(&board, &arena, &serialized,
++                                           &serialized_length) == BOARD_OK);
++  assert(serialized != NULL && serialized_length > 0u);
++
++  IRError error;
++  IRNode *root = ir_parse(&arena, serialized, serialized_length, &error);
++  assert(root != NULL);
++  const IRNode *footprint_node = NULL;
++  for (const IRNode *node = root->first_child; node; node = node->next) {
++    const IRNode *head = ir_list_head(node);
++    if (head && head->kind == IR_NODE_ATOM && head->text &&
++        strcmp(head->text, "footprint") == 0) {
++      footprint_node = node;
++      break;
++    }
++  }
++  assert(footprint_node != NULL);
++  const IRNode *at = ir_list_find(footprint_node, "at");
++  assert(at != NULL);
++  G2Nm actual_x = 0, actual_y = 0;
++  assert(ir_atom_to_nm(ir_child_at(at, 1u), &actual_x) == IR_STATUS_OK);
++  assert(ir_atom_to_nm(ir_child_at(at, 2u), &actual_y) == IR_STATUS_OK);
++  assert(actual_x == expected.x);
++  assert(actual_y == expected.y);
++
++  ir_string_free(serialized);
++  arena_destroy(&arena);
++}
++
+ static void test_kicad_rect_delta_is_retained(void) {
+ #ifndef COPPER_TEST_SOURCE_DIR
+ #error COPPER_TEST_SOURCE_DIR must be defined for board geometry tests
+@@ -374,6 +444,7 @@ int main(void) {
+   test_board_validate_rejects_degenerate_trapezoid();
+   test_odd_edge_width_bounds_round_outward();
+   test_kicad_footprint_at_marks_placed();
++  test_kicad_serializer_writes_typed_footprint_position();
+   test_kicad_rect_delta_is_retained();
+   test_arc_arc_interior_radial_contact();
+   test_arc_arc_concentric_overlap();
+diff --git a/tests/test_router.c b/tests/test_router.c
+index 0151fb3..b4d2c3b 100644
+--- a/tests/test_router.c
++++ b/tests/test_router.c
+@@ -189,10 +189,105 @@ static void test_route_plan_enforces_global_expansion_budget(void) {
+     arena_destroy(&arena);
+ }
+ 
++static void test_route_plan_continues_after_failed_net(void) {
++    Arena arena;
++    arena_init(&arena, 1u << 22u);
++
++    Board board;
++    memset(&board, 0, sizeof(board));
++    BoardNet nets[3] = {
++        {1u, "BLOCKED"}, {2u, "ROUTEABLE"}, {3u, "WALL"}
++    };
++    BoardEdge edge;
++    memset(&edge, 0, sizeof(edge));
++    edge.kind = BOARD_EDGE_RECT;
++    edge.p0 = (G2Point){0, 0};
++    edge.p1 = (G2Point){20000000, 20000000};
++
++    BoardPad pads[4];
++    memset(pads, 0, sizeof(pads));
++    const G2Point positions[4] = {
++        {4000000, 10000000}, {16000000, 10000000},
++        {3000000, 3000000}, {7000000, 3000000}
++    };
++    const uint32_t pad_nets[4] = {1u, 1u, 2u, 2u};
++    for (size_t i = 0u; i < 4u; ++i) {
++        pads[i].type = BOARD_PAD_SMD;
++        pads[i].shape = BOARD_PAD_CIRCLE;
++        pads[i].pos = positions[i];
++        pads[i].size = (G2Point){500000, 500000};
++        pads[i].layers = BOARD_LAYER_BIT(BOARD_LAYER_F_CU);
++        pads[i].net = pad_nets[i];
++    }
++
++    /* The obstacle extends beyond the board edges: BLOCKED cannot route
++     * around it. ROUTEABLE is entirely on the left side and must still run. */
++    BoardTrack wall;
++    memset(&wall, 0, sizeof(wall));
++    wall.a = (G2Point){10000000, -2000000};
++    wall.b = (G2Point){10000000, 22000000};
++    wall.width = 1000000;
++    wall.layer = BOARD_LAYER_F_CU;
++    wall.net = 3u;
++
++    board.nets = nets;
++    board.net_count = 3u;
++    board.edges = &edge;
++    board.edge_count = 1u;
++    board.pads = pads;
++    board.pad_count = 4u;
++    board.tracks = &wall;
++    board.track_count = 1u;
++
++    const uint32_t blocked_terminals[] = {0u, 1u};
++    const uint32_t routeable_terminals[] = {2u, 3u};
++    CopperRouteConnection connections[2];
++    memset(connections, 0, sizeof(connections));
++    connections[0].net_id = 1u;
++    connections[0].terminal_pad_indices = blocked_terminals;
++    connections[0].terminal_count = 2u;
++    connections[0].priority = 100;
++    connections[0].trace_width_nm = 200000;
++    connections[0].clearance_nm = 200000;
++    connections[1].net_id = 2u;
++    connections[1].terminal_pad_indices = routeable_terminals;
++    connections[1].terminal_count = 2u;
++    connections[1].priority = 10;
++    connections[1].trace_width_nm = 200000;
++    connections[1].clearance_nm = 200000;
++
++    CopperRoutePlanOptions options;
++    memset(&options, 0, sizeof(options));
++    options.layer = BOARD_LAYER_F_CU;
++    options.grid_pitch_nm = 1000000;
++    options.edge_clearance_nm = 1000000;
++    options.max_cells_per_route = 4096u;
++    options.max_total_route_segments = 10000u;
++    options.continue_after_failure = true;
++
++    CopperRoutePlanResult result;
++    RouterStatus status = copper_route_plan(
++        &board, connections, 2u, &options, &arena, &result);
++    assert(status == ROUTER_ERR_NO_PATH);
++    assert(!result.complete);
++    assert(result.failed_net_count == 1u);
++    assert(result.net_count == 2u);
++    assert(result.nets[0].net_id == 1u);
++    assert(result.nets[0].status == ROUTER_ERR_NO_PATH);
++    assert(result.nets[1].net_id == 2u);
++    assert(result.nets[1].status == ROUTER_OK);
++    assert(result.generated_track_count > 0u);
++    /* The planner stages its result and leaves the input board immutable. */
++    assert(board.track_count == 1u);
++
++    arena_destroy(&arena);
++}
++
+ int main(void) {
+     test_odd_nanometre_track_expansion_is_conservative();
+     test_multi_net_route_plan_uses_staged_tracks();
+     test_route_plan_enforces_global_expansion_budget();
++    test_route_plan_continues_after_failed_net();
+     puts("Copper router tests: PASS");
+     return 0;
+ }

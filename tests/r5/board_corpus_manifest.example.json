@@ -1,0 +1,16 @@
+{
+  "schema": "copper.r5.board-corpus",
+  "schema_version": 1,
+  "description": "Example only. Add boards that you own or are licensed to benchmark.",
+  "boards": [
+    {
+      "id": "my_owned_two_layer_board",
+      "board": "./boards/my_owned_two_layer_board.kicad_pcb",
+      "source": "Original Copper project; project commit or source URL goes here",
+      "license": "Proprietary - owner-authorized internal benchmark",
+      "copper_oz": "1",
+      "edge": "routed",
+      "mask_color": "standard"
+    }
+  ]
+}

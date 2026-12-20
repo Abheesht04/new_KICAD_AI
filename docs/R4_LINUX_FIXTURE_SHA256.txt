@@ -1,0 +1,8 @@
+# Observed GCC 14.2 / Clang 17 / Clang ASan+UBSan fixture hashes.
+# Relative to first/CopperCompilerFixture; not a golden tolerance.
+6fb8609b07be5f9f2a1d77206d010395fc6b1cdc8e94d91a0e762a60810db849  .copper/intent.json
+3f62e284e54cdeedc8f63deb13310a0b714a04796dc19b80c1aee12d0ccecb0c  .copper/manifest.json
+2798188c966e136eff69afccb873a77c9d195a4428c3f2bf5eccec27a07c5ea0  CopperCompilerFixture.kicad_pcb
+8ae4b2464a5bb75f460915ef33d601c48d209ff84e7cc68955ef9e0b14f88265  CopperCompilerFixture.kicad_pro
+f92765311865735884c84fd1abc442e1c5eb2611443a20b805f83412487ec122  CopperCompilerFixture.kicad_sch
+3f62e284e54cdeedc8f63deb13310a0b714a04796dc19b80c1aee12d0ccecb0c  generation_manifest.json

@@ -1,0 +1,7 @@
+Design a four-channel indicator LED bank powered from an external 5 V DC input.
+
+Provide one two-terminal input connector for VIN and GND. Create four independent LED branches. Each branch must connect VIN through its own current-limiting resistor to its own LED, with the LED returning to GND. Use one red indicator LED per branch. The branches must be electrically independent; do not share current-limiting resistors between LEDs.
+
+Use a nominal branch current target of approximately 5 mA, but do not invent LED forward voltage, resistor power rating, LED part number, manufacturer, footprint or pin mapping. Where forward-voltage evidence is absent, preserve the assumption and ask a blocking clarification or leave the current requirement unverified.
+
+Use a two-layer PCB. Keep the input connector accessible. Do not claim that the nominal current, thermal behavior, routing, ERC, DRC or manufacturing has been verified. Use only supplied catalogue evidence for exact part selection.

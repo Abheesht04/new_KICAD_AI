@@ -1,0 +1,5 @@
+id,kind,manufacturer,mpn,symbol,footprint,model,package,description,supplier
+rc_test_r_1k,R,,,Device:R,Resistor_SMD:R_0603_1608Metric,rc_resistor_1k,0603,Generic 1 kOhm resistor test record,LOCAL_TEST
+rc_test_c_1nf,C,,,Device:C,Capacitor_SMD:C_0603_1608Metric,rc_capacitor_1nf,0603,Generic 1 nF capacitor test record,LOCAL_TEST
+rc_test_input,J,,,Connector_Generic:Conn_01x02,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,dc_source_ideal,2P,Two pin input connector with DC test source model,LOCAL_TEST
+rc_test_output,J,,,Connector_Generic:Conn_01x02,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,,2P,Two pin output connector test record,LOCAL_TEST

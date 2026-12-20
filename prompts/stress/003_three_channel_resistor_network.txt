@@ -1,0 +1,9 @@
+Design a three-channel loaded 5 V resistor-divider board.
+
+The board has one two-terminal external 5 V input connector and three independent output channels. Each channel has one 1 kOhm upper resistor from VIN to its output node, and two 1.5 kOhm lower resistors in parallel from that output node to GND. Each channel also has its own two-terminal output connector. All channels share VIN and GND but must have electrically independent output nets.
+
+The nominal unloaded input is 5 V. The target DC voltage at each loaded output is approximately 2.142857 V. Treat the input source as an external simulation excitation only; do not invent an onboard regulator or power supply.
+
+Use generic components unless supplied catalogue evidence supports exact part identities, footprints, pin mappings, ratings and electrical models. Preserve unknowns as unresolved; do not invent manufacturer part numbers or datasheet provenance.
+
+Target a two-layer PCB. The output connectors must remain distinct. Do not claim simulation, routing, ERC, DRC or manufacturing checks have passed.

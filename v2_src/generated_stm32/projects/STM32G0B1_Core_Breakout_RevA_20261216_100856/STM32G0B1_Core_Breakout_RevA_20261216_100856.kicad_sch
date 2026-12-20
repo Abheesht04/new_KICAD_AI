@@ -1,0 +1,3781 @@
+(kicad_sch
+  (version 20250114)
+  (generator "eeschema")
+  (generator_version "9.0")
+  (uuid "86fc6262-7749-84b7-9cb5-125e0d36846f")
+  (paper "A4")
+  (lib_symbols
+    (symbol "Device:C"
+      (pin_numbers hide)
+      (pin_names
+        (offset 0.254))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "C"
+        (at 0.635 2.54 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Value" "C"
+        (at 0.635 -2.54 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Footprint" ""
+        (at 0.9652 -3.81 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Description" "Unpolarized capacitor"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "cap capacitor"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_fp_filters" "C_*"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "C_0_1"
+        (polyline
+          (pts
+            (xy -2.032 0.762)
+            (xy 2.032 0.762))
+          (stroke
+            (width 0.508)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy -2.032 -0.762)
+            (xy 2.032 -0.762))
+          (stroke
+            (width 0.508)
+            (type default))
+          (fill
+            (type none))))
+      (symbol "C_1_1"
+        (pin passive line
+          (at 0 3.81 270)
+          (length 2.794)
+          (name "~"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at 0 -3.81 90)
+          (length 2.794)
+          (name "~"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "Connector_Generic:Conn_01x02"
+      (pin_numbers hide)
+      (pin_names
+        (offset 1.016)
+        (hide yes))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "J"
+        (at 0 2.54 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "Conn_01x02"
+        (at 0 -5.08 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "connector"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_fp_filters" "Connector*:*_1x??_*"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "Conn_01x02_1_1"
+        (rectangle
+          (start -1.27 1.27)
+          (end 1.27 -3.81)
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type background)))
+        (rectangle
+          (start -1.27 0.127)
+          (end 0 -0.127)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 -2.413)
+          (end 0 -2.667)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (pin passive line
+          (at -5.08 0 0)
+          (length 3.81)
+          (name "Pin_1"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -2.54 0)
+          (length 3.81)
+          (name "Pin_2"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "Connector_Generic:Conn_01x05"
+      (pin_numbers hide)
+      (pin_names
+        (offset 1.016)
+        (hide yes))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "J"
+        (at 0 7.62 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "Conn_01x05"
+        (at 0 -7.62 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Description" "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "connector"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_fp_filters" "Connector*:*_1x??_*"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "Conn_01x05_1_1"
+        (rectangle
+          (start -1.27 6.35)
+          (end 1.27 -6.35)
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type background)))
+        (rectangle
+          (start -1.27 5.207)
+          (end 0 4.953)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 2.667)
+          (end 0 2.413)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 0.127)
+          (end 0 -0.127)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 -2.413)
+          (end 0 -2.667)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 -4.953)
+          (end 0 -5.207)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (pin passive line
+          (at -5.08 5.08 0)
+          (length 3.81)
+          (name "Pin_1"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 2.54 0)
+          (length 3.81)
+          (name "Pin_2"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 0 0)
+          (length 3.81)
+          (name "Pin_3"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "3"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -2.54 0)
+          (length 3.81)
+          (name "Pin_4"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "4"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -5.08 0)
+          (length 3.81)
+          (name "Pin_5"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "5"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "Connector_Generic:Conn_01x04"
+      (pin_numbers hide)
+      (pin_names
+        (offset 1.016)
+        (hide yes))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "J"
+        (at 0 5.08 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "Conn_01x04"
+        (at 0 -7.62 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "connector"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_fp_filters" "Connector*:*_1x??_*"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "Conn_01x04_1_1"
+        (rectangle
+          (start -1.27 3.81)
+          (end 1.27 -6.35)
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type background)))
+        (rectangle
+          (start -1.27 2.667)
+          (end 0 2.413)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 0.127)
+          (end 0 -0.127)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 -2.413)
+          (end 0 -2.667)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 -4.953)
+          (end 0 -5.207)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (pin passive line
+          (at -5.08 2.54 0)
+          (length 3.81)
+          (name "Pin_1"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 0 0)
+          (length 3.81)
+          (name "Pin_2"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -2.54 0)
+          (length 3.81)
+          (name "Pin_3"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "3"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -5.08 0)
+          (length 3.81)
+          (name "Pin_4"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "4"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "Connector_Generic:Conn_01x06"
+      (pin_numbers hide)
+      (pin_names
+        (offset 1.016)
+        (hide yes))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "J"
+        (at 0 7.62 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "Conn_01x06"
+        (at 0 -10.16 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Description" "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "connector"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_fp_filters" "Connector*:*_1x??_*"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "Conn_01x06_1_1"
+        (rectangle
+          (start -1.27 6.35)
+          (end 1.27 -8.89)
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type background)))
+        (rectangle
+          (start -1.27 5.207)
+          (end 0 4.953)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 2.667)
+          (end 0 2.413)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 0.127)
+          (end 0 -0.127)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 -2.413)
+          (end 0 -2.667)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 -4.953)
+          (end 0 -5.207)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 -7.493)
+          (end 0 -7.747)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (pin passive line
+          (at -5.08 5.08 0)
+          (length 3.81)
+          (name "Pin_1"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 2.54 0)
+          (length 3.81)
+          (name "Pin_2"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 0 0)
+          (length 3.81)
+          (name "Pin_3"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "3"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -2.54 0)
+          (length 3.81)
+          (name "Pin_4"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "4"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -5.08 0)
+          (length 3.81)
+          (name "Pin_5"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "5"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -7.62 0)
+          (length 3.81)
+          (name "Pin_6"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "6"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "Connector_Generic:Conn_01x08"
+      (pin_numbers hide)
+      (pin_names
+        (offset 1.016)
+        (hide yes))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "J"
+        (at 0 10.16 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "Conn_01x08"
+        (at 0 -12.7 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Description" "Generic connector, single row, 01x08, script generated (kicad-library-utils/schlib/autogen/connector/)"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "connector"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_fp_filters" "Connector*:*_1x??_*"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "Conn_01x08_1_1"
+        (rectangle
+          (start -1.27 8.89)
+          (end 1.27 -11.43)
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type background)))
+        (rectangle
+          (start -1.27 7.747)
+          (end 0 7.493)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 5.207)
+          (end 0 4.953)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 2.667)
+          (end 0 2.413)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 0.127)
+          (end 0 -0.127)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 -2.413)
+          (end 0 -2.667)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 -4.953)
+          (end 0 -5.207)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 -7.493)
+          (end 0 -7.747)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 -10.033)
+          (end 0 -10.287)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (pin passive line
+          (at -5.08 7.62 0)
+          (length 3.81)
+          (name "Pin_1"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 5.08 0)
+          (length 3.81)
+          (name "Pin_2"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 2.54 0)
+          (length 3.81)
+          (name "Pin_3"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "3"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 0 0)
+          (length 3.81)
+          (name "Pin_4"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "4"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -2.54 0)
+          (length 3.81)
+          (name "Pin_5"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "5"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -5.08 0)
+          (length 3.81)
+          (name "Pin_6"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "6"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -7.62 0)
+          (length 3.81)
+          (name "Pin_7"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "7"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -10.16 0)
+          (length 3.81)
+          (name "Pin_8"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "8"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "MCU_ST_STM32G0:STM32G0B1C_B-C-E_Tx"
+      (pin_numbers hide)
+      (pin_names
+        (offset 1.016))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "U"
+        (at -25.4 46.99 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Value" "STM32G0B1C_B-C-E_Tx"
+        (at 5.08 46.99 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Footprint" "Package_QFP:LQFP-48_7x7mm_P0.5mm"
+        (at -25.4 -45.72 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify right) hide))
+      (property "Datasheet" "https://www.st.com/resource/en/datasheet/stm32g0b1cb.pdf"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Description" "STMicroelectronics Arm Cortex-M0+ MCU, 128-512KB flash, 144KB RAM, 64 MHz, 1.7-3.6V, 44 GPIO, LQFP48"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "Arm Cortex-M0+ STM32G0 STM32G0x1"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_fp_filters" "LQFP*7x7mm*P0.5mm*"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "STM32G0B1C_B-C-E_Tx_0_1"
+        (rectangle
+          (start -25.4 -45.72)
+          (end 25.4 45.72)
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type background))))
+      (symbol "STM32G0B1C_B-C-E_Tx_1_1"
+        (pin input line
+          (at -27.94 40.64 0)
+          (length 2.54)
+          (name "VREF+"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "5"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "VREFBUF_OUT" bidirectional line))
+        (pin bidirectional line
+          (at -27.94 35.56 0)
+          (length 2.54)
+          (name "PF0"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "8"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "CRS1_SYNC" bidirectional line)
+          (alternate "RCC_OSC_IN" bidirectional line)
+          (alternate "TIM14_CH1" bidirectional line))
+        (pin bidirectional line
+          (at -27.94 33.02 0)
+          (length 2.54)
+          (name "PF1"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "9"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "RCC_OSC_EN" bidirectional line)
+          (alternate "RCC_OSC_OUT" bidirectional line)
+          (alternate "TIM15_CH1N" bidirectional line))
+        (pin bidirectional line
+          (at -27.94 30.48 0)
+          (length 2.54)
+          (name "PF2"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "10"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "LPUART2_DE" bidirectional line)
+          (alternate "LPUART2_RTS" bidirectional line)
+          (alternate "LPUART2_TX" bidirectional line)
+          (alternate "RCC_MCO" bidirectional line))
+        (pin bidirectional line
+          (at -27.94 25.4 0)
+          (length 2.54)
+          (name "PD0"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "38"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "FDCAN1_RX" bidirectional line)
+          (alternate "I2S2_WS" bidirectional line)
+          (alternate "SPI2_NSS" bidirectional line)
+          (alternate "TIM16_CH1" bidirectional line)
+          (alternate "UCPD2_CC1" bidirectional line))
+        (pin bidirectional line
+          (at -27.94 22.86 0)
+          (length 2.54)
+          (name "PD1"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "39"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "FDCAN1_TX" bidirectional line)
+          (alternate "I2S2_CK" bidirectional line)
+          (alternate "SPI2_SCK" bidirectional line)
+          (alternate "TIM17_CH1" bidirectional line)
+          (alternate "UCPD2_DBCC1" bidirectional line))
+        (pin bidirectional line
+          (at -27.94 20.32 0)
+          (length 2.54)
+          (name "PD2"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "40"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "TIM1_CH1N" bidirectional line)
+          (alternate "TIM3_ETR" bidirectional line)
+          (alternate "UCPD2_CC2" bidirectional line)
+          (alternate "USART3_CK" bidirectional line)
+          (alternate "USART3_DE" bidirectional line)
+          (alternate "USART3_RTS" bidirectional line)
+          (alternate "USART5_RX" bidirectional line))
+        (pin bidirectional line
+          (at -27.94 17.78 0)
+          (length 2.54)
+          (name "PD3"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "41"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "I2S2_MCK" bidirectional line)
+          (alternate "SPI2_MISO" bidirectional line)
+          (alternate "TIM1_CH2N" bidirectional line)
+          (alternate "UCPD2_DBCC2" bidirectional line)
+          (alternate "USART2_CTS" bidirectional line)
+          (alternate "USART2_NSS" bidirectional line)
+          (alternate "USART5_TX" bidirectional line))
+        (pin bidirectional line
+          (at -27.94 12.7 0)
+          (length 2.54)
+          (name "PC6"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "30"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "LPUART2_TX" bidirectional line)
+          (alternate "TIM2_CH3" bidirectional line)
+          (alternate "TIM3_CH1" bidirectional line)
+          (alternate "UCPD1_FRSTX1" bidirectional line)
+          (alternate "UCPD1_FRSTX2" bidirectional line))
+        (pin bidirectional line
+          (at -27.94 10.16 0)
+          (length 2.54)
+          (name "PC7"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "31"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "LPUART2_RX" bidirectional line)
+          (alternate "TIM2_CH4" bidirectional line)
+          (alternate "TIM3_CH2" bidirectional line)
+          (alternate "UCPD2_FRSTX1" bidirectional line)
+          (alternate "UCPD2_FRSTX2" bidirectional line))
+        (pin bidirectional line
+          (at -27.94 7.62 0)
+          (length 2.54)
+          (name "PC13"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "RTC_OUT1" bidirectional line)
+          (alternate "RTC_TAMP_IN1" bidirectional line)
+          (alternate "RTC_TS" bidirectional line)
+          (alternate "SYS_WKUP2" bidirectional line)
+          (alternate "TIM1_BK" bidirectional line))
+        (pin bidirectional line
+          (at -27.94 5.08 0)
+          (length 2.54)
+          (name "PC14"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "RCC_OSC32_IN" bidirectional line)
+          (alternate "TIM1_BK2" bidirectional line))
+        (pin bidirectional line
+          (at -27.94 2.54 0)
+          (length 2.54)
+          (name "PC15"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "3"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "RCC_OSC32_EN" bidirectional line)
+          (alternate "RCC_OSC32_OUT" bidirectional line)
+          (alternate "RCC_OSC_EN" bidirectional line)
+          (alternate "TIM15_BK" bidirectional line))
+        (pin power_in line
+          (at 0 48.26 270)
+          (length 2.54)
+          (name "VBAT"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "4"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_in line
+          (at 0 -48.26 90)
+          (length 2.54)
+          (name "VSS"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "7"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_in line
+          (at 2.54 48.26 270)
+          (length 2.54)
+          (name "VDD"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "6"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin bidirectional line
+          (at 27.94 40.64 180)
+          (length 2.54)
+          (name "PA0"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "11"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_IN0" bidirectional line)
+          (alternate "COMP1_INM" bidirectional line)
+          (alternate "COMP1_OUT" bidirectional line)
+          (alternate "I2S2_CK" bidirectional line)
+          (alternate "LPTIM1_OUT" bidirectional line)
+          (alternate "RTC_TAMP_IN2" bidirectional line)
+          (alternate "SPI2_SCK" bidirectional line)
+          (alternate "SYS_WKUP1" bidirectional line)
+          (alternate "TIM2_CH1" bidirectional line)
+          (alternate "TIM2_ETR" bidirectional line)
+          (alternate "UCPD2_FRSTX1" bidirectional line)
+          (alternate "UCPD2_FRSTX2" bidirectional line)
+          (alternate "USART2_CTS" bidirectional line)
+          (alternate "USART2_NSS" bidirectional line)
+          (alternate "USART4_TX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 38.1 180)
+          (length 2.54)
+          (name "PA1"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "12"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_IN1" bidirectional line)
+          (alternate "COMP1_INP" bidirectional line)
+          (alternate "I2C1_SMBA" bidirectional line)
+          (alternate "I2S1_CK" bidirectional line)
+          (alternate "SPI1_SCK" bidirectional line)
+          (alternate "TIM15_CH1N" bidirectional line)
+          (alternate "TIM2_CH2" bidirectional line)
+          (alternate "USART2_CK" bidirectional line)
+          (alternate "USART2_DE" bidirectional line)
+          (alternate "USART2_RTS" bidirectional line)
+          (alternate "USART4_RX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 35.56 180)
+          (length 2.54)
+          (name "PA2"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "13"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_IN2" bidirectional line)
+          (alternate "COMP2_INM" bidirectional line)
+          (alternate "COMP2_OUT" bidirectional line)
+          (alternate "I2S1_SD" bidirectional line)
+          (alternate "LPUART1_TX" bidirectional line)
+          (alternate "RCC_LSCO" bidirectional line)
+          (alternate "SPI1_MOSI" bidirectional line)
+          (alternate "SYS_WKUP4" bidirectional line)
+          (alternate "TIM15_CH1" bidirectional line)
+          (alternate "TIM2_CH3" bidirectional line)
+          (alternate "UCPD1_FRSTX1" bidirectional line)
+          (alternate "UCPD1_FRSTX2" bidirectional line)
+          (alternate "USART2_TX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 33.02 180)
+          (length 2.54)
+          (name "PA3"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "14"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_IN3" bidirectional line)
+          (alternate "COMP2_INP" bidirectional line)
+          (alternate "I2S2_MCK" bidirectional line)
+          (alternate "LPUART1_RX" bidirectional line)
+          (alternate "SPI2_MISO" bidirectional line)
+          (alternate "TIM15_CH2" bidirectional line)
+          (alternate "TIM2_CH4" bidirectional line)
+          (alternate "UCPD2_FRSTX1" bidirectional line)
+          (alternate "UCPD2_FRSTX2" bidirectional line)
+          (alternate "USART2_RX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 30.48 180)
+          (length 2.54)
+          (name "PA4"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "15"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_IN4" bidirectional line)
+          (alternate "DAC1_OUT1" bidirectional line)
+          (alternate "I2S1_WS" bidirectional line)
+          (alternate "I2S2_SD" bidirectional line)
+          (alternate "LPTIM2_OUT" bidirectional line)
+          (alternate "RTC_OUT2" bidirectional line)
+          (alternate "SPI1_NSS" bidirectional line)
+          (alternate "SPI2_MOSI" bidirectional line)
+          (alternate "SPI3_NSS" bidirectional line)
+          (alternate "TIM14_CH1" bidirectional line)
+          (alternate "UCPD2_FRSTX1" bidirectional line)
+          (alternate "UCPD2_FRSTX2" bidirectional line)
+          (alternate "USART6_TX" bidirectional line)
+          (alternate "USB_NOE" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 27.94 180)
+          (length 2.54)
+          (name "PA5"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "16"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_IN5" bidirectional line)
+          (alternate "CEC" bidirectional line)
+          (alternate "DAC1_OUT2" bidirectional line)
+          (alternate "I2S1_CK" bidirectional line)
+          (alternate "LPTIM2_ETR" bidirectional line)
+          (alternate "SPI1_SCK" bidirectional line)
+          (alternate "TIM2_CH1" bidirectional line)
+          (alternate "TIM2_ETR" bidirectional line)
+          (alternate "UCPD1_FRSTX1" bidirectional line)
+          (alternate "UCPD1_FRSTX2" bidirectional line)
+          (alternate "USART3_TX" bidirectional line)
+          (alternate "USART6_RX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 25.4 180)
+          (length 2.54)
+          (name "PA6"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "17"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_IN6" bidirectional line)
+          (alternate "COMP1_OUT" bidirectional line)
+          (alternate "I2C2_SDA" bidirectional line)
+          (alternate "I2C3_SDA" bidirectional line)
+          (alternate "I2S1_MCK" bidirectional line)
+          (alternate "LPUART1_CTS" bidirectional line)
+          (alternate "SPI1_MISO" bidirectional line)
+          (alternate "TIM16_CH1" bidirectional line)
+          (alternate "TIM1_BK" bidirectional line)
+          (alternate "TIM3_CH1" bidirectional line)
+          (alternate "USART3_CTS" bidirectional line)
+          (alternate "USART3_NSS" bidirectional line)
+          (alternate "USART6_CTS" bidirectional line)
+          (alternate "USART6_NSS" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 22.86 180)
+          (length 2.54)
+          (name "PA7"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "18"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_IN7" bidirectional line)
+          (alternate "COMP2_OUT" bidirectional line)
+          (alternate "I2C2_SCL" bidirectional line)
+          (alternate "I2C3_SCL" bidirectional line)
+          (alternate "I2S1_SD" bidirectional line)
+          (alternate "SPI1_MOSI" bidirectional line)
+          (alternate "TIM14_CH1" bidirectional line)
+          (alternate "TIM17_CH1" bidirectional line)
+          (alternate "TIM1_CH1N" bidirectional line)
+          (alternate "TIM3_CH2" bidirectional line)
+          (alternate "UCPD1_FRSTX1" bidirectional line)
+          (alternate "UCPD1_FRSTX2" bidirectional line)
+          (alternate "USART6_CK" bidirectional line)
+          (alternate "USART6_DE" bidirectional line)
+          (alternate "USART6_RTS" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 20.32 180)
+          (length 2.54)
+          (name "PA8"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "28"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "CRS1_SYNC" bidirectional line)
+          (alternate "I2C2_SMBA" bidirectional line)
+          (alternate "I2S2_WS" bidirectional line)
+          (alternate "LPTIM2_OUT" bidirectional line)
+          (alternate "RCC_MCO" bidirectional line)
+          (alternate "SPI2_NSS" bidirectional line)
+          (alternate "TIM1_CH1" bidirectional line)
+          (alternate "UCPD1_CC1" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 17.78 180)
+          (length 2.54)
+          (name "PA9/PA11"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "33"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_EXTI11 (PA11)" bidirectional line)
+          (alternate "COMP1_OUT (PA11)" bidirectional line)
+          (alternate "DAC1_EXTI9 (PA9)" bidirectional line)
+          (alternate "FDCAN1_RX (PA11)" bidirectional line)
+          (alternate "I2C1_SCL (PA9)" bidirectional line)
+          (alternate "I2C2_SCL (PA11)" bidirectional line)
+          (alternate "I2C2_SCL (PA9)" bidirectional line)
+          (alternate "I2S1_MCK (PA11)" bidirectional line)
+          (alternate "I2S2_MCK (PA9)" bidirectional line)
+          (alternate "PA11" bidirectional line)
+          (alternate "PA9" bidirectional line)
+          (alternate "RCC_MCO (PA9)" bidirectional line)
+          (alternate "SPI1_MISO (PA11)" bidirectional line)
+          (alternate "SPI2_MISO (PA9)" bidirectional line)
+          (alternate "TIM15_BK (PA9)" bidirectional line)
+          (alternate "TIM1_BK2 (PA11)" bidirectional line)
+          (alternate "TIM1_CH2 (PA9)" bidirectional line)
+          (alternate "TIM1_CH4 (PA11)" bidirectional line)
+          (alternate "UCPD1_DBCC1 (PA9)" bidirectional line)
+          (alternate "USART1_CTS (PA11)" bidirectional line)
+          (alternate "USART1_NSS (PA11)" bidirectional line)
+          (alternate "USART1_TX (PA9)" bidirectional line)
+          (alternate "USB_DM (PA11)" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 15.24 180)
+          (length 2.54)
+          (name "PA9/UCPD1_DBCC1"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "29"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "DAC1_EXTI9 (PA9)" bidirectional line)
+          (alternate "I2C1_SCL (PA9)" bidirectional line)
+          (alternate "I2C2_SCL (PA9)" bidirectional line)
+          (alternate "I2S2_MCK (PA9)" bidirectional line)
+          (alternate "PA9" bidirectional line)
+          (alternate "RCC_MCO (PA9)" bidirectional line)
+          (alternate "SPI2_MISO (PA9)" bidirectional line)
+          (alternate "TIM15_BK (PA9)" bidirectional line)
+          (alternate "TIM1_CH2 (PA9)" bidirectional line)
+          (alternate "UCPD1_DBCC1" bidirectional line)
+          (alternate "UCPD1_DBCC1 (PA9)" bidirectional line)
+          (alternate "UCPD1_DBCC1 (UCPD1_DBCC1)" bidirectional line)
+          (alternate "USART1_TX (PA9)" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 12.7 180)
+          (length 2.54)
+          (name "PA10/PA12"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "34"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "COMP2_OUT (PA12)" bidirectional line)
+          (alternate "FDCAN1_TX (PA12)" bidirectional line)
+          (alternate "I2C1_SDA (PA10)" bidirectional line)
+          (alternate "I2C2_SDA (PA10)" bidirectional line)
+          (alternate "I2C2_SDA (PA12)" bidirectional line)
+          (alternate "I2S1_SD (PA12)" bidirectional line)
+          (alternate "I2S2_SD (PA10)" bidirectional line)
+          (alternate "I2S_CKIN (PA12)" bidirectional line)
+          (alternate "PA10" bidirectional line)
+          (alternate "PA12" bidirectional line)
+          (alternate "RCC_MCO_2 (PA10)" bidirectional line)
+          (alternate "SPI1_MOSI (PA12)" bidirectional line)
+          (alternate "SPI2_MOSI (PA10)" bidirectional line)
+          (alternate "TIM17_BK (PA10)" bidirectional line)
+          (alternate "TIM1_CH3 (PA10)" bidirectional line)
+          (alternate "TIM1_ETR (PA12)" bidirectional line)
+          (alternate "UCPD1_DBCC2 (PA10)" bidirectional line)
+          (alternate "USART1_CK (PA12)" bidirectional line)
+          (alternate "USART1_DE (PA12)" bidirectional line)
+          (alternate "USART1_RTS (PA12)" bidirectional line)
+          (alternate "USART1_RX (PA10)" bidirectional line)
+          (alternate "USB_DP (PA12)" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 10.16 180)
+          (length 2.54)
+          (name "PA10/UCPD1_DBCC2"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "32"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "I2C1_SDA (PA10)" bidirectional line)
+          (alternate "I2C2_SDA (PA10)" bidirectional line)
+          (alternate "I2S2_SD (PA10)" bidirectional line)
+          (alternate "PA10" bidirectional line)
+          (alternate "RCC_MCO_2 (PA10)" bidirectional line)
+          (alternate "SPI2_MOSI (PA10)" bidirectional line)
+          (alternate "TIM17_BK (PA10)" bidirectional line)
+          (alternate "TIM1_CH3 (PA10)" bidirectional line)
+          (alternate "UCPD1_DBCC2" bidirectional line)
+          (alternate "UCPD1_DBCC2 (PA10)" bidirectional line)
+          (alternate "UCPD1_DBCC2 (UCPD1_DBCC2)" bidirectional line)
+          (alternate "USART1_RX (PA10)" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 7.62 180)
+          (length 2.54)
+          (name "PA13"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "35"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "IR_OUT" bidirectional line)
+          (alternate "LPUART2_RX" bidirectional line)
+          (alternate "SYS_SWDIO" bidirectional line)
+          (alternate "USB_NOE" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 5.08 180)
+          (length 2.54)
+          (name "PA14"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "36"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "LPUART2_TX" bidirectional line)
+          (alternate "SYS_SWCLK" bidirectional line)
+          (alternate "USART2_TX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 2.54 180)
+          (length 2.54)
+          (name "PA15"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "37"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "I2C2_SMBA" bidirectional line)
+          (alternate "I2S1_WS" bidirectional line)
+          (alternate "RCC_MCO_2" bidirectional line)
+          (alternate "SPI1_NSS" bidirectional line)
+          (alternate "SPI3_NSS" bidirectional line)
+          (alternate "TIM2_CH1" bidirectional line)
+          (alternate "TIM2_ETR" bidirectional line)
+          (alternate "USART2_RX" bidirectional line)
+          (alternate "USART3_CK" bidirectional line)
+          (alternate "USART3_DE" bidirectional line)
+          (alternate "USART3_RTS" bidirectional line)
+          (alternate "USART4_CK" bidirectional line)
+          (alternate "USART4_DE" bidirectional line)
+          (alternate "USART4_RTS" bidirectional line)
+          (alternate "USB_NOE" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -2.54 180)
+          (length 2.54)
+          (name "PB0"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "19"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_IN8" bidirectional line)
+          (alternate "COMP1_OUT" bidirectional line)
+          (alternate "COMP3_INP" bidirectional line)
+          (alternate "FDCAN2_RX" bidirectional line)
+          (alternate "I2S1_WS" bidirectional line)
+          (alternate "LPTIM1_OUT" bidirectional line)
+          (alternate "LPUART2_CTS" bidirectional line)
+          (alternate "SPI1_NSS" bidirectional line)
+          (alternate "TIM1_CH2N" bidirectional line)
+          (alternate "TIM3_CH3" bidirectional line)
+          (alternate "UCPD1_FRSTX1" bidirectional line)
+          (alternate "UCPD1_FRSTX2" bidirectional line)
+          (alternate "USART3_RX" bidirectional line)
+          (alternate "USART5_TX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -5.08 180)
+          (length 2.54)
+          (name "PB1"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "20"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_IN9" bidirectional line)
+          (alternate "COMP1_INM" bidirectional line)
+          (alternate "COMP3_OUT" bidirectional line)
+          (alternate "FDCAN2_TX" bidirectional line)
+          (alternate "LPTIM2_IN1" bidirectional line)
+          (alternate "LPUART1_DE" bidirectional line)
+          (alternate "LPUART1_RTS" bidirectional line)
+          (alternate "LPUART2_DE" bidirectional line)
+          (alternate "LPUART2_RTS" bidirectional line)
+          (alternate "TIM14_CH1" bidirectional line)
+          (alternate "TIM1_CH3N" bidirectional line)
+          (alternate "TIM3_CH4" bidirectional line)
+          (alternate "USART3_CK" bidirectional line)
+          (alternate "USART3_DE" bidirectional line)
+          (alternate "USART3_RTS" bidirectional line)
+          (alternate "USART5_RX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -7.62 180)
+          (length 2.54)
+          (name "PB2"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "21"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_IN10" bidirectional line)
+          (alternate "COMP1_INP" bidirectional line)
+          (alternate "COMP3_INM" bidirectional line)
+          (alternate "I2S2_MCK" bidirectional line)
+          (alternate "LPTIM1_OUT" bidirectional line)
+          (alternate "RCC_MCO_2" bidirectional line)
+          (alternate "SPI2_MISO" bidirectional line)
+          (alternate "USART3_TX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -10.16 180)
+          (length 2.54)
+          (name "PB3"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "42"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "COMP2_INM" bidirectional line)
+          (alternate "I2C2_SCL" bidirectional line)
+          (alternate "I2C3_SCL" bidirectional line)
+          (alternate "I2S1_CK" bidirectional line)
+          (alternate "SPI1_SCK" bidirectional line)
+          (alternate "SPI3_SCK" bidirectional line)
+          (alternate "TIM1_CH2" bidirectional line)
+          (alternate "TIM2_CH2" bidirectional line)
+          (alternate "USART1_CK" bidirectional line)
+          (alternate "USART1_DE" bidirectional line)
+          (alternate "USART1_RTS" bidirectional line)
+          (alternate "USART5_TX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -12.7 180)
+          (length 2.54)
+          (name "PB4"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "43"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "COMP2_INP" bidirectional line)
+          (alternate "I2C2_SDA" bidirectional line)
+          (alternate "I2C3_SDA" bidirectional line)
+          (alternate "I2S1_MCK" bidirectional line)
+          (alternate "SPI1_MISO" bidirectional line)
+          (alternate "SPI3_MISO" bidirectional line)
+          (alternate "TIM17_BK" bidirectional line)
+          (alternate "TIM3_CH1" bidirectional line)
+          (alternate "USART1_CTS" bidirectional line)
+          (alternate "USART1_NSS" bidirectional line)
+          (alternate "USART5_RX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -15.24 180)
+          (length 2.54)
+          (name "PB5"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "44"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "COMP2_OUT" bidirectional line)
+          (alternate "FDCAN2_RX" bidirectional line)
+          (alternate "I2C1_SMBA" bidirectional line)
+          (alternate "I2S1_SD" bidirectional line)
+          (alternate "LPTIM1_IN1" bidirectional line)
+          (alternate "SPI1_MOSI" bidirectional line)
+          (alternate "SPI3_MOSI" bidirectional line)
+          (alternate "SYS_WKUP6" bidirectional line)
+          (alternate "TIM16_BK" bidirectional line)
+          (alternate "TIM3_CH2" bidirectional line)
+          (alternate "USART5_CK" bidirectional line)
+          (alternate "USART5_DE" bidirectional line)
+          (alternate "USART5_RTS" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -17.78 180)
+          (length 2.54)
+          (name "PB6"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "45"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "COMP2_INP" bidirectional line)
+          (alternate "FDCAN2_TX" bidirectional line)
+          (alternate "I2C1_SCL" bidirectional line)
+          (alternate "I2S2_MCK" bidirectional line)
+          (alternate "LPTIM1_ETR" bidirectional line)
+          (alternate "LPUART2_TX" bidirectional line)
+          (alternate "SPI2_MISO" bidirectional line)
+          (alternate "TIM16_CH1N" bidirectional line)
+          (alternate "TIM1_CH3" bidirectional line)
+          (alternate "TIM4_CH1" bidirectional line)
+          (alternate "USART1_TX" bidirectional line)
+          (alternate "USART5_CTS" bidirectional line)
+          (alternate "USART5_NSS" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -20.32 180)
+          (length 2.54)
+          (name "PB7"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "46"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "COMP2_INM" bidirectional line)
+          (alternate "I2C1_SDA" bidirectional line)
+          (alternate "I2S2_SD" bidirectional line)
+          (alternate "LPTIM1_IN2" bidirectional line)
+          (alternate "LPUART2_RX" bidirectional line)
+          (alternate "SPI2_MOSI" bidirectional line)
+          (alternate "SYS_PVD_IN" bidirectional line)
+          (alternate "TIM17_CH1N" bidirectional line)
+          (alternate "TIM4_CH2" bidirectional line)
+          (alternate "USART1_RX" bidirectional line)
+          (alternate "USART4_CTS" bidirectional line)
+          (alternate "USART4_NSS" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -22.86 180)
+          (length 2.54)
+          (name "PB8"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "47"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "CEC" bidirectional line)
+          (alternate "FDCAN1_RX" bidirectional line)
+          (alternate "I2C1_SCL" bidirectional line)
+          (alternate "I2S2_CK" bidirectional line)
+          (alternate "SPI2_SCK" bidirectional line)
+          (alternate "TIM15_BK" bidirectional line)
+          (alternate "TIM16_CH1" bidirectional line)
+          (alternate "TIM4_CH3" bidirectional line)
+          (alternate "USART3_TX" bidirectional line)
+          (alternate "USART6_TX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -25.4 180)
+          (length 2.54)
+          (name "PB9"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "48"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "DAC1_EXTI9" bidirectional line)
+          (alternate "FDCAN1_TX" bidirectional line)
+          (alternate "I2C1_SDA" bidirectional line)
+          (alternate "I2S2_WS" bidirectional line)
+          (alternate "IR_OUT" bidirectional line)
+          (alternate "SPI2_NSS" bidirectional line)
+          (alternate "TIM17_CH1" bidirectional line)
+          (alternate "TIM4_CH4" bidirectional line)
+          (alternate "UCPD2_FRSTX1" bidirectional line)
+          (alternate "UCPD2_FRSTX2" bidirectional line)
+          (alternate "USART3_RX" bidirectional line)
+          (alternate "USART6_RX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -27.94 180)
+          (length 2.54)
+          (name "PB10"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "22"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_IN11" bidirectional line)
+          (alternate "CEC" bidirectional line)
+          (alternate "COMP1_OUT" bidirectional line)
+          (alternate "I2C2_SCL" bidirectional line)
+          (alternate "I2S2_CK" bidirectional line)
+          (alternate "LPUART1_RX" bidirectional line)
+          (alternate "SPI2_SCK" bidirectional line)
+          (alternate "TIM2_CH3" bidirectional line)
+          (alternate "USART3_TX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -30.48 180)
+          (length 2.54)
+          (name "PB11"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "23"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_EXTI11" bidirectional line)
+          (alternate "ADC1_IN15" bidirectional line)
+          (alternate "COMP2_OUT" bidirectional line)
+          (alternate "I2C2_SDA" bidirectional line)
+          (alternate "I2S2_SD" bidirectional line)
+          (alternate "LPUART1_TX" bidirectional line)
+          (alternate "SPI2_MOSI" bidirectional line)
+          (alternate "TIM2_CH4" bidirectional line)
+          (alternate "USART3_RX" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -33.02 180)
+          (length 2.54)
+          (name "PB12"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "24"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "ADC1_IN16" bidirectional line)
+          (alternate "FDCAN2_RX" bidirectional line)
+          (alternate "I2C2_SMBA" bidirectional line)
+          (alternate "I2S2_WS" bidirectional line)
+          (alternate "LPUART1_DE" bidirectional line)
+          (alternate "LPUART1_RTS" bidirectional line)
+          (alternate "SPI2_NSS" bidirectional line)
+          (alternate "TIM15_BK" bidirectional line)
+          (alternate "TIM1_BK" bidirectional line)
+          (alternate "UCPD2_FRSTX1" bidirectional line)
+          (alternate "UCPD2_FRSTX2" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -35.56 180)
+          (length 2.54)
+          (name "PB13"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "25"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "FDCAN2_TX" bidirectional line)
+          (alternate "I2C2_SCL" bidirectional line)
+          (alternate "I2S2_CK" bidirectional line)
+          (alternate "LPUART1_CTS" bidirectional line)
+          (alternate "SPI2_SCK" bidirectional line)
+          (alternate "TIM15_CH1N" bidirectional line)
+          (alternate "TIM1_CH1N" bidirectional line)
+          (alternate "USART3_CTS" bidirectional line)
+          (alternate "USART3_NSS" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -38.1 180)
+          (length 2.54)
+          (name "PB14"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "26"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "I2C2_SDA" bidirectional line)
+          (alternate "I2S2_MCK" bidirectional line)
+          (alternate "SPI2_MISO" bidirectional line)
+          (alternate "TIM15_CH1" bidirectional line)
+          (alternate "TIM1_CH2N" bidirectional line)
+          (alternate "UCPD1_FRSTX1" bidirectional line)
+          (alternate "UCPD1_FRSTX2" bidirectional line)
+          (alternate "USART3_CK" bidirectional line)
+          (alternate "USART3_DE" bidirectional line)
+          (alternate "USART3_RTS" bidirectional line)
+          (alternate "USART6_CK" bidirectional line)
+          (alternate "USART6_DE" bidirectional line)
+          (alternate "USART6_RTS" bidirectional line))
+        (pin bidirectional line
+          (at 27.94 -40.64 180)
+          (length 2.54)
+          (name "PB15"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "27"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (alternate "I2S2_SD" bidirectional line)
+          (alternate "RTC_REFIN" bidirectional line)
+          (alternate "SPI2_MOSI" bidirectional line)
+          (alternate "TIM15_CH1N" bidirectional line)
+          (alternate "TIM15_CH2" bidirectional line)
+          (alternate "TIM1_CH3N" bidirectional line)
+          (alternate "UCPD1_CC2" bidirectional line)
+          (alternate "USART6_CTS" bidirectional line)
+          (alternate "USART6_NSS" bidirectional line)))
+      (embedded_fonts no)))
+  (symbol
+    (lib_id "Device:C")
+    (at 111.76 154.94 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "5e480819-dec9-8262-816a-ac0287823a18")
+    (property "Reference" "C1"
+      (at 116.84 146.05 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "100nF"
+      (at 116.84 148.59 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+      (at 111.76 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "e49271c7-0685-8b62-939f-e168e34960a3"))
+    (pin "2"
+      (uuid "8fcfea1a-0fef-8908-97e8-0978d220568a"))
+    (instances
+      (project "STM32G0B1_Core_Breakout_RevA_20261216_100856"
+        (path "/86fc6262-7749-84b7-9cb5-125e0d36846f"
+          (reference "C1")
+          (unit 1)))))
+  (label "3V3"
+    (at 111.76 151.13 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "e9933843-9fbc-8e6c-922b-2b3164d28730"))
+  (label "GND"
+    (at 111.76 158.75 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "ce23e416-0975-8f09-b532-7aa53327b175"))
+  (symbol
+    (lib_id "Device:C")
+    (at 142.24 154.94 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "f616a85f-b7aa-8459-b412-7cd66dc9a284")
+    (property "Reference" "C2"
+      (at 147.32 146.05 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "4.7uF"
+      (at 147.32 148.59 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+      (at 142.24 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "d4547e80-f28d-8288-8a37-7ff31550f4eb"))
+    (pin "2"
+      (uuid "d0b38ab4-4ae3-8afe-b8c1-7f5afc7aa689"))
+    (instances
+      (project "STM32G0B1_Core_Breakout_RevA_20261216_100856"
+        (path "/86fc6262-7749-84b7-9cb5-125e0d36846f"
+          (reference "C2")
+          (unit 1)))))
+  (label "3V3"
+    (at 142.24 151.13 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "71f9020d-1c1b-82c4-b7e7-c9f1fc80d9ca"))
+  (label "GND"
+    (at 142.24 158.75 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "cb65a0a8-886d-8595-991d-f362d6a92a93"))
+  (symbol
+    (lib_id "Device:C")
+    (at 171.45 154.94 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "a8813a05-657e-852d-851b-adeddf821e60")
+    (property "Reference" "C3"
+      (at 176.53 146.05 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "100nF"
+      (at 176.53 148.59 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+      (at 171.45 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 171.45 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 171.45 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 171.45 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 171.45 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 171.45 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 171.45 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 171.45 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 171.45 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 171.45 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 171.45 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "d3549b6e-4b2e-8b10-9749-475f8c5af734"))
+    (pin "2"
+      (uuid "88e9c842-ac24-8f25-8b8d-09800eca4e32"))
+    (instances
+      (project "STM32G0B1_Core_Breakout_RevA_20261216_100856"
+        (path "/86fc6262-7749-84b7-9cb5-125e0d36846f"
+          (reference "C3")
+          (unit 1)))))
+  (label "3V3"
+    (at 171.45 151.13 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "b6ebf1cd-4169-8066-bbe4-8a37c35cf919"))
+  (label "GND"
+    (at 171.45 158.75 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "4c18207e-f56c-87e5-b773-36fef9a46155"))
+  (symbol
+    (lib_id "Device:C")
+    (at 111.76 179.07 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "87d648de-5bdc-852e-8fd8-637db7ff3c18")
+    (property "Reference" "C4"
+      (at 116.84 170.18 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "1uF"
+      (at 116.84 172.72 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+      (at 111.76 184.15 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 111.76 179.07 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 111.76 179.07 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 111.76 179.07 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 111.76 179.07 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 111.76 179.07 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 111.76 179.07 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 111.76 179.07 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 111.76 179.07 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 111.76 179.07 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 111.76 179.07 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "197b19e3-53c4-8d63-88ae-5f807d92f643"))
+    (pin "2"
+      (uuid "cc3364e2-d0e0-804e-b36c-40968dc09030"))
+    (instances
+      (project "STM32G0B1_Core_Breakout_RevA_20261216_100856"
+        (path "/86fc6262-7749-84b7-9cb5-125e0d36846f"
+          (reference "C4")
+          (unit 1)))))
+  (label "3V3"
+    (at 111.76 175.26 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "d19c4fe3-8ff2-8785-8b75-ec7e798c6bef"))
+  (label "GND"
+    (at 111.76 182.88 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "821c3156-a3d5-830f-92fb-a406ef2a67e4"))
+  (symbol
+    (lib_id "Connector_Generic:Conn_01x02")
+    (at 219.71 87.63 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "ca7d905a-4375-82c8-9377-d1b5a7ca7365")
+    (property "Reference" "J1"
+      (at 224.79 82.55 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "3V3 INPUT"
+      (at 224.79 85.09 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+      (at 219.71 92.71 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "08b6178b-ac85-8623-a301-a3f2689247a0"))
+    (pin "2"
+      (uuid "93c48ac8-3fd7-8e24-b395-9142cd44505a"))
+    (instances
+      (project "STM32G0B1_Core_Breakout_RevA_20261216_100856"
+        (path "/86fc6262-7749-84b7-9cb5-125e0d36846f"
+          (reference "J1")
+          (unit 1)))))
+  (label "3V3"
+    (at 214.63 87.63 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "cefb8276-f1fa-8a68-89c3-42f980182a9e"))
+  (label "GND"
+    (at 214.63 90.17 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "472247ef-6644-8add-8397-4efffe6955fc"))
+  (symbol
+    (lib_id "Connector_Generic:Conn_01x05")
+    (at 219.71 160.02 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "3117923a-4a42-843b-9356-cd423ac08be5")
+    (property "Reference" "J2"
+      (at 224.79 149.86 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "SWD"
+      (at 224.79 152.4 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical"
+      (at 219.71 165.1 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "d06fca35-9679-84b3-b21f-8aa2a3125c64"))
+    (pin "2"
+      (uuid "51c6022c-88c1-88c8-aec7-ea35e4aa3c7c"))
+    (pin "3"
+      (uuid "0d3d86ff-5c07-8af0-b2d5-3897d13432f0"))
+    (pin "4"
+      (uuid "646a975f-2c41-815a-9ffa-7aee2349575a"))
+    (pin "5"
+      (uuid "f0d279a2-cbfa-84e7-9737-6529c56da87f"))
+    (instances
+      (project "STM32G0B1_Core_Breakout_RevA_20261216_100856"
+        (path "/86fc6262-7749-84b7-9cb5-125e0d36846f"
+          (reference "J2")
+          (unit 1)))))
+  (label "3V3"
+    (at 214.63 154.94 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "3d681775-60d6-8651-a8a8-ca0678a6c8dc"))
+  (label "GND"
+    (at 214.63 157.48 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "4102a246-1f72-8e2e-9541-5b9095ccb919"))
+  (label "SWDIO"
+    (at 214.63 160.02 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "9ef56684-3ad2-8295-a69c-966db4d69dc1"))
+  (label "SWCLK_BOOT0"
+    (at 214.63 162.56 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "a8b73949-d47a-8174-9449-b4374e658571"))
+  (label "NRST"
+    (at 214.63 165.1 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "16e4e4b8-89a8-8dc0-88f5-64dc42e735c8"))
+  (symbol
+    (lib_id "Connector_Generic:Conn_01x04")
+    (at 257.81 87.63 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "58a172ba-8b83-8a72-bb0a-f1278fce1602")
+    (property "Reference" "J3"
+      (at 262.89 80.01 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "UART2"
+      (at 262.89 82.55 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+      (at 257.81 92.71 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 257.81 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 257.81 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 257.81 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 257.81 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 257.81 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 257.81 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 257.81 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 257.81 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 257.81 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 257.81 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "041f2317-36c7-864a-a62c-7ca7de966bf1"))
+    (pin "2"
+      (uuid "444e009a-afb7-8b7d-8ff5-af1dd55ca7d7"))
+    (pin "3"
+      (uuid "10fb45bf-7d42-8b97-915f-610bd410d167"))
+    (pin "4"
+      (uuid "6b85f840-ffeb-84eb-ab74-526df249073b"))
+    (instances
+      (project "STM32G0B1_Core_Breakout_RevA_20261216_100856"
+        (path "/86fc6262-7749-84b7-9cb5-125e0d36846f"
+          (reference "J3")
+          (unit 1)))))
+  (label "3V3"
+    (at 252.73 85.09 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "4a14cee1-cebf-86ab-8ff7-59b4fec8f775"))
+  (label "GND"
+    (at 252.73 87.63 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "2e15c5ea-f5d9-8afa-b5fb-ae58917a8f9f"))
+  (label "USART2_TX"
+    (at 252.73 90.17 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "83c8912d-9706-890d-91dc-9eaeed0c2c8a"))
+  (label "USART2_RX"
+    (at 252.73 92.71 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "8f204df1-760d-87ab-8fca-700d4ea8bf73"))
+  (symbol
+    (lib_id "Connector_Generic:Conn_01x04")
+    (at 257.81 160.02 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "56d5009c-60c2-8d32-b887-6901c4b4be1d")
+    (property "Reference" "J4"
+      (at 262.89 152.4 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "I2C1"
+      (at 262.89 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+      (at 257.81 165.1 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 257.81 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 257.81 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 257.81 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 257.81 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 257.81 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 257.81 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 257.81 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 257.81 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 257.81 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 257.81 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "c098de9c-6afd-83fd-9493-57446c3b95fd"))
+    (pin "2"
+      (uuid "db23cc5a-92bc-8309-a29b-c238a3d41bee"))
+    (pin "3"
+      (uuid "e22f3514-cfc2-85b8-a315-8b92449a3285"))
+    (pin "4"
+      (uuid "63610dc6-030a-8465-a77b-aa5cc2c28a7c"))
+    (instances
+      (project "STM32G0B1_Core_Breakout_RevA_20261216_100856"
+        (path "/86fc6262-7749-84b7-9cb5-125e0d36846f"
+          (reference "J4")
+          (unit 1)))))
+  (label "3V3"
+    (at 252.73 157.48 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "7eb3a97a-8bf9-8cc6-8a2e-eeee9eaa7f4f"))
+  (label "GND"
+    (at 252.73 160.02 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "47d47b93-4f7e-8eff-955b-0854a73c6e9e"))
+  (label "I2C1_SCL"
+    (at 252.73 162.56 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "670f90d5-383c-8941-b84f-02b512d9c30b"))
+  (label "I2C1_SDA"
+    (at 252.73 165.1 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "72e2124c-4c1d-8a3f-9eab-281f95e7b0b4"))
+  (symbol
+    (lib_id "Connector_Generic:Conn_01x06")
+    (at 295.91 87.63 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "78ff56ec-d8bf-8399-9017-27b466807993")
+    (property "Reference" "J5"
+      (at 300.99 77.47 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "SPI1"
+      (at 300.99 80.01 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical"
+      (at 295.91 92.71 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 295.91 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 295.91 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 295.91 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 295.91 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 295.91 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 295.91 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 295.91 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 295.91 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 295.91 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 295.91 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "742bfc1a-9a17-84fa-a628-034a149a42c3"))
+    (pin "2"
+      (uuid "b86ad53e-8c89-84ee-bba5-494b26652468"))
+    (pin "3"
+      (uuid "e5404207-1a10-83a7-8b4c-72a9a215d606"))
+    (pin "4"
+      (uuid "f369f5e1-bd80-8790-8bf8-d85a720b233f"))
+    (pin "5"
+      (uuid "56635894-1a18-8b08-868f-db81798a903e"))
+    (pin "6"
+      (uuid "874f5cf3-86b3-8be5-932f-bd481b2229e9"))
+    (instances
+      (project "STM32G0B1_Core_Breakout_RevA_20261216_100856"
+        (path "/86fc6262-7749-84b7-9cb5-125e0d36846f"
+          (reference "J5")
+          (unit 1)))))
+  (label "3V3"
+    (at 290.83 82.55 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "7706bf8d-cca6-8787-b423-b130e23a64f3"))
+  (label "GND"
+    (at 290.83 85.09 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "892cd83d-a2e0-88cf-b136-2f42b7375d64"))
+  (label "SPI1_SCK"
+    (at 290.83 87.63 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "a52cf105-02e9-899d-ac75-a50b7b0f5c73"))
+  (label "SPI1_MISO"
+    (at 290.83 90.17 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "6e5ac4b1-18f9-8df3-92a2-fac6f4bcd76b"))
+  (label "SPI1_MOSI"
+    (at 290.83 92.71 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "97b3685f-c36b-85a3-8e30-dbe5b69197d7"))
+  (label "SPI1_NSS"
+    (at 290.83 95.25 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "0cfc9e05-7ba3-80ca-80fe-432621412d1e"))
+  (symbol
+    (lib_id "Connector_Generic:Conn_01x08")
+    (at 295.91 160.02 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "2b972b4e-33e5-8de4-ae1e-c31dbfb3ae0c")
+    (property "Reference" "J6"
+      (at 300.99 147.32 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "GPIO A"
+      (at 300.99 149.86 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical"
+      (at 295.91 165.1 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 295.91 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 295.91 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 295.91 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 295.91 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 295.91 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 295.91 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 295.91 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 295.91 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 295.91 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 295.91 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "98852e8c-9c02-8b7c-9d2e-c0f27e606908"))
+    (pin "2"
+      (uuid "6d34a547-0139-8f34-9ba0-94dbb4b60c86"))
+    (pin "3"
+      (uuid "b62101b0-a26c-86a4-a31a-cd6c3c7e9fdc"))
+    (pin "4"
+      (uuid "e3f10d68-3ab5-83d9-b309-4ba7a382cc18"))
+    (pin "5"
+      (uuid "84ad2f7c-21bf-889b-a6ad-fa47dfe45070"))
+    (pin "6"
+      (uuid "f27fb5cc-b39e-82ac-82af-1039eb4716a3"))
+    (pin "7"
+      (uuid "3f8b7748-4d52-8f18-a9be-6037589ad774"))
+    (pin "8"
+      (uuid "b59502b6-1fa6-8103-ba52-1d485a4c4bdb"))
+    (instances
+      (project "STM32G0B1_Core_Breakout_RevA_20261216_100856"
+        (path "/86fc6262-7749-84b7-9cb5-125e0d36846f"
+          (reference "J6")
+          (unit 1)))))
+  (label "GPIO_PA0"
+    (at 290.83 152.4 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "38209eec-cc37-8ddd-b6d2-9acea8b0ac36"))
+  (label "GPIO_PA1"
+    (at 290.83 154.94 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "09adc4c4-754a-892c-8200-0e5b6245e273"))
+  (label "GPIO_PA8"
+    (at 290.83 157.48 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "564705f3-764d-85dd-852f-ff51f7a2c94e"))
+  (label "GPIO_PA9"
+    (at 290.83 160.02 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "50d2fa5b-2cde-8f0b-8fc7-91bafd549586"))
+  (label "GPIO_PA10"
+    (at 290.83 162.56 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "3428ea3b-af0f-8e82-9967-1c12aa7bc546"))
+  (label "GPIO_PA15"
+    (at 290.83 165.1 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "097b10a6-7f23-872f-bb23-56745a52145c"))
+  (label "GPIO_PB0"
+    (at 290.83 167.64 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "b80e659b-8610-8c1a-91ce-34c4ad85b9b6"))
+  (label "GPIO_PB1"
+    (at 290.83 170.18 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "470f99e0-c510-8832-b370-dbe4c21497ad"))
+  (symbol
+    (lib_id "Connector_Generic:Conn_01x08")
+    (at 334.01 87.63 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "7d2d56ef-7881-8aab-8a18-6d57d3720b43")
+    (property "Reference" "J7"
+      (at 339.09 74.93 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "GPIO B"
+      (at 339.09 77.47 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical"
+      (at 334.01 92.71 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 334.01 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 334.01 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 334.01 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 334.01 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 334.01 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 334.01 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 334.01 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 334.01 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 334.01 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 334.01 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "ec27405f-63e8-8625-8907-da8156d428f5"))
+    (pin "2"
+      (uuid "d9e3a56b-e18a-875c-b2bf-1d415110edfc"))
+    (pin "3"
+      (uuid "1d9f978e-3715-8f88-b689-2ba3ac748931"))
+    (pin "4"
+      (uuid "3302d1f1-ee65-85cb-a481-457d79b4e845"))
+    (pin "5"
+      (uuid "7d793186-7fea-877c-bb5f-0b9a954a5316"))
+    (pin "6"
+      (uuid "4dac1e99-5a21-8a10-8b3f-c17965e228ce"))
+    (pin "7"
+      (uuid "cd0af635-828f-83f8-8328-21ea723b051a"))
+    (pin "8"
+      (uuid "cba2a176-dba3-863c-8d5d-3a3a96aee670"))
+    (instances
+      (project "STM32G0B1_Core_Breakout_RevA_20261216_100856"
+        (path "/86fc6262-7749-84b7-9cb5-125e0d36846f"
+          (reference "J7")
+          (unit 1)))))
+  (label "GPIO_PB2"
+    (at 328.93 80.01 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "4f4c2a0a-ceca-8aec-96e3-e1d5a1d1c908"))
+  (label "GPIO_PB10"
+    (at 328.93 82.55 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "26b2e370-8dc9-88b5-9fac-b2bbfe77d027"))
+  (label "GPIO_PB11"
+    (at 328.93 85.09 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "4c58bd87-3a72-8b18-b6e4-fdd0e5a0c3ad"))
+  (label "GPIO_PB12"
+    (at 328.93 87.63 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "d9eadce9-6269-8ac1-9838-fb1f7effdc68"))
+  (label "GPIO_PB13"
+    (at 328.93 90.17 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "ec01ee8f-0be4-8e43-81e0-2bc8b1751f85"))
+  (label "GPIO_PB14"
+    (at 328.93 92.71 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "de4394d2-bba8-81b0-ab49-9891928b3401"))
+  (label "GPIO_PB15"
+    (at 328.93 95.25 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "3761d0e1-5937-8ccb-9c29-0a41fdc7e371"))
+  (label "GPIO_PC6"
+    (at 328.93 97.79 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "f2927c9b-2b1b-87bf-8fc1-1144d9c847a2"))
+  (symbol
+    (lib_id "Connector_Generic:Conn_01x08")
+    (at 334.01 160.02 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "4a34bb63-a6b3-8d3d-a10b-5f5076881592")
+    (property "Reference" "J8"
+      (at 339.09 147.32 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "GPIO C"
+      (at 339.09 149.86 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical"
+      (at 334.01 165.1 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 334.01 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 334.01 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 334.01 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 334.01 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 334.01 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 334.01 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 334.01 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 334.01 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 334.01 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 334.01 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "be7c9c2e-db7d-8438-b50d-9f18a3d23039"))
+    (pin "2"
+      (uuid "0379f963-c91a-805e-8876-8fa8358f9105"))
+    (pin "3"
+      (uuid "cd95fe9c-6e0c-8de8-baae-2b4b13d27382"))
+    (pin "4"
+      (uuid "4ffbaadd-cfc5-8067-8b8b-65085a37c126"))
+    (pin "5"
+      (uuid "495a51f4-e932-84de-97b1-bf7bfa663c7d"))
+    (pin "6"
+      (uuid "e96398d1-6e0c-8550-a85b-d658e7baf056"))
+    (pin "7"
+      (uuid "21024bc3-2e29-8bd1-8ea2-fcb4edb67939"))
+    (pin "8"
+      (uuid "4a3dd9ce-dcde-82a8-a7f8-76e0bc6101b2"))
+    (instances
+      (project "STM32G0B1_Core_Breakout_RevA_20261216_100856"
+        (path "/86fc6262-7749-84b7-9cb5-125e0d36846f"
+          (reference "J8")
+          (unit 1)))))
+  (label "GPIO_PC7"
+    (at 328.93 152.4 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "1e146c1e-0641-81e7-9bf2-bc182472bc35"))
+  (label "GPIO_PD0"
+    (at 328.93 154.94 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "b0b87f94-755d-824f-bb2b-867faccd6b20"))
+  (label "GPIO_PD1"
+    (at 328.93 157.48 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "bac7d8a8-55b1-8ba9-b57e-f9653fdb8b4f"))
+  (label "GPIO_PD2"
+    (at 328.93 160.02 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "e0d2dff5-5a63-8cab-8b84-6e9f726068f3"))
+  (label "GPIO_PD3"
+    (at 328.93 162.56 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "00526071-7154-88dc-8b9a-9aab5c764a7c"))
+  (label "GPIO_PB3"
+    (at 328.93 165.1 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "485af001-38a1-8e0e-b3fe-c37a0b617e3e"))
+  (label "GPIO_PB4"
+    (at 328.93 167.64 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "3f0f2f8c-ace8-8abc-8c64-96f7fb6a8efd"))
+  (label "GPIO_PB5"
+    (at 328.93 170.18 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "8f4b23ea-126b-81c3-abd8-62f3f89cfd74"))
+  (symbol
+    (lib_id "MCU_ST_STM32G0:STM32G0B1C_B-C-E_Tx")
+    (at 129.54 100.33 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "5ddc07c0-bc40-8f43-a5c7-1c2c31540f89")
+    (property "Reference" "U1"
+      (at 162.56 46.99 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "STM32G0B1CBT6"
+      (at 162.56 49.53 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Package_QFP:LQFP-48_7x7mm_P0.5mm"
+      (at 129.54 105.41 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "https://www.st.com/resource/en/datasheet/stm32g0b1cb.pdf"
+      (at 129.54 100.33 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" "stm32g0b1cbt6"
+      (at 129.54 100.33 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" "STMicroelectronics"
+      (at 129.54 100.33 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" "STM32G0B1CBT6"
+      (at 129.54 100.33 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 129.54 100.33 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" "https://www.st.com/resource/en/datasheet/stm32g0b1cb.pdf"
+      (at 129.54 100.33 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" "STM32G0B1xB/xC/xE DS13560 Rev 6"
+      (at 129.54 100.33 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 129.54 100.33 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 129.54 100.33 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 129.54 100.33 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "LCSC" "C2847904"
+      (at 129.54 100.33 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "5"
+      (uuid "9add8a0a-46ab-8433-91f9-327e27db3af4"))
+    (pin "8"
+      (uuid "2b00bc97-684e-836c-aaaf-72f8bd493ee2"))
+    (pin "9"
+      (uuid "8491adea-1de3-834f-bcfa-11542715c7dd"))
+    (pin "10"
+      (uuid "9588d30b-5a13-8d94-b9ff-21cf47233acd"))
+    (pin "38"
+      (uuid "8e7ccf7c-2e43-8869-aaa6-9ff496721098"))
+    (pin "39"
+      (uuid "2b3e28a9-5a3c-86a1-aabd-05b6cc80b70f"))
+    (pin "40"
+      (uuid "5ca14c8d-9de6-8cd1-8265-79685c9f2d73"))
+    (pin "41"
+      (uuid "50fddd4b-5dc7-8a14-aabf-f09b27a40474"))
+    (pin "30"
+      (uuid "82f3fb73-bee9-845f-b09e-f673e94f0c9f"))
+    (pin "31"
+      (uuid "853f2a24-5acb-842a-9029-4e440f162d12"))
+    (pin "1"
+      (uuid "1a175e22-3ee0-8fef-bbdc-c8a7ecc34f07"))
+    (pin "2"
+      (uuid "5f40c8a3-80c3-89ac-97ff-30bb55958fb0"))
+    (pin "3"
+      (uuid "3cd38ec3-3fa9-8435-8133-b385afe6e0a1"))
+    (pin "4"
+      (uuid "08853700-f617-85bc-93ad-c85227f5b678"))
+    (pin "7"
+      (uuid "ea062aa2-e0ea-86c0-8b7b-168f8bcc6887"))
+    (pin "6"
+      (uuid "de5355e6-d917-869b-b674-2e5af97a9583"))
+    (pin "11"
+      (uuid "defbc191-f64b-84f1-a142-43dac8a301e2"))
+    (pin "12"
+      (uuid "16338404-929d-88c5-a87f-fdaeff9a80f4"))
+    (pin "13"
+      (uuid "b31a507f-2e26-8a5b-8db5-f4acedac2020"))
+    (pin "14"
+      (uuid "839d8b9a-2aa9-884d-aa3a-bd888cac28eb"))
+    (pin "15"
+      (uuid "9a86ef7f-972d-875f-ba8a-7fce8d3b81f4"))
+    (pin "16"
+      (uuid "6239a3a6-149c-8a30-9279-d3cd8f40c2f5"))
+    (pin "17"
+      (uuid "fb1b3b39-2dda-88ed-8db2-0d382f32ed58"))
+    (pin "18"
+      (uuid "48ca04a1-d68a-8ee6-9081-0b8f1439f11d"))
+    (pin "28"
+      (uuid "06420986-edd9-810c-a29e-6766c2eb3531"))
+    (pin "33"
+      (uuid "bc9d9ad7-6edb-8e33-aee7-73255a70b66f"))
+    (pin "29"
+      (uuid "e9ac292b-43b2-8a27-bd0c-20ac3c24dd04"))
+    (pin "34"
+      (uuid "8a764ed8-267e-860c-b918-72436758c23d"))
+    (pin "32"
+      (uuid "07141d36-1585-815c-972c-a9b0c5cd238c"))
+    (pin "35"
+      (uuid "29d18e61-bc6f-8dbe-a5ed-254e6956d0d5"))
+    (pin "36"
+      (uuid "5219795f-d74a-8f4d-83fa-e0fb2387c841"))
+    (pin "37"
+      (uuid "75db8e35-5ee3-872b-bb4a-7e205ad077f8"))
+    (pin "19"
+      (uuid "76a39191-1f48-8c79-b660-4113d3b417ed"))
+    (pin "20"
+      (uuid "b850954d-0218-86f8-b18a-08cbc5623cfe"))
+    (pin "21"
+      (uuid "75ddc519-722a-85de-bd16-83f3a7b0e91a"))
+    (pin "42"
+      (uuid "38b1d364-eec7-8492-99b0-af01b0b1dbf0"))
+    (pin "43"
+      (uuid "975f1abd-d6b4-89d8-b764-1c11968d4e89"))
+    (pin "44"
+      (uuid "db4f4bc3-27e0-8eee-b15f-7b6bc47ab9c8"))
+    (pin "45"
+      (uuid "52ff4ccd-3154-80d5-98dc-1f800bb09bfa"))
+    (pin "46"
+      (uuid "de82a689-3afd-83e3-8ead-9a7627e1b095"))
+    (pin "47"
+      (uuid "308f24ed-ffc6-8020-a73e-a2b0df1856aa"))
+    (pin "48"
+      (uuid "3eac9fc3-aa31-86f3-b8a2-e67b0a6088d3"))
+    (pin "22"
+      (uuid "3d0e7dbb-b85a-884b-b92c-325252107d0c"))
+    (pin "23"
+      (uuid "dfb69193-b4c5-8338-b2b0-a365a7b8e3d4"))
+    (pin "24"
+      (uuid "968a0774-6031-8b1b-b72b-38c811234022"))
+    (pin "25"
+      (uuid "cb3c0926-e075-8780-965c-99e9c05f1ec0"))
+    (pin "26"
+      (uuid "de5f1151-9792-8cd0-93e4-55b5516e9c2f"))
+    (pin "27"
+      (uuid "48cdacc5-704e-8578-ad73-8157bd9530d5"))
+    (instances
+      (project "STM32G0B1_Core_Breakout_RevA_20261216_100856"
+        (path "/86fc6262-7749-84b7-9cb5-125e0d36846f"
+          (reference "U1")
+          (unit 1)))))
+  (label "3V3"
+    (at 101.6 59.69 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "9c37f3d6-b20a-8670-ae4a-090c2bb8926d"))
+  (no_connect
+    (at 101.6 64.77)
+    (uuid "9fbbd963-69ca-8374-8a45-03db79a5c83a"))
+  (no_connect
+    (at 101.6 67.31)
+    (uuid "096430ba-0a4d-8a18-b8ea-fb348235d82d"))
+  (label "NRST"
+    (at 101.6 69.85 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "085ff640-24bc-85cd-8676-023a0aa966c9"))
+  (label "GPIO_PD0"
+    (at 101.6 74.93 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "9e5a89d8-7b22-8c91-a2cf-d54501514240"))
+  (label "GPIO_PD1"
+    (at 101.6 77.47 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "a3b3ced9-5fdc-8107-ba18-4d5cbfa0220e"))
+  (label "GPIO_PD2"
+    (at 101.6 80.01 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "5c5c44c9-e1bf-8207-a45e-fa078d87d619"))
+  (label "GPIO_PD3"
+    (at 101.6 82.55 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "0246e3dd-c0b3-8417-9efe-c340ce882668"))
+  (label "GPIO_PC6"
+    (at 101.6 87.63 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "04432787-b764-849e-958a-1496cb6e8032"))
+  (label "GPIO_PC7"
+    (at 101.6 90.17 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "7b242b2e-6f46-8688-bf73-1f5e71d35598"))
+  (no_connect
+    (at 101.6 92.71)
+    (uuid "a531056e-999f-82a3-8db6-5570e5ed59f3"))
+  (no_connect
+    (at 101.6 95.25)
+    (uuid "7e3efc78-6c8b-82b2-b713-680870bc3e2a"))
+  (no_connect
+    (at 101.6 97.79)
+    (uuid "41fc2307-1eeb-8a54-a8a2-006b37513ef6"))
+  (label "3V3"
+    (at 129.54 52.07 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "38acf1a1-b801-8e9e-a83b-a54ed74d2d0d"))
+  (label "GND"
+    (at 129.54 148.59 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "5eab13f6-d330-82d2-a2db-ec7478845c0e"))
+  (label "3V3"
+    (at 132.08 52.07 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "5783c91b-0627-84fe-8e14-93b6b30f88b6"))
+  (label "GPIO_PA0"
+    (at 157.48 59.69 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "1940f88d-b775-8e11-9a4c-3a9019da48f5"))
+  (label "GPIO_PA1"
+    (at 157.48 62.23 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "26d227a6-63f2-81b4-9b06-1afa6a5218ab"))
+  (label "USART2_TX"
+    (at 157.48 64.77 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "ce3fe038-53d7-876d-a57d-49ca385a3e2b"))
+  (label "USART2_RX"
+    (at 157.48 67.31 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "5e073a6e-bb3c-89ec-9c46-666b4e2a7a90"))
+  (label "SPI1_NSS"
+    (at 157.48 69.85 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "6064c406-9f0a-8bee-a15a-00aa4a314371"))
+  (label "SPI1_SCK"
+    (at 157.48 72.39 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "5982751d-5ab4-8737-87bc-951adfd2b7c5"))
+  (label "SPI1_MISO"
+    (at 157.48 74.93 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "87738439-05e5-8b66-b5e5-aa6b6551d996"))
+  (label "SPI1_MOSI"
+    (at 157.48 77.47 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "bd44371e-c433-860b-9dfb-1f8a30c73a82"))
+  (label "GPIO_PA8"
+    (at 157.48 80.01 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "7d7f54f7-0b07-8903-bdfa-d0ed7c4a8e20"))
+  (no_connect
+    (at 157.48 82.55)
+    (uuid "6c537f9a-0d4c-8bca-add0-e4dfedadefc7"))
+  (label "GPIO_PA9"
+    (at 157.48 85.09 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "07281424-8202-858f-a2d0-e708b5a5ceb2"))
+  (no_connect
+    (at 157.48 87.63)
+    (uuid "e62bfb26-c2ee-8e26-95cc-ed272bf51315"))
+  (label "GPIO_PA10"
+    (at 157.48 90.17 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "35f32b27-2392-8bb1-b5f3-5d024a1f4ce4"))
+  (label "SWDIO"
+    (at 157.48 92.71 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "3cc097d1-2a9a-83e8-850a-c88852fb744a"))
+  (label "SWCLK_BOOT0"
+    (at 157.48 95.25 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "b4c4b3e6-2677-8d96-bd26-11960451379d"))
+  (label "GPIO_PA15"
+    (at 157.48 97.79 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "2f28c02f-2d75-83dc-943c-f0630ee330b6"))
+  (label "GPIO_PB0"
+    (at 157.48 102.87 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "58e7c351-7d4d-8671-8e06-32e5752ff887"))
+  (label "GPIO_PB1"
+    (at 157.48 105.41 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "6aa79d68-084d-8080-8249-3d97fe86d3e3"))
+  (label "GPIO_PB2"
+    (at 157.48 107.95 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "be9d9aea-7a82-8f10-8b11-a7d06c978511"))
+  (label "GPIO_PB3"
+    (at 157.48 110.49 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "d30f4c10-0119-8e1b-baf6-007b01b474bb"))
+  (label "GPIO_PB4"
+    (at 157.48 113.03 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "95db6069-d96d-8d3a-ba15-d28dcd475a51"))
+  (label "GPIO_PB5"
+    (at 157.48 115.57 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "c52c8cb7-a78a-8b7f-b68c-ebbe012575e1"))
+  (label "I2C1_SCL"
+    (at 157.48 118.11 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "df5928b0-3411-8db1-91bb-44ef446af87e"))
+  (label "I2C1_SDA"
+    (at 157.48 120.65 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "9f3f0c22-61a7-8373-975f-9d8297342381"))
+  (no_connect
+    (at 157.48 123.19)
+    (uuid "b7fe2a07-c16a-8a90-a437-647d3aaa6f13"))
+  (no_connect
+    (at 157.48 125.73)
+    (uuid "66d81804-2994-805e-9b1b-5570a776340d"))
+  (label "GPIO_PB10"
+    (at 157.48 128.27 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "e580cd4d-284c-876c-9f78-7044293bb800"))
+  (label "GPIO_PB11"
+    (at 157.48 130.81 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "bc0c2160-3fdb-83ff-8125-8fcdc6d90ed0"))
+  (label "GPIO_PB12"
+    (at 157.48 133.35 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "5f844d21-9509-8fb7-ac82-f50b391b9d8f"))
+  (label "GPIO_PB13"
+    (at 157.48 135.89 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "bae347a4-d350-81eb-b417-05a8282d07fa"))
+  (label "GPIO_PB14"
+    (at 157.48 138.43 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "6d551866-ac5f-8b3b-97f4-e632bfd688e6"))
+  (label "GPIO_PB15"
+    (at 157.48 140.97 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "4b7bbce9-adc5-8d0f-96fc-dd97a3ffbcfa"))
+  (sheet_instances
+    (path "/"
+      (page "1")))
+  (embedded_fonts no))

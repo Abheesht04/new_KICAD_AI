@@ -1,0 +1,140 @@
+COPPER ENGINEERING / DFM REPORT
+Board: D:\cJSON-master\Copper_Windows_Fixes_v3\Copper_Windows_Fixes_v3\v2_src\generated_stm32\projects\STM32G0B1_Core_Breakout_RevA_20261216_100856\STM32G0B1_Core_Breakout_RevA_20261216_100856.kicad_pcb
+Verdict: UNVERIFIED
+PASS: 8  FAIL: 0  UNVERIFIED: 24  NOT_APPLICABLE: 0  INVALID_INPUT: 0  WARNINGS: 24
+
+REASON COUNTS:
+  CHECK_NOT_IMPLEMENTED: 12
+  CHECK_PASSED: 8
+  MODEL_COVERAGE_GAP: 1
+  MODEL_INCOMPLETE_CLEARANCE_OBJECTS: 3
+  MODEL_INCOMPLETE_EDGE_OR_COPPER_GEOMETRY: 1
+  MODEL_INCOMPLETE_IMPORTED_GEOMETRY: 7
+
+[UNVERIFIED] trace_min_1oz_2l / tracks reason=MODEL_INCOMPLETE_IMPORTED_GEOMETRY
+  Imported manufacturing-relevant geometry is not fully represented; absence of eligible objects cannot be proven.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] space_min_1oz_2l / tracks reason=MODEL_INCOMPLETE_CLEARANCE_OBJECTS
+  Fewer than two straight tracks exist and pad/via/zone/arc or imported geometry coverage is incomplete for clearance
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[PASS] drill_min_mech / pad_hole reason=CHECK_PASSED #8 @ (10.000000, 10.000000) mm measured 1.000000 mm / limit 0.150000 mm
+  Minimum measured drill dimension meets the limit
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] via_hole_min / vias reason=MODEL_INCOMPLETE_IMPORTED_GEOMETRY
+  Imported manufacturing-relevant geometry is not fully represented; absence of eligible objects cannot be proven.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] via_diameter_min / vias reason=MODEL_INCOMPLETE_IMPORTED_GEOMETRY
+  Imported manufacturing-relevant geometry is not fully represented; absence of eligible objects cannot be proven.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] via_annular_min / vias reason=MODEL_INCOMPLETE_IMPORTED_GEOMETRY
+  Imported manufacturing-relevant geometry is not fully represented; absence of eligible objects cannot be proven.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] npth_min / holes reason=MODEL_INCOMPLETE_IMPORTED_GEOMETRY
+  Imported manufacturing-relevant geometry is not fully represented; absence of eligible objects cannot be proven.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] pth_slot_2l / board reason=CHECK_NOT_IMPLEMENTED
+  Rule is present in the fabrication profile, but Copper has no implemented checker for this geometry/rule type.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] npth_slot / board reason=CHECK_NOT_IMPLEMENTED
+  Rule is present in the fabrication profile, but Copper has no implemented checker for this geometry/rule type.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] hole_hole_via / hole_pairs reason=MODEL_INCOMPLETE_IMPORTED_GEOMETRY
+  Imported manufacturing-relevant geometry is not fully represented; absence of eligible objects cannot be proven.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[PASS] hole_hole_pad / hole_pairs reason=CHECK_PASSED measured 0.450000 mm / limit 0.450000 mm
+  All tested hole pairs satisfy the edge-to-edge spacing rule
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[PASS] ar_2l_1oz_abs / pth_pad reason=CHECK_PASSED #8 @ (10.000000, 10.000000) mm measured 0.350000 mm / limit 0.180000 mm
+  Minimum conservative PTH annular ring meets this rule
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] ar_npth_recommended / board reason=CHECK_NOT_IMPLEMENTED
+  Rule is present in the fabrication profile, but Copper has no implemented checker for this geometry/rule type.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] smd_pad_pad / board reason=MODEL_INCOMPLETE_CLEARANCE_OBJECTS
+  Some copper shapes cannot be checked exactly
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[PASS] smd_pad_pad / pad_pairs reason=CHECK_PASSED
+  All supported different-net pairs satisfy clearance
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[PASS] smd_pad_min / smd_pad reason=CHECK_PASSED #53 @ (40.837500, 27.250000) mm measured 0.300000 mm / limit 0.250000 mm
+  Minimum SMD pad dimension meets the limit
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] pad_track / board reason=MODEL_INCOMPLETE_CLEARANCE_OBJECTS
+  Some copper shapes cannot be checked exactly
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] via_hole_track / board reason=CHECK_NOT_IMPLEMENTED
+  Rule is present in the fabrication profile, but Copper has no implemented checker for this geometry/rule type.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] pth_track / board reason=CHECK_NOT_IMPLEMENTED
+  Rule is present in the fabrication profile, but Copper has no implemented checker for this geometry/rule type.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] npth_track / board reason=CHECK_NOT_IMPLEMENTED
+  Rule is present in the fabrication profile, but Copper has no implemented checker for this geometry/rule type.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] mask_expansion_1to1 / board reason=CHECK_NOT_IMPLEMENTED
+  Rule is present in the fabrication profile, but Copper has no implemented checker for this geometry/rule type.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] mask_bridge_1oz / board reason=CHECK_NOT_IMPLEMENTED
+  Rule is present in the fabrication profile, but Copper has no implemented checker for this geometry/rule type.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] mask_to_trace / board reason=CHECK_NOT_IMPLEMENTED
+  Rule is present in the fabrication profile, but Copper has no implemented checker for this geometry/rule type.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] silk_line / board reason=CHECK_NOT_IMPLEMENTED
+  Rule is present in the fabrication profile, but Copper has no implemented checker for this geometry/rule type.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] silk_text_h / board reason=CHECK_NOT_IMPLEMENTED
+  Rule is present in the fabrication profile, but Copper has no implemented checker for this geometry/rule type.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] silk_pad / board reason=CHECK_NOT_IMPLEMENTED
+  Rule is present in the fabrication profile, but Copper has no implemented checker for this geometry/rule type.
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] edge_routed / board_copper reason=MODEL_COVERAGE_GAP
+  Edge-clearance coverage is incomplete for pads, vias, zones, arc tracks, and non-linear outlines
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] edge_routed / edge_clearance reason=MODEL_INCOMPLETE_EDGE_OR_COPPER_GEOMETRY
+  Copper exists but a complete supported Edge.Cuts and copper geometry pair is unavailable
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[PASS] board_min_dimension / board_outline reason=CHECK_PASSED measured 60.050000 mm / limit 3.000000 mm
+  Minimum board dimension meets limit
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[PASS] board_thickness_min / board_thickness reason=CHECK_PASSED measured 1.600000 mm / limit 0.400000 mm
+  Board thickness meets limit
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[PASS] board_thickness_max / board_thickness reason=CHECK_PASSED measured 1.600000 mm / limit 4.500000 mm
+  Board thickness meets limit
+  Source: https://jlcpcb.com/capabilities/Capabilities (retrieved 2026-11-19)
+
+[UNVERIFIED] NO_RULE / unmodelled_geometry reason=MODEL_INCOMPLETE_IMPORTED_GEOMETRY
+  KiCad contains manufacturing-relevant geometry not represented in the typed board model; retain and run native KiCad DRC
+

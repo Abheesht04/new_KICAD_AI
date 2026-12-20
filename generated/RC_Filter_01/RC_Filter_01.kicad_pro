@@ -1,0 +1,4 @@
+{
+  "meta": {"filename": "RC_Filter_01.kicad_pro", "version": 1},
+  "board": {"design_settings": {"meta": {"filename": "board_design_settings.json", "version": 2},"rules": {}}},
+  "net_settings": {"classes": [{"name":"Default","priority":2147483647,"track_width":0.2,"clearance":0.2,"via_diameter":0.6,"via_drill":0.3,"microvia_diameter":0.3,"microvia_drill":0.1,"diff_pair_width":0.2,"diff_pair_gap":0.25,"diff_pair_via_gap":0.25,"bus_width":12,"wire_width":6,"line_style":0,"tuning_profile":"","pcb_color":"rgba(0, 0, 0, 0.000)","schematic_color":"rgba(0, 0, 0, 0.000)"}], "netclass_assignments": {}, "netclass_patterns": [], "meta": {"version": 5}}}

@@ -1,0 +1,13 @@
+Copper R4 MSVC follow-up 2 verification
+
+Input: Copper_R4_Batch1_Msvc_Fixed_Complete_Source.zip (the exact archive reported by the owner)
+Changes: copper_cli.c C4701; test_r3.c, test_design_pipeline.c, test_r3_pipeline.c, test_intent_pipeline.c file I/O; source hygiene CTest.
+
+GCC Debug: 25/25 CTests passed.
+Clang 17 Debug: 25/25 CTests passed.
+Clang 17 Debug + ASan/UBSan: 25/25 CTests passed.
+R4 reproducibility CTest: passed.
+MSVC source hygiene CTest: passed.
+
+Native MSVC 19.51 / Visual Studio 18 build of this follow-up: NOT RUN in this Linux environment; owner retest required.
+No compiler warnings have been suppressed. /W4 /WX unchanged.

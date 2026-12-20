@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://copper.invalid/schemas/copper.portable-design-package.v1.schema.json",
+  "title": "Copper Portable Design Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "generator", "format_independent", "r3_intent"],
+  "properties": {
+    "schema": {"const": "copper.portable-design-package"},
+    "schema_version": {"const": 1},
+    "generator": {"const": "Copper V2"},
+    "format_independent": {"const": true},
+    "r3_intent": {"$ref": "copper.r3-engineering-intent.v1.schema.json"}
+  }
+}

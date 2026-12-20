@@ -1,0 +1,43 @@
+Copper Studio — KiCad Catalogue Extraction / Closed Pipeline Overlay
+
+REPLACEMENT FILES
+  CMakeLists.txt
+  copper_cli.c
+  catalogue_json.c
+  kicad_assets.c
+  kicad_assets.h
+  tools/copper_manus.py
+  tools/copper_manus_cli.py
+  tests/test_catalogue_assets.c
+  tests/test_copper_manus_cli.py
+
+NEW FILES
+  kicad_catalogue_extract.c
+  kicad_catalogue_extract.h
+  tools/copper_kicad_extract.py
+  tests/test_copper_kicad_extract.py
+  KICAD_CATALOGUE_EXTRACTION_AND_CLOSED_PIPELINE.md
+  examples/rc_filter/parts.csv
+  examples/rc_filter/models.json
+  examples/rc_filter/prompt.txt
+
+INSTALL
+  Extract this overlay into the v2_src root, preserving relative paths.
+  Then reconfigure CMake so the generated Visual Studio project includes
+  kicad_catalogue_extract.c:
+
+    cmake -S . -B build
+    cmake --build build --config Release
+
+  Run the Python and CTest suites before starting a Manus task.
+
+  No API key, generated build output, user project or full source archive is
+  included in this overlay.
+
+IMPORTANT EVIDENCE POLICY
+  KiCad-derived pin roles and exact unique pin-number/pad-number matches are
+  unverified library-derived evidence. KiCad does not encode a universal
+  symbol-pin-to-footprint-pad map and does not provide manufacturer electrical
+  ratings. The build command requires explicit --accept-inferred-kicad-maps
+  acknowledgement for inferred number matches. Missing/ambiguous assets remain
+  blocked.

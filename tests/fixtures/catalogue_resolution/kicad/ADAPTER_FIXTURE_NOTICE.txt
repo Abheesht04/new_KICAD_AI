@@ -1,0 +1,5 @@
+The Connector_Generic symbol and two-pin footprint in this folder are small,
+hand-authored test fixtures. They are not copied from a KiCad library and are
+not intended as production electrical or mechanical assets. Their only
+purpose is to exercise explicit symbol-pin-to-footprint-pad mapping in the
+R3-to-R4 adapter tests.

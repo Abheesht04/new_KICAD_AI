@@ -1,0 +1,16 @@
+{
+  "model": "llama3.2:latest",
+  "total_duration": 73416752100,
+  "eval_count": 1552,
+  "prompt_eval_count": 1453,
+  "done_reason": "stop",
+  "mode": "local_ollama",
+  "requested_model": "llama3.2:latest",
+  "request_sha256": "4b65b61fb718d311ceee8e013e6dbcb3cde0df155d7ad853791da8dcc33756b2",
+  "contract_sha256": "045103732b1d994829a912fdebaed2de7a7ad7e1fbad6966b69f5120912befa3",
+  "context": [],
+  "proposal_sha256": "a5d896bd6ebfe5b94dce37c8a2ef9d545a3c3ed2cb0549738ea59add7de49de2",
+  "native_exit": 1,
+  "engineering_validated": false,
+  "user_review_required": true
+}

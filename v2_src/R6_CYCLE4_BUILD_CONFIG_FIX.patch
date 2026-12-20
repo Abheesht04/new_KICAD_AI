@@ -1,0 +1,258 @@
+--- a/copper_cli_workflows.c
++++ b/copper_cli_workflows.c
+@@ -12,6 +12,7 @@
+ #include "filesystem.h"
+ #include "json_extractor.h"
+ #include "kicad_asset_resolver.h"
++#include "jlc_catalogue.h"
+ #include "netlist_verify.h"
+ #include "part_catalogue.h"
+ 
+@@ -20,6 +21,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <time.h>
+ 
+ /* Implemented by copper_cli.c; used by the check command. */
+ int copper_cli_user_connectivity_bridge(int argc, char **argv);
+@@ -27,6 +29,7 @@
+ #define CLI_WORKFLOW_MAX_CATALOGUES 8u
+ #define CLI_WORKFLOW_MAX_MODELS 64u
+ #define CLI_WORKFLOW_MAX_MODEL_PINS 4u
++#define CLI_WORKFLOW_MAX_SUPPLIER_CATALOGUES 8u
+ 
+ static const char *arg_value(int argc, char **argv, const char *name) {
+   for (int i = 2; i + 1 < argc; ++i)
+@@ -141,6 +144,25 @@
+   return CIRCUIT_ELEMENT_INVALID;
+ }
+ 
++static bool workflow_current_date_utc(char out[11]) {
++  time_t now = time(NULL);
++  struct tm utc;
++  if (now == (time_t)-1 || out == NULL)
++    return false;
++#ifdef _WIN32
++  if (gmtime_s(&utc, &now) != 0)
++    return false;
++#else
++  struct tm *utc_value = gmtime(&now);
++  if (utc_value == NULL)
++    return false;
++  utc = *utc_value;
++#endif
++  int written = snprintf(out, 11u, "%04d-%02d-%02d", utc.tm_year + 1900,
++                         utc.tm_mon + 1, utc.tm_mday);
++  return written == 10;
++}
++
+ typedef struct CliBuildConfig {
+   const char *r3_path;
+   int64_t board_width_nm;
+@@ -155,6 +177,9 @@
+   size_t catalogue_count;
+   CopperDesignPipelineModelTemplate *models;
+   size_t model_count;
++  JlcCatalogue *jlc_catalogues;
++  const JlcCatalogue **jlc_catalogue_views;
++  size_t supplier_catalogue_count;
+ } CliBuildConfig;
+ 
+ static bool parse_build_config(Arena *arena, const char *json,
+@@ -163,7 +188,8 @@
+                                size_t error_capacity) {
+   static const char *const root_keys[] = {
+       "schema",     "schema_version", "r3_intent", "board",
+-      "catalogues", "assets",         "models",    "require_verified_identity"};
++      "catalogues", "supplier_catalogues", "assets", "models",
++      "require_verified_identity"};
+   static const char *const board_keys[] = {"width_nm", "height_nm",
+                                            "maximum_components"};
+   static const char *const catalogue_keys[] = {"path", "source", "name",
+@@ -172,9 +198,12 @@
+                                            "copper_asset_root"};
+   static const char *const model_keys[] = {"reference", "model_id", "element",
+                                            "pins", "use_intent_value"};
++  static const char *const supplier_catalogue_keys[] = {
++      "provider", "path", "max_availability_age_days"};
+   CopperJsonDocument doc;
+   CopperJsonError json_error;
+   size_t board_token, catalogues_token, assets_token, models_token, token;
++  size_t supplier_catalogues_token;
+   const char *schema = NULL;
+   int64_t schema_version = 0;
+   memset(out, 0, sizeof(*out));
+@@ -332,6 +361,91 @@
+     out->catalogue_views[i].priority = (int32_t)priority;
+   }
+ 
++  supplier_catalogues_token =
++      copper_json_object_get(&doc, doc.root, "supplier_catalogues");
++  if (supplier_catalogues_token != COPPER_JSON_NO_TOKEN) {
++    if (doc.tokens[supplier_catalogues_token].type != COPPER_JSON_ARRAY ||
++        doc.tokens[supplier_catalogues_token].child_count >
++            CLI_WORKFLOW_MAX_SUPPLIER_CATALOGUES) {
++      (void)snprintf(error_text, error_capacity,
++                     "'supplier_catalogues' must be an array with at most %u offline supplier catalogues.",
++                     (unsigned)CLI_WORKFLOW_MAX_SUPPLIER_CATALOGUES);
++      return false;
++    }
++    out->supplier_catalogue_count =
++        doc.tokens[supplier_catalogues_token].child_count;
++    out->jlc_catalogues = (JlcCatalogue *)arena_alloc_array(
++        arena, sizeof(*out->jlc_catalogues),
++        out->supplier_catalogue_count ? out->supplier_catalogue_count : 1u);
++    out->jlc_catalogue_views = (const JlcCatalogue **)arena_alloc_array(
++        arena, sizeof(*out->jlc_catalogue_views),
++        out->supplier_catalogue_count ? out->supplier_catalogue_count : 1u);
++    if (!out->jlc_catalogues || !out->jlc_catalogue_views) {
++      (void)snprintf(error_text, error_capacity,
++                     "Out of memory for supplier catalogue configuration.");
++      return false;
++    }
++    memset(out->jlc_catalogues, 0,
++           sizeof(*out->jlc_catalogues) * out->supplier_catalogue_count);
++    memset(out->jlc_catalogue_views, 0,
++           sizeof(*out->jlc_catalogue_views) * out->supplier_catalogue_count);
++    char today[11];
++    if (out->supplier_catalogue_count != 0u &&
++        !workflow_current_date_utc(today)) {
++      (void)snprintf(error_text, error_capacity,
++                     "Could not determine UTC date for supplier snapshot freshness checks.");
++      return false;
++    }
++    for (size_t i = 0u; i < out->supplier_catalogue_count; ++i) {
++      size_t entry = copper_json_array_at(&doc, supplier_catalogues_token, i);
++      const char *provider = NULL, *catalogue_path = NULL;
++      int64_t max_age = 0;
++      if (entry == COPPER_JSON_NO_TOKEN ||
++          doc.tokens[entry].type != COPPER_JSON_OBJECT ||
++          !copper_json_object_keys_allowed(
++              &doc, entry, supplier_catalogue_keys,
++              sizeof(supplier_catalogue_keys) /
++                  sizeof(supplier_catalogue_keys[0])) ||
++          !token_string(&doc, entry, "provider", arena, &provider, true,
++                        error_text, error_capacity) ||
++          !token_string(&doc, entry, "path", arena, &catalogue_path, true,
++                        error_text, error_capacity) ||
++          !token_i64_required(&doc, entry, "max_availability_age_days",
++                              &max_age, error_text, error_capacity))
++        return false;
++      if (strcmp(provider, "jlcpcb") != 0) {
++        (void)snprintf(error_text, error_capacity,
++                       "supplier_catalogues[%zu].provider '%s' is unsupported; currently use 'jlcpcb'.",
++                       i, provider);
++        return false;
++      }
++      if (max_age < 1 || max_age > 3650) {
++        (void)snprintf(error_text, error_capacity,
++                       "supplier_catalogues[%zu].max_availability_age_days must be 1..3650.",
++                       i);
++        return false;
++      }
++      char resolved_path[FS_PATH_MAX];
++      if (!path_from_project(project_root, catalogue_path, resolved_path,
++                             sizeof(resolved_path))) {
++        (void)snprintf(error_text, error_capacity,
++                       "Supplier catalogue path does not exist or is invalid: %s",
++                       catalogue_path);
++        return false;
++      }
++      JlcCatalogueStatus supplier_status = jlc_catalogue_load(
++          resolved_path, arena, today, (uint32_t)max_age,
++          &out->jlc_catalogues[i]);
++      if (supplier_status != JLC_CATALOGUE_OK) {
++        (void)snprintf(error_text, error_capacity,
++                       "Offline JLC catalogue '%.180s' failed: %s.",
++                       resolved_path, jlc_catalogue_status_name(supplier_status));
++        return false;
++      }
++      out->jlc_catalogue_views[i] = &out->jlc_catalogues[i];
++    }
++  }
++
+   assets_token = copper_json_object_get(&doc, doc.root, "assets");
+   if (assets_token != COPPER_JSON_NO_TOKEN) {
+     if (doc.tokens[assets_token].type != COPPER_JSON_OBJECT ||
+@@ -865,6 +979,8 @@
+   adapter_options.maximum_components = config.maximum_components;
+   adapter_options.source_r3_json = (const char *)r3_bytes;
+   adapter_options.source_r3_json_length = r3_length;
++  adapter_options.jlc_catalogues = config.jlc_catalogue_views;
++  adapter_options.jlc_catalogue_count = config.supplier_catalogue_count;
+   CopperR3KicadAdapterResult adapter_result;
+   CopperR3KicadAdapterStatus adapter_status = copper_r3_kicad_adapter_compile(
+       &arena, &intent, &pipeline_result, &adapter_options, &adapter_result);
+@@ -1007,6 +1123,13 @@
+   printf("R4 adapter: %s | %s\n",
+          copper_r3_kicad_adapter_status_name(adapter_status),
+          adapter_result.message ? adapter_result.message : "");
++  if (adapter_result.supplier_catalogue_count != 0u) {
++    printf("JLCPCB offline sourcing: matched=%zu unsourced=%zu stale=%zu identity_conflicts=%zu\n",
++           adapter_result.supplier_matched_count,
++           adapter_result.supplier_unsourced_count,
++           adapter_result.supplier_stale_count,
++           adapter_result.supplier_identity_conflict_count);
++  }
+   printf("Candidate: R%06" PRIu64 " | generated project: %s\n",
+          candidate_revision, adapter_result.compiler.project_directory);
+   printf("Schematic: %s\nPCB: %s\nAdapter report: %s\n",
+--- a/tests/test_cli_build_e2e.cmake
++++ b/tests/test_cli_build_e2e.cmake
+@@ -30,6 +30,11 @@
+   "${copper_dir}/intents/voltage_divider.r3.json")
+ file(COPY "${COPPER_SOURCE_DIR}/tests/fixtures/design_pipeline/parts.sx"
+   DESTINATION "${copper_dir}/catalogues")
++file(MAKE_DIRECTORY "${copper_dir}/catalogues/jlcpcb")
++file(COPY "${COPPER_SOURCE_DIR}/catalogues/jlcpcb_poc/parts.sx"
++  DESTINATION "${copper_dir}/catalogues/jlcpcb")
++file(COPY "${COPPER_SOURCE_DIR}/catalogues/jlcpcb_poc/jlc_parts.sx"
++  DESTINATION "${copper_dir}/catalogues")
+ file(COPY "${COPPER_SOURCE_DIR}/tests/fixtures/catalogue_resolution/kicad/symbols/"
+   DESTINATION "${copper_dir}/kicad/symbols")
+ file(COPY "${COPPER_SOURCE_DIR}/tests/fixtures/catalogue_resolution/kicad/footprints/"
+@@ -41,7 +46,11 @@
+   "schema_version": 1,
+   "r3_intent": ".copper/intents/voltage_divider.r3.json",
+   "board": {"width_nm": 180000000, "height_nm": 100000000, "maximum_components": 64},
+-  "catalogues": [{"path": ".copper/catalogues/parts.sx", "source": "user", "name": "project", "priority": 200}],
++  "catalogues": [
++    {"path": ".copper/catalogues/parts.sx", "source": "user", "name": "fixture-engineering", "priority": 200},
++    {"path": ".copper/catalogues/jlcpcb/parts.sx", "source": "supplier", "name": "jlcpcb-engineering-identity", "priority": 300}
++  ],
++  "supplier_catalogues": [{"provider": "jlcpcb", "path": ".copper/catalogues/jlc_parts.sx", "max_availability_age_days": 30}],
+   "assets": {"symbol_root": ".copper/kicad/symbols", "footprint_root": ".copper/kicad/footprints"},
+   "models": [{"model_id": "dc_source_ideal", "element": "voltage_source", "pins": ["1", "2"], "use_intent_value": true}],
+   "require_verified_identity": false
+@@ -80,6 +89,30 @@
+   endif()
+ endforeach()
+ 
++file(READ "${candidate_dir}/.copper/r3_adapter_report.json" adapter_report)
++string(JSON adapter_report_schema ERROR_VARIABLE adapter_report_json_error
++  GET "${adapter_report}" schema)
++if(NOT adapter_report_json_error STREQUAL "NOTFOUND" OR
++   NOT adapter_report_schema STREQUAL "copper.r3-kicad-adapter-report")
++  message(FATAL_ERROR "Adapter report is not valid JSON or has an unexpected schema: ${adapter_report_json_error}\n${adapter_report}")
++endif()
++string(JSON supplier_matched GET "${adapter_report}" supplier_sourcing matched)
++string(JSON supplier_unsourced GET "${adapter_report}" supplier_sourcing unsourced)
++string(JSON supplier_match_count LENGTH "${adapter_report}" supplier_sourcing matches)
++if(NOT supplier_matched EQUAL 2 OR NOT supplier_unsourced EQUAL 1 OR
++   NOT supplier_match_count EQUAL 2 OR
++   NOT adapter_report MATCHES "C4182392" OR
++   NOT adapter_report MATCHES "C471806" OR
++   NOT adapter_report MATCHES "JLC_PART_NOT_LISTED")
++  message(FATAL_ERROR "Offline JLC supplier mapping was not reported accurately:\n${adapter_report}")
++endif()
++file(READ "${candidate_dir}/unloaded-divider-5v-to-3v.kicad_pcb" generated_board)
++if(NOT generated_board MATCHES "LCSC" OR
++   NOT generated_board MATCHES "C4182392" OR
++   NOT generated_board MATCHES "C471806")
++  message(FATAL_ERROR "Offline supplier LCSC IDs were not emitted to the native PCB")
++endif()
++
+ execute_process(
+   COMMAND "${COPPER_EXECUTABLE}" status
+   WORKING_DIRECTORY "${project_dir}"

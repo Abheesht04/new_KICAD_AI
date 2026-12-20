@@ -1,0 +1,52 @@
+(copper_parts
+  (schema 1)
+  (part
+    (id "pipeline_resistor_1k")
+    (kind R)
+    (manufacturer "Copper Pipeline Test")
+    (mpn "CPT-R-1K")
+    (package "0603")
+    (description "1 kohm test resistor")
+    (symbol "Device:R")
+    (footprint "Resistor_SMD:R_0603_1608Metric")
+    (ratings
+      (rating resistance nominal 1000000000 uohm
+        (source (url "https://example.invalid/r1k") (document "Pipeline fixture") (status "unverified")))
+      (rating voltage maximum 75000000 uV
+        (source (url "https://example.invalid/r1k-v") (document "Pipeline fixture") (status "unverified")))
+      (rating current maximum 100000 uA
+        (source (url "https://example.invalid/r1k-i") (document "Pipeline fixture") (status "unverified")))
+      (rating power maximum 100000 uW
+        (source (url "https://example.invalid/r1k-p") (document "Pipeline fixture") (status "unverified"))))
+    (pins (pin "terminal_1" "1" "1") (pin "terminal_2" "2" "2")))
+  (part
+    (id "pipeline_resistor_1k5")
+    (kind R)
+    (manufacturer "Copper Pipeline Test")
+    (mpn "CPT-R-1K5")
+    (package "0603")
+    (description "1.5 kohm test resistor")
+    (symbol "Device:R")
+    (footprint "Resistor_SMD:R_0603_1608Metric")
+    (ratings
+      (rating resistance nominal 1500000000 uohm
+        (source (url "https://example.invalid/r1k5") (document "Pipeline fixture") (status "unverified")))
+      (rating voltage maximum 75000000 uV
+        (source (url "https://example.invalid/r1k5-v") (document "Pipeline fixture") (status "unverified")))
+      (rating current maximum 100000 uA
+        (source (url "https://example.invalid/r1k5-i") (document "Pipeline fixture") (status "unverified")))
+      (rating power maximum 100000 uW
+        (source (url "https://example.invalid/r1k5-p") (document "Pipeline fixture") (status "unverified"))))
+    (pins (pin "terminal_1" "1" "1") (pin "terminal_2" "2" "2")))
+  (part
+    (id "pipeline_input_connector")
+    (kind J)
+    (manufacturer "Copper Pipeline Test")
+    (mpn "CPT-J-2P")
+    (package "2P")
+    (description "Two-pin external DC input")
+    (symbol "Connector_Generic:Conn_01x02")
+    (footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+    (model "dc_source_ideal")
+    (pins (pin "positive" "1" "1") (pin "negative" "2" "2")))
+)

@@ -1,0 +1,20 @@
+(sym_lib_table
+  (version 7)
+  (lib
+    (name "Device")
+    (type "KiCad")
+    (uri "${KIPRJMOD}/.copper/assets/symbols/Device.kicad_sym")
+    (options "")
+    (descr "Copper project asset snapshot"))
+  (lib
+    (name "Connector_Generic")
+    (type "KiCad")
+    (uri "${KIPRJMOD}/.copper/assets/symbols/Connector_Generic.kicad_sym")
+    (options "")
+    (descr "Copper project asset snapshot"))
+  (lib
+    (name "MCU_ST_STM32G0")
+    (type "KiCad")
+    (uri "${KIPRJMOD}/.copper/assets/symbols/MCU_ST_STM32G0.kicad_sym")
+    (options "")
+    (descr "Copper project asset snapshot")))

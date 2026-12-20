@@ -1,0 +1,19 @@
+{
+  "schema": "copper.build-config",
+  "schema_version": 1,
+  "r3_intent": ".copper/intents/design.r3.json",
+  "board": {
+    "width_nm": 50000000,
+    "height_nm": 30000000
+  },
+  "catalogues": [
+    {
+      "path": ".copper/derived/manus/catalogues/rc_filter_parts_d2db349ad435f111.json",
+      "source": "user",
+      "name": "manus_rc_filter_parts_d2db349ad435f111",
+      "priority": 200
+    }
+  ],
+  "models": [],
+  "require_verified_identity": false
+}

@@ -1,0 +1,13 @@
+Copper Workbench Passive RC Requirement Overlay
+
+Extract into the existing v2_src root, preserving relative paths.
+Files:
+  CMakeLists.txt
+  workbench_intake.c
+  workbench_passive.c (new)
+  workbench_passive.h (new)
+  tests/test_workbench_cli.cmake
+  WORKBENCH_PASSIVE_RC_OVERLAY.md
+
+This overlay does not replace copper_cli.c, workbench_cli.c, workbench_route.c,
+workbench_analysis.c, workbench_stdio.h, or any MSVC secure-CRT fixes.

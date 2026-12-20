@@ -1,0 +1,278 @@
+diff --git a/kicad_design_compiler.c b/kicad_design_compiler.c
+index 434b12c..29ba17d 100644
+--- a/kicad_design_compiler.c
++++ b/kicad_design_compiler.c
+@@ -561,6 +561,17 @@ static IRNode *make_at(Arena *arena, int64_t x_nm, int64_t y_nm,
+   return at;
+ }
+ 
++/* KiCad's schematic no_connect record has a two-coordinate (at x y)
++ * expression. It is not a symbol/text placement and must not carry an angle. */
++static IRNode *make_at_xy(Arena *arena, int64_t x_nm, int64_t y_nm) {
++  IRNode *at = new_list(arena, "at");
++  IRNode *x = ir_node_atom_nm(arena, x_nm);
++  IRNode *y = ir_node_atom_nm(arena, y_nm);
++  if (!at || !x || !y || !append_node(at, x) || !append_node(at, y))
++    return NULL;
++  return at;
++}
++
+ static bool uuid_for(const unsigned char seed[32], const char *label,
+                      char out[37]) {
+   unsigned char digest[32];
+@@ -1590,6 +1601,72 @@ static bool normalize_lib_symbol_node(Arena *arena, IRNode *symbol) {
+   return true;
+ }
+ 
++static bool reference_has_prefix(const char *reference, char prefix) {
++  return reference && reference[0] == prefix;
++}
++
++static size_t schematic_reference_ordinal(const CompileModel *model,
++                                          size_t component_index,
++                                          char prefix) {
++  const char *reference = model->components[component_index].reference;
++  size_t ordinal = 0u;
++  /* Order by reference text rather than source array order so that harmless
++   * JSON component reordering preserves byte-identical schematic output. */
++  for (size_t i = 0; i < model->component_count; ++i) {
++    const char *other = model->components[i].reference;
++    if (i != component_index && reference_has_prefix(other, prefix) &&
++        reference && strcmp(other, reference) < 0)
++      ++ordinal;
++  }
++  return ordinal;
++}
++
++/* A compact, deterministic first-pass schematic arrangement.  It groups the
++ * main ICs centrally, connectors on the right, resistors on the left, and
++ * capacitors below the IC region.  It is a presentation heuristic, not an
++ * electrical or topology-aware placement optimizer. */
++static void schematic_component_origin(const CompileModel *model,
++                                       size_t component_index,
++                                       int64_t *x_nm, int64_t *y_nm) {
++  const CompileComponent *component = &model->components[component_index];
++  const char prefix = component->reference && component->reference[0]
++                          ? component->reference[0]
++                          : '?';
++  const size_t ordinal = schematic_reference_ordinal(
++      model, component_index, prefix);
++  const int64_t mm = INT64_C(1000000);
++
++  if (prefix == 'U') {
++    *x_nm = INT64_C(130) * mm + (int64_t)(ordinal % 2u) * INT64_C(55) * mm;
++    *y_nm = INT64_C(100) * mm + (int64_t)(ordinal / 2u) * INT64_C(48) * mm;
++  } else if (prefix == 'J' || prefix == 'P') {
++    *x_nm = INT64_C(220) * mm + (int64_t)(ordinal / 2u) * INT64_C(38) * mm;
++    *y_nm = INT64_C(88) * mm + (int64_t)(ordinal % 2u) * INT64_C(72) * mm;
++  } else if (prefix == 'R') {
++    *x_nm = INT64_C(72) * mm + (int64_t)(ordinal % 3u) * INT64_C(28) * mm;
++    *y_nm = INT64_C(96) * mm + (int64_t)(ordinal / 3u) * INT64_C(28) * mm;
++  } else if (prefix == 'C') {
++    *x_nm = INT64_C(112) * mm + (int64_t)(ordinal % 3u) * INT64_C(30) * mm;
++    *y_nm = INT64_C(155) * mm + (int64_t)(ordinal / 3u) * INT64_C(24) * mm;
++  } else {
++    *x_nm = INT64_C(72) * mm + (int64_t)(component_index % 4u) * INT64_C(45) * mm;
++    *y_nm = INT64_C(182) * mm + (int64_t)(component_index / 4u) * INT64_C(18) * mm;
++  }
++}
++
++static void schematic_symbol_pin_bounds(const CompileAsset *asset,
++                                        int64_t *max_x_nm,
++                                        int64_t *max_y_nm) {
++  *max_x_nm = 0;
++  *max_y_nm = 0;
++  for (size_t i = 0; i < asset->symbol_pin_count; ++i) {
++    if (asset->symbol_pins[i].x_nm > *max_x_nm)
++      *max_x_nm = asset->symbol_pins[i].x_nm;
++    if (asset->symbol_pins[i].y_nm > *max_y_nm)
++      *max_y_nm = asset->symbol_pins[i].y_nm;
++  }
++}
++
+ static bool make_schematic(Arena *arena, const CompileModel *model,
+                            CompileAsset *symbols, size_t symbol_count,
+                            const unsigned char seed[32], char **out_text,
+@@ -1632,8 +1709,13 @@ static bool make_schematic(Arena *arena, const CompileModel *model,
+ 
+   for (size_t ci = 0; ci < model->component_count; ++ci) {
+     const CompileComponent *component = &model->components[ci];
+-    int64_t x0 = INT64_C(45720000) + (int64_t)(ci % 4u) * INT64_C(38100000);
+-    int64_t y0 = INT64_C(50800000) + (int64_t)(ci / 4u) * INT64_C(25400000);
++    int64_t x0 = 0;
++    int64_t y0 = 0;
++    int64_t max_pin_x = 0;
++    int64_t max_pin_y = 0;
++    schematic_component_origin(model, ci, &x0, &y0);
++    schematic_symbol_pin_bounds(component->symbol_asset, &max_pin_x,
++                                &max_pin_y);
+     char label[512];
+     char uuid_text[37];
+     IRNode *symbol = new_list(arena, "symbol");
+@@ -1655,14 +1737,16 @@ static bool make_schematic(Arena *arena, const CompileModel *model,
+     if (!append_node(symbol, make_field_string(arena, "uuid", uuid_text)))
+       return false;
+ 
++    const int64_t property_x = x0 + max_pin_x + INT64_C(5080000);
++    const int64_t property_y = y0 - max_pin_y - INT64_C(5080000);
+     if (!append_node(symbol,
+                      make_property(arena, "Reference", component->reference,
+-                                   x0 + INT64_C(5080000), y0 - INT64_C(3810000),
++                                   property_x, property_y,
+                                    0, NULL, NULL, NULL, false)))
+       return false;
+     if (!append_node(symbol,
+                      make_property(arena, "Value", component->value,
+-                                   x0 + INT64_C(5080000), y0 - INT64_C(1270000),
++                                   property_x, property_y + INT64_C(2540000),
+                                    0, NULL, NULL, NULL, false)))
+       return false;
+     if (!append_node(symbol,
+@@ -1749,7 +1833,7 @@ static bool make_schematic(Arena *arena, const CompileModel *model,
+       int64_t py = y0 - pin_info->y_nm;
+       if (!mapped->net) {
+         IRNode *nc = new_list(arena, "no_connect");
+-        if (!nc || !append_node(nc, make_at(arena, px, py, 0)))
++        if (!nc || !append_node(nc, make_at_xy(arena, px, py)))
+           return false;
+         (void)snprintf(label, sizeof(label), "no-connect:%s:%s",
+                        component->reference, pin_info->number);
+@@ -1766,7 +1850,8 @@ static bool make_schematic(Arena *arena, const CompileModel *model,
+             !append_atom(arena, size, "1.0") ||
+             !append_atom(arena, size, "1.0") || !append_node(font, size) ||
+             !append_node(effects, font) ||
+-            !append_atom(arena, justify, "left") ||
++            !append_atom(arena, justify,
++                         pin_info->x_nm < 0 ? "right" : "left") ||
+             !append_atom(arena, justify, "bottom") ||
+             !append_node(effects, justify) || !append_node(node, effects))
+           return false;
+diff --git a/tests/fixture_design_intent_no_connect.json b/tests/fixture_design_intent_no_connect.json
+new file mode 100644
+index 0000000..cf2a970
+--- /dev/null
++++ b/tests/fixture_design_intent_no_connect.json
+@@ -0,0 +1,37 @@
++{
++  "schema": "copper.design-intent",
++  "schema_version": 1,
++  "project": {
++    "name": "CopperCompilerNoConnectFixture",
++    "board": {"width_mm": 50, "height_mm": 35, "layers": 2}
++  },
++  "components": [
++    {
++      "reference": "R1", "value": "1k",
++      "symbol_id": "Device:R",
++      "footprint_id": "Resistor_SMD:R_0603_1608Metric",
++      "pins": [
++        {"symbol_pin": "1", "pad": "1", "net": "VIN"},
++        {"symbol_pin": "2", "pad": "2", "net": "GND"}
++      ]
++    },
++    {
++      "reference": "R2", "value": "2k",
++      "symbol_id": "Device:R",
++      "footprint_id": "Resistor_SMD:R_0603_1608Metric",
++      "pins": [
++        {"symbol_pin": "1", "pad": "1", "net": "VIN"},
++        {"symbol_pin": "2", "pad": "2", "net": "GND"}
++      ]
++    },
++    {
++      "reference": "J1", "value": "Test connector",
++      "symbol_id": "Connector_Generic:Conn_01x02",
++      "footprint_id": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
++      "pins": [
++        {"symbol_pin": "1", "pad": "1", "net": "VIN"},
++        {"symbol_pin": "2", "pad": "2"}
++      ]
++    }
++  ]
++}
+diff --git a/tests/test_kicad_design_compiler.c b/tests/test_kicad_design_compiler.c
+index 1534ac2..f4bfece 100644
+--- a/tests/test_kicad_design_compiler.c
++++ b/tests/test_kicad_design_compiler.c
+@@ -309,6 +309,7 @@ static void test_native_c_compiler_round_trip(void) {
+                               &schematic_diag) == SCHEMATIC_OK);
+   assert(schematic.symbol_count == 2u);
+   assert(schematic.label_count == 4u);
++  assert(schematic.no_connect_count == 0u);
+   Board board;
+   BoardDiag board_diag;
+   assert(board_load_kicad(result.board_path, &parse_arena, &board,
+@@ -405,6 +406,65 @@ static void test_native_c_compiler_round_trip(void) {
+   arena_destroy(&arena);
+ }
+ 
++static void test_native_c_compiler_no_connect_serialization(void) {
++  Arena arena;
++  arena_init(&arena, 65536u);
++  char current[FS_PATH_MAX], fixture[FS_PATH_MAX], output_parent[FS_PATH_MAX];
++  char symbols[FS_PATH_MAX], footprints[FS_PATH_MAX];
++  assert(fs_get_current_directory(current, sizeof(current)) == FS_OK);
++  assert(fs_path_join(fixture, sizeof(fixture), COPPER_TEST_SOURCE_DIR,
++                      "tests/fixture_design_intent_no_connect.json") == FS_OK);
++  assert(fs_path_join(symbols, sizeof(symbols), COPPER_TEST_SOURCE_DIR,
++                      "tests/fixtures/catalogue_resolution/kicad/symbols") == FS_OK);
++  assert(fs_path_join(footprints, sizeof(footprints), COPPER_TEST_SOURCE_DIR,
++                      "tests/fixtures/catalogue_resolution/kicad/footprints") == FS_OK);
++  assert(fs_path_join(output_parent, sizeof(output_parent), current,
++                      "copper_native_compile_no_connect_test") == FS_OK);
++  (void)fs_remove_tree(output_parent);
++  assert(fs_create_directories(output_parent) == FS_OK);
++
++  CopperKicadCompileOptions options = {fixture, output_parent, symbols,
++                                        footprints, 0u};
++  CopperKicadCompileResult result;
++  assert(copper_kicad_design_compile(&arena, &options, &result) ==
++         COPPER_KICAD_COMPILE_OK);
++  assert(result.component_count == 3u);
++  assert(result.pad_count == 6u);
++  assert(result.no_connect_count == 1u);
++
++  char *schematic_text = NULL;
++  size_t schematic_length = 0u;
++  read_text(result.schematic_path, &schematic_text, &schematic_length);
++  assert(schematic_length > 0u);
++  Arena parse_arena;
++  arena_init(&parse_arena, 65536u);
++  IRError error = {0};
++  IRNode *root = ir_parse(&parse_arena, schematic_text,
++                          schematic_length, &error);
++  assert(root != NULL);
++  size_t serialized_no_connects = 0u;
++  for (const IRNode *child = root->first_child; child; child = child->next) {
++    if (!list_head_is(child, "no_connect"))
++      continue;
++    const IRNode *at = ir_list_find(child, "at");
++    assert(at != NULL);
++    assert(ir_list_length(at) == 3u); /* head + X + Y, no angle */
++    ++serialized_no_connects;
++  }
++  assert(serialized_no_connects == 1u);
++
++  SchematicIR schematic;
++  SchematicDiag schematic_diag;
++  assert(schematic_load_kicad(result.schematic_path, &parse_arena, &schematic,
++                              &schematic_diag) == SCHEMATIC_OK);
++  assert(schematic.no_connect_count == 1u);
++
++  free(schematic_text);
++  (void)fs_remove_tree(output_parent);
++  arena_destroy(&parse_arena);
++  arena_destroy(&arena);
++}
++
+ static void test_native_c_asset_context_replaces_python_helper(void) {
+   Arena arena;
+   arena_init(&arena, 65536u);
+@@ -481,6 +541,7 @@ static void test_native_c_compiler_rejects_incomplete_pin_pad_mapping(void) {
+ 
+ int main(void) {
+   test_native_c_compiler_round_trip();
++  test_native_c_compiler_no_connect_serialization();
+   test_native_c_asset_context_replaces_python_helper();
+   test_native_c_compiler_rejects_incomplete_pin_pad_mapping();
+   puts("Copper native KiCad design compiler tests passed.");

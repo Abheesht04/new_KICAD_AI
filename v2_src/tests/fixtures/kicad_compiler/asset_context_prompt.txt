@@ -1,0 +1,2 @@
+The design uses symbol Device:R. It uses footprint Resistor_SMD:R_0603_1608Metric.
+Please do not duplicate symbol Device:R.

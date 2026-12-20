@@ -1,0 +1,315 @@
+{
+  "schema": "copper.r3-engineering-intent",
+  "schema_version": 1,
+  "source_language": "en",
+  "original_request": "Build a three-channel loaded 5 V resistor-divider board. Each channel has one 1 kOhm upper resistor and two 1.5 kOhm lower resistors in parallel, one output connector, and a shared ground. Target 2.142857 V per output. Two-layer PCB.",
+  "extraction_complete": true,
+  "user_requested_autonomous_completion": false,
+  "requirements": [
+    {
+      "id": "vin_5v_mna",
+      "quantity": "voltage",
+      "subject_kind": "net",
+      "subject": "VIN",
+      "check": "mna_dc",
+      "unit": "V",
+      "minimum": 5.0,
+      "maximum": 5.0,
+      "source_language": "en",
+      "source_text": "5 V input supply"
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ideal_dc_input_model",
+      "statement": "J1 is a passive external power connector. Its explicit circuit model is an ideal 5 V DC source for simulation only.",
+      "value": "5V",
+      "unit": "V",
+      "rationale": "A passive connector alone cannot provide energy for circuit simulation.",
+      "state": "proposed",
+      "required_to_proceed": false
+    }
+  ],
+  "constraints": [
+    {
+      "id": "board_layer_count",
+      "kind": "layer_count",
+      "subject": "board",
+      "value": "2",
+      "unit": "count",
+      "mandatory": true
+    }
+  ],
+  "clarifications": [],
+  "design": {
+    "schema": "copper.design-intent",
+    "schema_version": 1,
+    "design_id": "three-channel-loaded-divider",
+    "name": "Three-channel loaded 5 V resistor divider",
+    "description": "Three independent loaded resistor-divider channels sharing VIN and GND.",
+    "components": [
+      {
+        "reference": "R1",
+        "kind": "resistor",
+        "value": "1k",
+        "part_id": "pipeline_resistor_1k"
+      },
+      {
+        "reference": "R4",
+        "kind": "resistor",
+        "value": "1k",
+        "part_id": "pipeline_resistor_1k"
+      },
+      {
+        "reference": "R7",
+        "kind": "resistor",
+        "value": "1k",
+        "part_id": "pipeline_resistor_1k"
+      },
+      {
+        "reference": "R2",
+        "kind": "resistor",
+        "value": "1.5k",
+        "part_id": "pipeline_resistor_1k5"
+      },
+      {
+        "reference": "R3",
+        "kind": "resistor",
+        "value": "1.5k",
+        "part_id": "pipeline_resistor_1k5"
+      },
+      {
+        "reference": "R5",
+        "kind": "resistor",
+        "value": "1.5k",
+        "part_id": "pipeline_resistor_1k5"
+      },
+      {
+        "reference": "R6",
+        "kind": "resistor",
+        "value": "1.5k",
+        "part_id": "pipeline_resistor_1k5"
+      },
+      {
+        "reference": "R8",
+        "kind": "resistor",
+        "value": "1.5k",
+        "part_id": "pipeline_resistor_1k5"
+      },
+      {
+        "reference": "R9",
+        "kind": "resistor",
+        "value": "1.5k",
+        "part_id": "pipeline_resistor_1k5"
+      },
+      {
+        "reference": "J1",
+        "kind": "connector",
+        "value": "5V",
+        "part_id": "pipeline_input_connector",
+        "description": "Passive 2-pin external 5V DC input connector; ideal source model used for simulation."
+      },
+      {
+        "reference": "J2",
+        "kind": "connector",
+        "value": "2P",
+        "part_id": "pipeline_output_connector"
+      },
+      {
+        "reference": "J3",
+        "kind": "connector",
+        "value": "2P",
+        "part_id": "pipeline_output_connector"
+      },
+      {
+        "reference": "J4",
+        "kind": "connector",
+        "value": "2P",
+        "part_id": "pipeline_output_connector"
+      }
+    ],
+    "nets": [
+      {
+        "name": "VIN",
+        "net_class": "Power"
+      },
+      {
+        "name": "GND",
+        "net_class": "Power"
+      },
+      {
+        "name": "VOUT_A",
+        "net_class": "Signal"
+      },
+      {
+        "name": "VOUT_B",
+        "net_class": "Signal"
+      },
+      {
+        "name": "VOUT_C",
+        "net_class": "Signal"
+      }
+    ],
+    "connections": [
+      {
+        "reference": "J1",
+        "pin": "1",
+        "net": "VIN"
+      },
+      {
+        "reference": "J1",
+        "pin": "2",
+        "net": "GND"
+      },
+      {
+        "reference": "R1",
+        "pin": "1",
+        "net": "VIN"
+      },
+      {
+        "reference": "R1",
+        "pin": "2",
+        "net": "VOUT_A"
+      },
+      {
+        "reference": "R2",
+        "pin": "1",
+        "net": "VOUT_A"
+      },
+      {
+        "reference": "R2",
+        "pin": "2",
+        "net": "GND"
+      },
+      {
+        "reference": "R3",
+        "pin": "1",
+        "net": "VOUT_A"
+      },
+      {
+        "reference": "R3",
+        "pin": "2",
+        "net": "GND"
+      },
+      {
+        "reference": "J2",
+        "pin": "1",
+        "net": "VOUT_A"
+      },
+      {
+        "reference": "J2",
+        "pin": "2",
+        "net": "GND"
+      },
+      {
+        "reference": "R4",
+        "pin": "1",
+        "net": "VIN"
+      },
+      {
+        "reference": "R4",
+        "pin": "2",
+        "net": "VOUT_B"
+      },
+      {
+        "reference": "R5",
+        "pin": "1",
+        "net": "VOUT_B"
+      },
+      {
+        "reference": "R5",
+        "pin": "2",
+        "net": "GND"
+      },
+      {
+        "reference": "R6",
+        "pin": "1",
+        "net": "VOUT_B"
+      },
+      {
+        "reference": "R6",
+        "pin": "2",
+        "net": "GND"
+      },
+      {
+        "reference": "J3",
+        "pin": "1",
+        "net": "VOUT_B"
+      },
+      {
+        "reference": "J3",
+        "pin": "2",
+        "net": "GND"
+      },
+      {
+        "reference": "R7",
+        "pin": "1",
+        "net": "VIN"
+      },
+      {
+        "reference": "R7",
+        "pin": "2",
+        "net": "VOUT_C"
+      },
+      {
+        "reference": "R8",
+        "pin": "1",
+        "net": "VOUT_C"
+      },
+      {
+        "reference": "R8",
+        "pin": "2",
+        "net": "GND"
+      },
+      {
+        "reference": "R9",
+        "pin": "1",
+        "net": "VOUT_C"
+      },
+      {
+        "reference": "R9",
+        "pin": "2",
+        "net": "GND"
+      },
+      {
+        "reference": "J4",
+        "pin": "1",
+        "net": "VOUT_C"
+      },
+      {
+        "reference": "J4",
+        "pin": "2",
+        "net": "GND"
+      }
+    ],
+    "requirements": [
+      {
+        "type": "dc_output_voltage",
+        "name": "VOUT_A target",
+        "net": "VOUT_A",
+        "target": 2.142857142857143,
+        "unit": "V",
+        "tolerance": 0.01,
+        "description": "Loaded divider output with 1k upper and two 1.5k parallel lower resistors."
+      },
+      {
+        "type": "dc_output_voltage",
+        "name": "VOUT_B target",
+        "net": "VOUT_B",
+        "target": 2.142857142857143,
+        "unit": "V",
+        "tolerance": 0.01,
+        "description": "Loaded divider output with 1k upper and two 1.5k parallel lower resistors."
+      },
+      {
+        "type": "dc_output_voltage",
+        "name": "VOUT_C target",
+        "net": "VOUT_C",
+        "target": 2.142857142857143,
+        "unit": "V",
+        "tolerance": 0.01,
+        "description": "Loaded divider output with 1k upper and two 1.5k parallel lower resistors."
+      }
+    ]
+  }
+}

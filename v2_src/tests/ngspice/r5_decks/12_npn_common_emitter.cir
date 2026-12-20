@@ -1,0 +1,7 @@
+Copper R5 deck 12 - NPN common emitter bias
+* COPPER_R5_EXPECT node=VC value=4.5 abs_tol=1.0
+VCC VCC 0 DC 5
+RC VCC VC 1k
+VBB VB 0 DC 0.68
+Q1 VC VB 0 QN
+.MODEL QN NPN(IS=1e-15 BF=100 VAF=100)

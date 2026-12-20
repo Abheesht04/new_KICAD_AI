@@ -1,0 +1,12 @@
+{
+  "schema": "copper.model-maps",
+  "schema_version": 1,
+  "models": [
+    {
+      "model_id": "dc_source_ideal",
+      "element": "voltage_source",
+      "pins": ["1", "2"],
+      "use_intent_value": true
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+Copper R5 deck 08 - voltage controlled current source
+* COPPER_R5_EXPECT node=VOUT value=-1.0 abs_tol=1e-6
+V1 VIN 0 DC 1
+G1 VOUT 0 VIN 0 1m
+R1 VOUT 0 1k

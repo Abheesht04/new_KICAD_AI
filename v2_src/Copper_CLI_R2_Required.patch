@@ -1,0 +1,10 @@
+--- a/copper_cli_workflows.c
++++ b/copper_cli_workflows.c
+@@ -693,6 +693,7 @@
+   pipeline_options.require_footprint = true;
+   pipeline_options.require_verified_identity = config.require_verified_identity;
+   pipeline_options.verify_netlist = true;
++  pipeline_options.require_netlist_verification = true;
+   pipeline_options.netlist_verify_options = &netlist_options;
+   pipeline_options.model_templates = config.models;
+   pipeline_options.model_template_count = config.model_count;

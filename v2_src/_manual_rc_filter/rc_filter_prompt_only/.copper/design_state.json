@@ -1,0 +1,19 @@
+{
+  "schema":"copper.design-state",
+  "schema_version":2,
+  "project_id":"32d79982c0fe27fb8e373b79bcdf9091",
+  "design_name":null,
+  "next_revision":1,
+  "committed_revision":0,
+  "candidate_open":false,
+  "candidate_revision":0,
+  "candidate_parent_revision":0,
+  "committed_artifacts":[],
+  "candidate_artifacts":[],
+  "committed_pipeline":[{"stage":"intent","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"resolution","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"topology","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"circuit","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"mna_baseline","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"schematic_generation","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"netlist_parity","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"pcb_generation","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"initial_physics","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"dfm_routing","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"post_dfm_physics","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"post_layout_mna","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"kicad_drc","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"manufacturing_export","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"manufacturing_readback","status":"not_started","summary":null,"produced_revision":0,"inputs":[]}],
+  "candidate_pipeline":[{"stage":"intent","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"resolution","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"topology","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"circuit","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"mna_baseline","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"schematic_generation","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"netlist_parity","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"pcb_generation","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"initial_physics","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"dfm_routing","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"post_dfm_physics","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"post_layout_mna","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"kicad_drc","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"manufacturing_export","status":"not_started","summary":null,"produced_revision":0,"inputs":[]},{"stage":"manufacturing_readback","status":"not_started","summary":null,"produced_revision":0,"inputs":[]}],
+  "committed_evidence":[],
+  "candidate_evidence":[],
+  "events":[],
+  "next_event_sequence":1
+}

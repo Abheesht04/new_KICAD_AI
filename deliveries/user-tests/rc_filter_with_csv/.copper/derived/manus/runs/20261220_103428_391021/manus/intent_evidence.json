@@ -1,0 +1,42 @@
+{
+  "mode": "manus_api_v2",
+  "task_id": "6tqfF4EDsJa3dZyv9Jwoad",
+  "task_url": "https://manus.im/app/6tqfF4EDsJa3dZyv9Jwoad",
+  "profile": "standard",
+  "request_sha256": "4b65b61fb718d311ceee8e013e6dbcb3cde0df155d7ad853791da8dcc33756b2",
+  "prompt_contract_sha256": "256431061dca4b50df22d9185ab9ad3326fae3b9d8cdfc26300f12d24b929a57",
+  "contexts": [
+    {
+      "file": "rc_filter_parts_d2db349ad435f111.json",
+      "sha256": "b5840a96b1aded7c0b87ceed8776a62cd8239b21b37a1a696937cee6b1620c99",
+      "bytes": 2104
+    }
+  ],
+  "proposal_sha256": "1aaea5b58f935aa66522bfbfd34fe8eebca5337818c61ab834073c35ac6b2717",
+  "normalization_report": "D:\\cJSON-master\\Copper_Windows_Fixes_v3\\Copper_Windows_Fixes_v3\\v2_src\\deliveries\\user-tests\\rc_filter_with_csv\\.copper\\derived\\manus\\runs\\20261220_103428_391021\\manus\\manus_normalization_report.json",
+  "normalizer_version": 3,
+  "normalized_duplicate_keys": 0,
+  "unmapped_record_count": 0,
+  "extraction_complete_forced_false": false,
+  "manus_structured_output_success": true,
+  "copper_native_exit": 3,
+  "native_parse_valid": true,
+  "r3_readiness": "NEEDS_CLARIFICATION",
+  "r3_intent_ready": false,
+  "build_prerequisites_verified": false,
+  "manus_task_status": "running",
+  "manus_credit_usage": 1,
+  "manus_agent_profile": "lite",
+  "copper_native_validation_output": "R3 intent: NEEDS_CLARIFICATION | requirements=1 assumptions=0 constraints=1 clarifications=2\nSource: D:\\cJSON-master\\Copper_Windows_Fixes_v3\\Copper_Windows_Fixes_v3\\v2_src\\deliveries\\user-tests\\rc_filter_with_csv\\.copper\\derived\\manus\\runs\\20261220_103428_391021\\manus\\proposal.r3.json",
+  "component_count": 0,
+  "net_count": 0,
+  "connection_count": 0,
+  "clarification_count": 2,
+  "assumption_count": 0,
+  "copper_project": "D:\\cJSON-master\\Copper_Windows_Fixes_v3\\Copper_Windows_Fixes_v3\\v2_src\\deliveries\\user-tests\\rc_filter_with_csv",
+  "project_intake_exit": 0,
+  "engineering_validated": false,
+  "user_review_required": true,
+  "build_started": false,
+  "revalidated_without_new_manus_task": true
+}

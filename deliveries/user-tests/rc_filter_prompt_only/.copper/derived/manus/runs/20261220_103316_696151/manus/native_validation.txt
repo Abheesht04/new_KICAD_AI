@@ -1,0 +1,2 @@
+R3 intent: NEEDS_CLARIFICATION | requirements=1 assumptions=0 constraints=1 clarifications=2
+Source: D:\cJSON-master\Copper_Windows_Fixes_v3\Copper_Windows_Fixes_v3\v2_src\deliveries\user-tests\rc_filter_prompt_only\.copper\derived\manus\runs\20261220_103316_696151\manus\proposal.r3.json

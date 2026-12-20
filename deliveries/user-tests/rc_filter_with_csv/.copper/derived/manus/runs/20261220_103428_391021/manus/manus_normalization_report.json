@@ -1,0 +1,15 @@
+{
+  "normalizer_version": 3,
+  "duplicate_identical_keys_collapsed": [],
+  "schema_aliases": [],
+  "field_aliases": [
+    "constraints[0].unit: 'layers' -> 'count' (layer_count canonical unit)"
+  ],
+  "defaulted_fields": [],
+  "unmapped_records": [],
+  "unmapped_fields": [],
+  "unmapped_root_fields": {},
+  "generated_constraints": [],
+  "extraction_complete_forced_false": false,
+  "notes": []
+}

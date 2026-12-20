@@ -1,0 +1,211 @@
+{
+  "schema": "copper.design-intent",
+  "schema_version": 1,
+  "design_id": "rc-filter-01",
+  "name": "RC_Filter_01",
+  "description": "Two-stage passive RC low-pass filter with a 1 kohm output load. Generic KiCad identities are used for a native compiler preview; manufacturer part numbers and ratings are intentionally unspecified.",
+  "project": {
+    "name": "RC_Filter_01",
+    "board": {
+      "width_mm": 50,
+      "height_mm": 30,
+      "layers": 2
+    },
+    "external_power_nets": [
+      "VIN",
+      "GND"
+    ]
+  },
+  "components": [
+    {
+      "reference": "R1",
+      "kind": "resistor",
+      "value": "1k",
+      "symbol_id": "Device:R",
+      "footprint_id": "Resistor_SMD:R_0603_1608Metric",
+      "pins": [
+        {
+          "symbol_pin": "1",
+          "pad": "1",
+          "net": "VIN"
+        },
+        {
+          "symbol_pin": "2",
+          "pad": "2",
+          "net": "N1"
+        }
+      ],
+      "position": {
+        "x_mm": 15.0,
+        "y_mm": 9.0,
+        "rotation_deg": 0
+      }
+    },
+    {
+      "reference": "R2",
+      "kind": "resistor",
+      "value": "1k",
+      "symbol_id": "Device:R",
+      "footprint_id": "Resistor_SMD:R_0603_1608Metric",
+      "pins": [
+        {
+          "symbol_pin": "1",
+          "pad": "1",
+          "net": "N1"
+        },
+        {
+          "symbol_pin": "2",
+          "pad": "2",
+          "net": "VOUT"
+        }
+      ],
+      "position": {
+        "x_mm": 25.0,
+        "y_mm": 9.0,
+        "rotation_deg": 0
+      }
+    },
+    {
+      "reference": "R3",
+      "kind": "resistor",
+      "value": "1k (output load)",
+      "symbol_id": "Device:R",
+      "footprint_id": "Resistor_SMD:R_0603_1608Metric",
+      "pins": [
+        {
+          "symbol_pin": "1",
+          "pad": "1",
+          "net": "VOUT"
+        },
+        {
+          "symbol_pin": "2",
+          "pad": "2",
+          "net": "GND"
+        }
+      ],
+      "position": {
+        "x_mm": 35.0,
+        "y_mm": 9.0,
+        "rotation_deg": 0
+      }
+    },
+    {
+      "reference": "C1",
+      "kind": "capacitor",
+      "value": "1nF",
+      "symbol_id": "Device:C",
+      "footprint_id": "Capacitor_SMD:C_0603_1608Metric",
+      "pins": [
+        {
+          "symbol_pin": "1",
+          "pad": "1",
+          "net": "N1"
+        },
+        {
+          "symbol_pin": "2",
+          "pad": "2",
+          "net": "GND"
+        }
+      ],
+      "position": {
+        "x_mm": 15.0,
+        "y_mm": 19.0,
+        "rotation_deg": 0
+      }
+    },
+    {
+      "reference": "C2",
+      "kind": "capacitor",
+      "value": "1nF",
+      "symbol_id": "Device:C",
+      "footprint_id": "Capacitor_SMD:C_0603_1608Metric",
+      "pins": [
+        {
+          "symbol_pin": "1",
+          "pad": "1",
+          "net": "VOUT"
+        },
+        {
+          "symbol_pin": "2",
+          "pad": "2",
+          "net": "GND"
+        }
+      ],
+      "position": {
+        "x_mm": 25.0,
+        "y_mm": 19.0,
+        "rotation_deg": 0
+      }
+    },
+    {
+      "reference": "J1",
+      "kind": "connector",
+      "value": "Input (5V test source)",
+      "symbol_id": "Connector_Generic:Conn_01x02",
+      "footprint_id": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "pins": [
+        {
+          "symbol_pin": "1",
+          "pad": "1",
+          "net": "VIN"
+        },
+        {
+          "symbol_pin": "2",
+          "pad": "2",
+          "net": "GND"
+        }
+      ],
+      "position": {
+        "x_mm": 5.0,
+        "y_mm": 14.0,
+        "rotation_deg": 0
+      }
+    },
+    {
+      "reference": "J2",
+      "kind": "connector",
+      "value": "Output",
+      "symbol_id": "Connector_Generic:Conn_01x02",
+      "footprint_id": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "pins": [
+        {
+          "symbol_pin": "1",
+          "pad": "1",
+          "net": "VOUT"
+        },
+        {
+          "symbol_pin": "2",
+          "pad": "2",
+          "net": "GND"
+        }
+      ],
+      "position": {
+        "x_mm": 45.0,
+        "y_mm": 14.0,
+        "rotation_deg": 0
+      }
+    }
+  ],
+  "nets": [
+    {
+      "name": "VIN",
+      "net_class": "Power",
+      "purpose": "power"
+    },
+    {
+      "name": "N1",
+      "net_class": "Signal",
+      "purpose": "analog"
+    },
+    {
+      "name": "VOUT",
+      "net_class": "Signal",
+      "purpose": "analog"
+    },
+    {
+      "name": "GND",
+      "net_class": "Power",
+      "purpose": "ground"
+    }
+  ]
+}

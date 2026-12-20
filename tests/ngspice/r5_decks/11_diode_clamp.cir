@@ -1,0 +1,6 @@
+Copper R5 deck 11 - nonlinear diode forward clamp
+* COPPER_R5_EXPECT node=VOUT value=0.62 abs_tol=0.18
+V1 VIN 0 DC 5
+R1 VIN VOUT 1k
+D1 VOUT 0 DMOD
+.MODEL DMOD D(IS=1e-14 N=1)

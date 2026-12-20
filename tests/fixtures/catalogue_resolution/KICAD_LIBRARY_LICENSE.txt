@@ -1,0 +1,34 @@
+KiCad Library License Notice
+=============================
+
+The Device:R symbol fixture alongside this notice is a single symbol entry
+extracted from the KiCad 9.0.6 Device symbol library as embedded in an
+owner-supplied production schematic. Attribution: KiCad symbol libraries,
+KiCad community project.
+
+The `Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod` test fixture is a single
+footprint file supplied from the owner's installed KiCad 9.0.6 footprint
+library. Attribution: KiCad footprint libraries, KiCad community project.
+
+KiCad libraries are licensed under the Creative Commons CC-BY-SA 4.0 License,
+with the KiCad Libraries Exception:
+
+"To the extent that the creation of electronic designs that use 'Licensed
+Material' can be considered to be 'Adapted Material', then the copyright holder
+waives article 3 of the license with respect to these designs and any generated
+files which use data provided as part of the 'Licensed Material'."
+
+Official KiCad library license information:
+https://www.kicad.org/libraries/license/
+
+Creative Commons Attribution-ShareAlike 4.0 International legal code:
+https://creativecommons.org/licenses/by-sa/4.0/legalcode.en
+
+The KiCad license page explains that use of library data in a design does not
+by itself require the design or generated design files to be CC-BY-SA. It also
+states that redistribution of the KiCad libraries or parts of them as a
+collection must preserve the same license terms and attribution/license
+information. This notice is supplied with the redistributed fixture symbol.
+
+This notice is informational and is not legal advice. The fixture is not an
+official KiCad library package and KiCad does not endorse Copper.

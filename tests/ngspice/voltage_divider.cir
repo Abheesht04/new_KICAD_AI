@@ -1,0 +1,21 @@
+* Copper/ngspice cross-check: unloaded 5 V divider.
+V1 VIN 0 DC 5
+R1 VIN VOUT 1k
+R2 VOUT 0 1.5k
+
+.control
+set noaskquit
+op
+let copper_expected_vout = 3.0
+let copper_vout_error = abs(v(VOUT) - copper_expected_vout)
+if copper_vout_error > 1e-9
+  echo COPPER_NGSPICE_DIFFERENTIAL_FAIL
+  print v(VOUT)
+  quit 1
+end
+print v(VOUT)
+echo COPPER_NGSPICE_DIFFERENTIAL_PASS
+quit 0
+.endc
+
+.end

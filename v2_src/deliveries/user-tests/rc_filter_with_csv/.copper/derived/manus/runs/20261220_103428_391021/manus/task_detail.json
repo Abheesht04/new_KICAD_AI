@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "request_id": "3fd7cd1e-3b80-4d56-a32c-ebaf12c504d1",
+  "task": {
+    "agent_profile": "lite",
+    "created_at": "1797743076",
+    "created_by_api_key": {
+      "id": "XbLaxMuXxK5oh4z5Kz7wHW",
+      "name": "PCB"
+    },
+    "credit_usage": 1,
+    "id": "6tqfF4EDsJa3dZyv9Jwoad",
+    "is_archived": false,
+    "is_unread": false,
+    "last_activity_at": "1797743108",
+    "owner": {
+      "id": "310519664090903054",
+      "name": "Abheesht chavali"
+    },
+    "pinned": false,
+    "share_visibility": "private",
+    "status": "running",
+    "task_type": "standard",
+    "task_url": "https://manus.im/app/6tqfF4EDsJa3dZyv9Jwoad",
+    "title": "Copper R3 - rc_filter_prompt",
+    "updated_at": "1797743108"
+  }
+}

@@ -1,0 +1,7 @@
+Design a protected low-side load-switch board controlled by a 3.3 V logic signal.
+
+The board accepts a nominal 12 V DC external supply and controls a 12 V inductive load through a low-side N-channel MOSFET. Provide separate two-terminal supply, load and control connectors. Include a gate series resistor, a gate-to-ground pull-down resistor, and a flyback diode across the inductive load. The logic input must be referenced to the board ground.
+
+Do not select a MOSFET or diode by guesswork. Exact part identity, gate-drive compatibility, RDS(on), VGS rating, current rating, diode current/surge rating, thermal limits and pin mappings must come from supplied catalogue or datasheet evidence. If evidence is missing, emit a candidate topology with proposed assumptions and blocking clarifications instead of inventing values.
+
+Target a two-layer PCB. Do not claim safe operation, transient suppression, thermal adequacy, routing, ERC, DRC or manufacturing validation unless Copper actually executes those checks.

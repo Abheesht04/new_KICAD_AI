@@ -1,0 +1,9 @@
+Design a two-stage passive RC low-pass signal-conditioning circuit.
+
+The input is a 5 V DC test excitation relative to ground. The circuit has two cascaded stages. Each stage has a 1 kOhm resistor in series with the signal and a 1 nF capacitor from that stage's output to ground. Add a 1 kOhm load resistor from the final output to ground.
+
+Provide a two-terminal input connector and a two-terminal output connector. Use a common ground. The input voltage is an external simulation excitation, not a separate onboard power supply. Target a two-layer PCB approximately 50 mm by 30 mm.
+
+The required DC operating point is an output voltage between 1.65 V and 1.68 V with the 1 kOhm output load connected. This requirement must be checked using a converged DC operating point. Also declare an AC response check at 1 kHz if the current Copper R3/MNA pipeline can represent it; otherwise preserve it as an explicit unsupported or unresolved requirement. Do not claim frequency response has been verified from a DC result.
+
+Do not invent manufacturer identities, manufacturer part numbers, electrical ratings, pin mappings or datasheet provenance. Use only supplied catalogue and KiCad evidence for exact part selection. Keep unsupported information unresolved rather than fabricating it.

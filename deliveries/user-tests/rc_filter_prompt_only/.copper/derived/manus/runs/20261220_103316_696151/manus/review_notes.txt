@@ -1,0 +1,1 @@
+Design omitted because no catalogue/KiCad evidence was supplied to establish exact parts, typed pin mappings, or usable models. The only extracted numerical performance check is the requested final-output DC voltage range; it has not been verified. The frequency response is not asserted or represented as verified.

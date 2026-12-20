@@ -1,0 +1,52 @@
+(copper_parts
+  (schema 1)
+  (part
+    (id "pipeline_resistor_1k")
+    (kind R)
+    (manufacturer "Vishay Intertech")
+    (mpn "CRCW06031K00FKECC")
+    (package "0603")
+    (description "1 kohm, 1%, 100 mW, 75 V thick-film chip resistor; JLCPCB part C4182392")
+    (symbol "Device:R")
+    (footprint "Resistor_SMD:R_0603_1608Metric")
+    (identity_source
+      (url "https://jlcpcb.com/partdetail/VishayIntertech-CRCW06031K00FKECC/C4182392")
+      (document "JLCPCB component listing: manufacturer, MPN, 0603 package, resistance, tolerance, power and voltage rating")
+      (status "unverified"))
+    (ratings
+      (rating resistance nominal 1000000000 uohm
+        (source (url "https://jlcpcb.com/partdetail/VishayIntertech-CRCW06031K00FKECC/C4182392") (document "JLCPCB listed resistance 1 kOhm") (status "unverified")))
+      (rating tolerance typical 10000 ppm
+        (source (url "https://jlcpcb.com/partdetail/VishayIntertech-CRCW06031K00FKECC/C4182392") (document "JLCPCB listed tolerance ±1%") (status "unverified")))
+      (rating voltage maximum 75000000 uV
+        (source (url "https://jlcpcb.com/partdetail/VishayIntertech-CRCW06031K00FKECC/C4182392") (document "JLCPCB listed maximum voltage 75 V") (status "unverified")))
+      (rating power maximum 100000 uW
+        (source (url "https://jlcpcb.com/partdetail/VishayIntertech-CRCW06031K00FKECC/C4182392") (document "JLCPCB listed power 100 mW") (status "unverified"))))
+    (pins (pin "terminal_1" "1" "1") (pin "terminal_2" "2" "2"))
+    (lcsc_id "C4182392")
+    (jlc_class extended))
+  (part
+    (id "pipeline_resistor_1k5")
+    (kind R)
+    (manufacturer "YAGEO")
+    (mpn "RC0603DR-071K5L")
+    (package "0603")
+    (description "1.5 kohm, 0.5%, 100 mW, 75 V thick-film chip resistor; JLCPCB part C471806")
+    (symbol "Device:R")
+    (footprint "Resistor_SMD:R_0603_1608Metric")
+    (identity_source
+      (url "https://jlcpcb.com/partdetail/YAGEO-RC0603DR071K5L/C471806")
+      (document "JLCPCB component listing: manufacturer, MPN, 0603 package, resistance, tolerance, power and voltage rating")
+      (status "unverified"))
+    (ratings
+      (rating resistance nominal 1500000000 uohm
+        (source (url "https://jlcpcb.com/partdetail/YAGEO-RC0603DR071K5L/C471806") (document "JLCPCB listed resistance 1.5 kOhm") (status "unverified")))
+      (rating tolerance typical 5000 ppm
+        (source (url "https://jlcpcb.com/partdetail/YAGEO-RC0603DR071K5L/C471806") (document "JLCPCB listed tolerance ±0.5%") (status "unverified")))
+      (rating voltage maximum 75000000 uV
+        (source (url "https://jlcpcb.com/partdetail/YAGEO-RC0603DR071K5L/C471806") (document "JLCPCB listed maximum voltage 75 V") (status "unverified")))
+      (rating power maximum 100000 uW
+        (source (url "https://jlcpcb.com/partdetail/YAGEO-RC0603DR071K5L/C471806") (document "JLCPCB listed power 100 mW") (status "unverified"))))
+    (pins (pin "terminal_1" "1" "1") (pin "terminal_2" "2" "2"))
+    (lcsc_id "C471806")
+    (jlc_class extended)))

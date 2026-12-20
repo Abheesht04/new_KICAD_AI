@@ -1,0 +1,6 @@
+Copper Linux native build: PASS (GCC 14.2, Debug)
+Part catalogue parse: PASS
+Command: copper catalogue validate stm32g0b1cbt6.parts.sx
+Output: PASS catalogue schema 2: 1 parts (0 with verified sources)
+KiCad asset validation: NOT RUN because the Linux environment has no installed KiCad symbol/footprint library roots or kicad-cli.
+JLC sourcing file: schema inspected against jlc_catalogue.c fields; live stock/price deliberately omitted.

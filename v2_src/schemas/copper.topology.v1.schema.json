@@ -1,0 +1,433 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://copper.local/schemas/topology.v1.schema.json",
+  "title": "Copper topology",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "status",
+    "summary",
+    "components",
+    "nets",
+    "issues"
+  ],
+  "properties": {
+    "schema": {
+      "const": "copper.topology"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "incomplete"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "components",
+        "terminals",
+        "nets",
+        "connections",
+        "issues",
+        "unconnected_terminals",
+        "connected_terminals",
+        "no_connect_terminals",
+        "unassigned_terminals"
+      ],
+      "properties": {
+        "components": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "terminals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "connections": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "issues": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unconnected_terminals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "connected_terminals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "no_connect_terminals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unassigned_terminals": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "reference",
+          "pins"
+        ],
+        "properties": {
+          "uuid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lib_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "footprint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "number",
+                "net",
+                "state"
+              ],
+              "properties": {
+                "number": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "electrical_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "net": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "enum": [
+                    "connected",
+                    "no_connect",
+                    "unassigned"
+                  ]
+                },
+                "footprint_pad": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "symbol_unit": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "body_style": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "part_electrical_spec": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "symbol_pin": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "symbol_unit": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "body_style": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "role": {
+                      "enum": [
+                        "unknown",
+                        "power_in",
+                        "power_out",
+                        "ground",
+                        "input",
+                        "output",
+                        "bidirectional",
+                        "passive",
+                        "no_connect"
+                      ]
+                    },
+                    "operating_min_uv": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "operating_max_uv": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "absolute_min_uv": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "absolute_max_uv": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "max_current_ua": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "source": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "document": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "revision": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "page": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "status": {
+                          "enum": [
+                            "verified",
+                            "unverified"
+                          ]
+                        },
+                        "verified_by": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "verified_on": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "part_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "nets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "connection_count"
+        ],
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "class": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "connection_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "purpose": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "power",
+              "ground",
+              "signal",
+              "analog",
+              "digital",
+              "clock",
+              "differential",
+              null
+            ]
+          },
+          "source": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "kind",
+              "reference",
+              "pin",
+              "description",
+              "user_confirmed"
+            ],
+            "properties": {
+              "kind": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "external_power",
+                  "external_signal",
+                  null
+                ]
+              },
+              "reference": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pin": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "user_confirmed": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "net": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

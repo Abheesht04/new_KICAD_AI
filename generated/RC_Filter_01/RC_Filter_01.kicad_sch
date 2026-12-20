@@ -1,0 +1,1075 @@
+(kicad_sch
+  (version 20250114)
+  (generator "eeschema")
+  (generator_version "9.0")
+  (uuid "3e665796-c33c-8711-a33a-b746e9eb9be9")
+  (paper "A4")
+  (lib_symbols
+    (symbol "Device:C"
+      (pin_numbers hide)
+      (pin_names
+        (offset 0.254))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "C"
+        (at 0.635 2.54 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Value" "C"
+        (at 0.635 -2.54 0)
+        (effects
+          (font
+            (size 1.27 1.27))
+          (justify left)))
+      (property "Footprint" ""
+        (at 0.9652 -3.81 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Description" "Unpolarized capacitor"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "cap capacitor"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_fp_filters" "C_*"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "C_0_1"
+        (polyline
+          (pts
+            (xy -2.032 0.762)
+            (xy 2.032 0.762))
+          (stroke
+            (width 0.508)
+            (type default))
+          (fill
+            (type none)))
+        (polyline
+          (pts
+            (xy -2.032 -0.762)
+            (xy 2.032 -0.762))
+          (stroke
+            (width 0.508)
+            (type default))
+          (fill
+            (type none))))
+      (symbol "C_1_1"
+        (pin passive line
+          (at 0 3.81 270)
+          (length 2.794)
+          (name "~"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at 0 -3.81 90)
+          (length 2.794)
+          (name "~"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "Connector_Generic:Conn_01x02"
+      (pin_numbers hide)
+      (pin_names
+        (offset 1.016)
+        (hide yes))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "J"
+        (at 0 2.54 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "Conn_01x02"
+        (at 0 -5.08 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "connector"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_fp_filters" "Connector*:*_1x??_*"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "Conn_01x02_1_1"
+        (rectangle
+          (start -1.27 1.27)
+          (end 1.27 -3.81)
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type background)))
+        (rectangle
+          (start -1.27 0.127)
+          (end 0 -0.127)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (rectangle
+          (start -1.27 -2.413)
+          (end 0 -2.667)
+          (stroke
+            (width 0.1524)
+            (type default))
+          (fill
+            (type none)))
+        (pin passive line
+          (at -5.08 0 0)
+          (length 3.81)
+          (name "Pin_1"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at -5.08 -2.54 0)
+          (length 3.81)
+          (name "Pin_2"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "Device:R"
+      (pin_numbers hide)
+      (pin_names
+        (offset 0))
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "R"
+        (at 2.032 0 90)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "R"
+        (at 0 0 90)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Footprint" ""
+        (at -1.778 0 90)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Description" "Resistor"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_keywords" "R res resistor"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "ki_fp_filters" "R_*"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (symbol "R_0_1"
+        (rectangle
+          (start -1.016 -2.54)
+          (end 1.016 2.54)
+          (stroke
+            (width 0.254)
+            (type default))
+          (fill
+            (type none))))
+      (symbol "R_1_1"
+        (pin passive line
+          (at 0 3.81 270)
+          (length 1.27)
+          (name "~"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin passive line
+          (at 0 -3.81 90)
+          (length 1.27)
+          (name "~"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "2"
+            (effects
+              (font
+                (size 1.27 1.27))))))
+      (embedded_fonts no))
+    (symbol "power:PWR_FLAG"
+      (power)
+      (pin_numbers hide)
+      (pin_names
+        (offset 0) hide)
+      (exclude_from_sim no)
+      (in_bom yes)
+      (on_board yes)
+      (property "Reference" "#FLG"
+        (at 0 1.27 0)
+        (effects
+          (font
+            (size 1.27 1.27)) hide))
+      (property "Value" "PWR_FLAG"
+        (at 0 3.81 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Datasheet" "~"
+        (at 0 0 0)
+        (effects
+          (font
+            (size 1.0 1.0)) hide))
+      (symbol "PWR_FLAG_0_1"
+        (polyline
+          (pts
+            (xy 0 0)
+            (xy 0 1.27)
+            (xy 1.27 2.54)
+            (xy 0 3.81)
+            (xy -1.27 2.54)
+            (xy 0 1.27))
+          (stroke
+            (width 0)
+            (type default))
+          (fill
+            (type none))))
+      (symbol "PWR_FLAG_1_1"
+        (pin power_out line
+          (at 0 0 90)
+          (length 0)
+          (name "pwr"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "1"
+            (effects
+              (font
+                (size 1.27 1.27))))))))
+  (symbol
+    (lib_id "Device:C")
+    (at 111.76 154.94 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "5d89ced5-193d-8f7b-9433-f373eaf0ab09")
+    (property "Reference" "C1"
+      (at 116.84 146.05 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "1nF"
+      (at 116.84 148.59 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+      (at 111.76 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 111.76 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "013c533a-5f07-8bc0-a709-d9cbd33caaf6"))
+    (pin "2"
+      (uuid "d76be586-c1ad-8b0b-9e4a-176e77b5f63a"))
+    (instances
+      (project "RC_Filter_01"
+        (path "/3e665796-c33c-8711-a33a-b746e9eb9be9"
+          (reference "C1")
+          (unit 1)))))
+  (label "N1"
+    (at 111.76 151.13 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "8340b024-b5dd-8e52-ab39-4d9b154ddcb8"))
+  (label "GND"
+    (at 111.76 158.75 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "bb6b5a5b-a78e-88ad-b0d1-71900b847ec2"))
+  (symbol
+    (lib_id "Device:C")
+    (at 142.24 154.94 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "287b07cb-4f61-86e4-b07f-bc41ce269f1e")
+    (property "Reference" "C2"
+      (at 147.32 146.05 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "1nF"
+      (at 147.32 148.59 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+      (at 142.24 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 142.24 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "eabbaf66-a849-87b5-b30c-0ef7dcead74d"))
+    (pin "2"
+      (uuid "3df07f1a-af3d-8ccc-93b4-e6f9abfa3806"))
+    (instances
+      (project "RC_Filter_01"
+        (path "/3e665796-c33c-8711-a33a-b746e9eb9be9"
+          (reference "C2")
+          (unit 1)))))
+  (label "VOUT"
+    (at 142.24 151.13 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "669cf4cf-5039-8502-bd57-6c3f5416c289"))
+  (label "GND"
+    (at 142.24 158.75 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "34e26d13-8215-81b1-9c49-3e2e5028e153"))
+  (symbol
+    (lib_id "Connector_Generic:Conn_01x02")
+    (at 219.71 87.63 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "56ad5b0d-8db5-8f2b-929b-8122b61312d7")
+    (property "Reference" "J1"
+      (at 224.79 82.55 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "Input (5V test source)"
+      (at 224.79 85.09 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+      (at 219.71 92.71 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 219.71 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "424a07d8-05d9-8363-b498-02e98607d1ce"))
+    (pin "2"
+      (uuid "cbdbcefa-b09f-8623-814b-25711133662c"))
+    (instances
+      (project "RC_Filter_01"
+        (path "/3e665796-c33c-8711-a33a-b746e9eb9be9"
+          (reference "J1")
+          (unit 1)))))
+  (label "VIN"
+    (at 214.63 87.63 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "8b59f84e-1918-8d23-8e8f-9b0d30ba0215"))
+  (label "GND"
+    (at 214.63 90.17 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "46d0e9ca-b6a6-8d9b-9563-20495ae3e467"))
+  (symbol
+    (lib_id "Connector_Generic:Conn_01x02")
+    (at 219.71 160.02 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "9923b9cb-0682-87a9-bc18-669da4501043")
+    (property "Reference" "J2"
+      (at 224.79 154.94 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "Output"
+      (at 224.79 157.48 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+      (at 219.71 165.1 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 219.71 160.02 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "ac722c21-0b74-88af-8615-6f92f3beb3a7"))
+    (pin "2"
+      (uuid "9d608774-9b74-89aa-b02c-e1e00831ed35"))
+    (instances
+      (project "RC_Filter_01"
+        (path "/3e665796-c33c-8711-a33a-b746e9eb9be9"
+          (reference "J2")
+          (unit 1)))))
+  (label "VOUT"
+    (at 214.63 160.02 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "2ad208de-db2f-8216-8622-d58c7925b987"))
+  (label "GND"
+    (at 214.63 162.56 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify right bottom))
+    (uuid "93ad8cc2-7f8b-89d0-9429-ad63ac547a6a"))
+  (symbol
+    (lib_id "Device:R")
+    (at 72.39 96.52 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "8a971a45-162e-832e-8c18-0b67c4accb62")
+    (property "Reference" "R1"
+      (at 77.47 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "1k"
+      (at 77.47 90.17 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+      (at 72.39 101.6 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 72.39 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 72.39 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 72.39 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 72.39 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 72.39 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 72.39 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 72.39 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 72.39 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 72.39 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 72.39 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "ff98791c-be49-8c1c-944a-36db37e32d67"))
+    (pin "2"
+      (uuid "43ba6307-3147-8e58-9347-9dae224931f9"))
+    (instances
+      (project "RC_Filter_01"
+        (path "/3e665796-c33c-8711-a33a-b746e9eb9be9"
+          (reference "R1")
+          (unit 1)))))
+  (label "VIN"
+    (at 72.39 92.71 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "23c4139c-ba67-89c7-9b78-4f79501f0b7e"))
+  (label "N1"
+    (at 72.39 100.33 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "67e6b9d3-628f-832a-b1ae-27e7b54f2984"))
+  (symbol
+    (lib_id "Device:R")
+    (at 100.33 96.52 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "252c45de-f05d-8eaf-83ef-b5fb6cd98936")
+    (property "Reference" "R2"
+      (at 105.41 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "1k"
+      (at 105.41 90.17 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+      (at 100.33 101.6 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 100.33 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 100.33 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 100.33 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 100.33 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 100.33 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 100.33 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 100.33 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 100.33 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 100.33 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 100.33 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "4a1ae83c-98b8-8111-8794-dc005be06a51"))
+    (pin "2"
+      (uuid "0897661c-dc0a-8f1a-91de-ba8b9607e502"))
+    (instances
+      (project "RC_Filter_01"
+        (path "/3e665796-c33c-8711-a33a-b746e9eb9be9"
+          (reference "R2")
+          (unit 1)))))
+  (label "N1"
+    (at 100.33 92.71 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "8e0070da-7680-898f-be69-b36255e4e216"))
+  (label "VOUT"
+    (at 100.33 100.33 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "81bd2609-5cab-8362-b160-93b5ae839a43"))
+  (symbol
+    (lib_id "Device:R")
+    (at 128.27 96.52 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (fields_autoplaced yes)
+    (uuid "7b648ed1-d295-87ca-b9f3-676e075e1152")
+    (property "Reference" "R3"
+      (at 133.35 87.63 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Value" "1k (output load)"
+      (at 133.35 90.17 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+      (at 128.27 101.6 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Datasheet" "~"
+      (at 128.27 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Part ID" ""
+      (at 128.27 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Manufacturer" ""
+      (at 128.27 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "MPN" ""
+      (at 128.27 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Status" "UNVERIFIED"
+      (at 128.27 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source URL" ""
+      (at 128.27 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Source Document" ""
+      (at 128.27 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified By" ""
+      (at 128.27 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Identity Verified On" ""
+      (at 128.27 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Copper Simulation Model" ""
+      (at 128.27 96.52 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (pin "1"
+      (uuid "a6803100-adcc-854f-a5ef-375980882775"))
+    (pin "2"
+      (uuid "c17f6bca-24dd-8129-bcae-d1512f83e064"))
+    (instances
+      (project "RC_Filter_01"
+        (path "/3e665796-c33c-8711-a33a-b746e9eb9be9"
+          (reference "R3")
+          (unit 1)))))
+  (label "VOUT"
+    (at 128.27 92.71 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "95b2918b-7947-811d-bb3b-132e96d16749"))
+  (label "GND"
+    (at 128.27 100.33 0)
+    (effects
+      (font
+        (size 1.0 1.0))
+      (justify left bottom))
+    (uuid "0656e537-a4b0-875b-993e-6b15e04d9993"))
+  (symbol
+    (lib_id "power:PWR_FLAG")
+    (at 25.4 25.4 0)
+    (unit 1)
+    (exclude_from_sim yes)
+    (in_bom no)
+    (on_board no)
+    (dnp no)
+    (property "Reference" "#FLG01"
+      (at 25.4 25.4 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Value" "PWR_FLAG"
+      (at 25.4 22.86 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" ""
+      (at 25.4 25.4 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (instances
+      (project "RC_Filter_01"
+        (path "/3e665796-c33c-8711-a33a-b746e9eb9be9"
+          (reference "#FLG01")
+          (unit 1))))
+    (uuid "73cf83c6-5a28-8ec4-a66c-6b9b23a1d337")
+    (pin "1"
+      (uuid "f5cb9996-d152-8575-9441-40edfa4eeef0")))
+  (label "GND"
+    (at 25.4 25.4 0)
+    (effects
+      (font
+        (size 1 1))
+      (justify left bottom))
+    (uuid "8c7b8d5b-a89d-8f66-85b4-7ffaab77a9a4"))
+  (symbol
+    (lib_id "power:PWR_FLAG")
+    (at 63.5 25.4 0)
+    (unit 1)
+    (exclude_from_sim yes)
+    (in_bom no)
+    (on_board no)
+    (dnp no)
+    (property "Reference" "#FLG02"
+      (at 63.5 25.4 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (property "Value" "PWR_FLAG"
+      (at 63.5 22.86 0)
+      (effects
+        (font
+          (size 1.0 1.0))))
+    (property "Footprint" ""
+      (at 63.5 25.4 0)
+      (effects
+        (font
+          (size 1.0 1.0)) hide))
+    (instances
+      (project "RC_Filter_01"
+        (path "/3e665796-c33c-8711-a33a-b746e9eb9be9"
+          (reference "#FLG02")
+          (unit 1))))
+    (uuid "c80e0835-66da-86aa-b4c0-f733df7109ae")
+    (pin "1"
+      (uuid "92e5f7f7-10b3-80a2-85bb-c69fbfca4b5b")))
+  (label "VIN"
+    (at 63.5 25.4 0)
+    (effects
+      (font
+        (size 1 1))
+      (justify left bottom))
+    (uuid "d9566d64-17c8-80a6-b69b-3aaed48c6001"))
+  (sheet_instances
+    (path "/"
+      (page "1")))
+  (embedded_fonts no))

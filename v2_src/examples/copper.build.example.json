@@ -1,0 +1,32 @@
+{
+  "schema": "copper.build-config",
+  "schema_version": 1,
+  "r3_intent": ".copper/intents/design.r3.json",
+  "board": {
+    "width_nm": 180000000,
+    "height_nm": 100000000,
+    "maximum_components": 64
+  },
+  "catalogues": [
+    {
+      "path": ".copper/catalogues/project.parts.sx",
+      "source": "user",
+      "name": "project",
+      "priority": 200
+    }
+  ],
+  "assets": {
+    "symbol_root": ".copper/kicad/symbols",
+    "footprint_root": ".copper/kicad/footprints",
+    "copper_asset_root": null
+  },
+  "models": [
+    {
+      "model_id": "dc_source_ideal",
+      "element": "voltage_source",
+      "pins": ["1", "2"],
+      "use_intent_value": true
+    }
+  ],
+  "require_verified_identity": false
+}

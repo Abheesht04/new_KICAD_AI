@@ -1,0 +1,74 @@
+{
+  "schema": "copper.design-intent",
+  "schema_version": 1,
+  "design_id": "loaded-divider-5v-to-3v",
+  "name": "Loaded 5 V to 3 V divider",
+  "description": "Initial deterministic intent-to-resolution fixture. The DFM object is intentionally partial so the selected fabrication profile supplies the unspecified defaults.",
+  "components": [
+    {
+      "reference": "R1",
+      "kind": "resistor",
+      "value": "1k",
+      "query": "1 kohm chip resistor, 0603 package",
+      "rating_constraints": [
+        {
+          "name": "resistance",
+          "bound": "nominal",
+          "unit": "uohm",
+          "minimum_value": 1000000000,
+          "maximum_value": 1000000000,
+          "required": true
+        },
+        {
+          "name": "power",
+          "bound": "minimum",
+          "unit": "uW",
+          "minimum_value": 100000,
+          "required": true
+        }
+      ]
+    },
+    {
+      "reference": "R2",
+      "kind": "resistor",
+      "value": "1.5k",
+      "query": "1.5 kohm chip resistor, 0603 package",
+      "rating_constraints": [
+        {
+          "name": "power",
+          "bound": "minimum",
+          "unit": "uW",
+          "minimum_value": 100000,
+          "required": true
+        }
+      ]
+    }
+  ],
+  "nets": [
+    { "name": "VIN", "net_class": "Power" },
+    { "name": "VOUT", "net_class": "Signal" },
+    { "name": "GND", "net_class": "Power" }
+  ],
+  "connections": [
+    { "reference": "R1", "pin": "1", "net": "VIN" },
+    { "reference": "R1", "pin": "2", "net": "VOUT" },
+    { "reference": "R2", "pin": "1", "net": "VOUT" },
+    { "reference": "R2", "pin": "2", "net": "GND" }
+  ],
+  "requirements": [
+    {
+      "type": "dc_output_voltage",
+      "name": "VOUT target",
+      "net": "VOUT",
+      "target": 3.0,
+      "unit": "V",
+      "tolerance": 0.05,
+      "description": "Target output voltage at the divider midpoint for a 5 V input under the stated load model."
+    }
+  ],
+  "dfm": {
+    "layer_count": 2,
+    "board_thickness_mm": 1.6,
+    "soldermask_color": "green"
+  }
+}

@@ -1,0 +1,25 @@
+Copper R0 cleanup and release-inventory policy (Windows + Linux scope)
+
+1. Root inventories in this source snapshot are regenerated for the current tree:
+   - MANIFEST.txt
+   - manifest.json
+   - SHA256SUMS.txt
+   Do not delete them. Regenerate them after any later source/documentation change. They exclude build directories, object files and the self-referential manifest/checksum files as documented in MANIFEST.txt.
+
+2. Transitional Python reference files are outside the active CMake/CTest/product path. Do NOT delete these until the owner completes the local KiCad 9.0.6 acceptance steps in DELETE_PYTHON_AFTER_VERIFY.txt and decides whether the optional legacy resolver behavior is retired or ported:
+   - tools/copper_design_compile.py
+   - tools/kicad_asset_context.py
+   - tests/test_design_compile.py
+   - every __pycache__/ directory
+
+3. Remove these only if they exist in a local working copy; they are not part of this full source snapshot:
+   - *.bak.manus_*
+   - CMakeLists.txt.patch
+   - patches/
+   - README_ITERATIVE_OPTIMIZATION.md (obsolete overlay/install instructions)
+
+4. Never include generated build directories or compiler outputs in a source release:
+   - build-*/
+   - *.obj, *.o, *.pdb, *.ilk, *.exe and __pycache__/
+
+Do not remove C source, C tests, KiCad test fixtures or the CMake CLI smoke driver. macOS is outside the target/acceptance scope for this delivery.

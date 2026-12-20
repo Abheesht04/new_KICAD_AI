@@ -1,0 +1,52 @@
+{
+  "schema": "copper.design-intent",
+  "schema_version": 1,
+  "design_id": "unloaded-divider-5v-to-3v",
+  "name": "Unloaded 5 V to 3 V divider with explicit ideal source",
+  "description": "Electrical vertical-slice fixture. J1 is an explicit two-pin ideal 5 V source boundary model; R1 and R2 are catalogue-specific nominal resistors. This is an unloaded divider.",
+  "components": [
+    {
+      "reference": "R1",
+      "kind": "resistor",
+      "value": "1k",
+      "part_id": "pipeline_resistor_1k"
+    },
+    {
+      "reference": "R2",
+      "kind": "resistor",
+      "value": "1.5k",
+      "part_id": "pipeline_resistor_1k5"
+    },
+    {
+      "reference": "J1",
+      "kind": "connector",
+      "value": "5V",
+      "part_id": "pipeline_input_connector",
+      "model_id": "dc_source_ideal"
+    }
+  ],
+  "nets": [
+    { "name": "VIN", "net_class": "Power" },
+    { "name": "VOUT", "net_class": "Signal" },
+    { "name": "GND", "net_class": "Power" }
+  ],
+  "connections": [
+    { "reference": "R1", "pin": "1", "net": "VIN" },
+    { "reference": "R1", "pin": "2", "net": "VOUT" },
+    { "reference": "R2", "pin": "1", "net": "VOUT" },
+    { "reference": "R2", "pin": "2", "net": "GND" },
+    { "reference": "J1", "pin": "1", "net": "VIN" },
+    { "reference": "J1", "pin": "2", "net": "GND" }
+  ],
+  "requirements": [
+    {
+      "type": "dc_output_voltage",
+      "name": "VOUT target",
+      "net": "VOUT",
+      "target": 3.0,
+      "unit": "V",
+      "tolerance": 0.000001,
+      "description": "Unloaded divider output target for a 5 V source, 1 kohm upper resistor and 1.5 kohm lower resistor."
+    }
+  ]
+}

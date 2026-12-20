@@ -1,0 +1,12 @@
+{
+  "schema": "copper.build-config",
+  "schema_version": 1,
+  "r3_intent": ".copper/intents/design.r3.json",
+  "board": {
+    "width_nm": 50000000,
+    "height_nm": 30000000
+  },
+  "catalogues": [],
+  "models": [],
+  "require_verified_identity": false
+}

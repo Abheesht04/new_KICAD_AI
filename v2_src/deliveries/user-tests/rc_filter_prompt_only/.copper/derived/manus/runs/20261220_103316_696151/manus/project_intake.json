@@ -1,0 +1,5 @@
+{
+  "exit_code": 0,
+  "stdout": "Saved engineering request: D:/cJSON-master/Copper_Windows_Fixes_v3/Copper_Windows_Fixes_v3/v2_src/deliveries/user-tests/rc_filter_prompt_only\\.copper\\derived\\design_request.draft.json\nSources registered: 0\nStatus: needs_structuring.\nNo pins, nets or engineering facts have been inferred yet.\n",
+  "stderr": ""
+}

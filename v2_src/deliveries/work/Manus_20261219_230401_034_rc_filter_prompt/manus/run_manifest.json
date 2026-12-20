@@ -1,0 +1,9 @@
+{
+  "mode": "manus_api_v2",
+  "profile": "standard",
+  "prompt_file": "D:\\cJSON-master\\Copper_Windows_Fixes_v3\\Copper_Windows_Fixes_v3\\v2_src\\_manual_rc_filter\\rc_filter_prompt.txt",
+  "request_sha256": "4b65b61fb718d311ceee8e013e6dbcb3cde0df155d7ad853791da8dcc33756b2",
+  "contexts": [],
+  "estimated_message_tokens": 2762,
+  "build_automatically": false
+}

@@ -1,0 +1,22 @@
+(copper_jlc_catalogue
+  (schema 1)
+  (source "JLCPCB public component detail pages; retrieval date 2026-12-06; no stock or price snapshot asserted")
+  (parts
+    (part
+      (lcsc_id "C4182392")
+      (part_id "pipeline_resistor_1k")
+      (mpn "CRCW06031K00FKECC")
+      (manufacturer "Vishay Intertech")
+      (jlc_package "0603")
+      (footprint "Resistor_SMD:R_0603_1608Metric")
+      (class extended)
+      (source "https://jlcpcb.com/partdetail/VishayIntertech-CRCW06031K00FKECC/C4182392"))
+    (part
+      (lcsc_id "C471806")
+      (part_id "pipeline_resistor_1k5")
+      (mpn "RC0603DR-071K5L")
+      (manufacturer "YAGEO")
+      (jlc_package "0603")
+      (footprint "Resistor_SMD:R_0603_1608Metric")
+      (class extended)
+      (source "https://jlcpcb.com/partdetail/YAGEO-RC0603DR071K5L/C471806"))))
